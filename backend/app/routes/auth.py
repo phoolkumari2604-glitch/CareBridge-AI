@@ -36,6 +36,7 @@ from app.services.rate_limiter import check_auth_rate_limits
 from app.config import (
     ADMIN_EMAIL,
     ADMIN_NAME,
+    ADMIN_PASSWORD,
     ADMIN_INVITE_CODE,
     UPLOAD_FOLDER,
 )
@@ -60,16 +61,17 @@ def bootstrap_admin_if_needed(db):
         if not existing_admin:
             print(f"[Admin Bootstrap] Initializing primary admin user: {admin_email}")
             bootstrap_token = secrets.token_urlsafe(32)
-            temp_pass = secrets.token_urlsafe(12) + "A1@"
-            password_hash = hash_password(temp_pass)
-            
+            initial_pass = ADMIN_PASSWORD or (secrets.token_urlsafe(12) + "A1@")
+            password_hash = hash_password(initial_pass)
+
             admin_doc = create_user_document(
                 name=ADMIN_NAME,
                 email=admin_email,
                 password_hash=password_hash,
                 role="ADMIN",
-                phone="+91 9876543210"
+                phone="+91 9876543210",
             )
+            admin_doc["is_verified"] = True
             admin_doc["email_verified"] = True
             admin_doc["status"] = "active"
             admin_doc["staff_id"] = "100001"
@@ -77,17 +79,20 @@ def bootstrap_admin_if_needed(db):
             admin_doc["bootstrap_token"] = bootstrap_token
             admin_doc["bootstrap_expires"] = datetime.now(timezone.utc) + timedelta(days=3)
             admin_doc["is_primary_admin"] = True
-            
+
             db.users.insert_one(admin_doc)
             send_admin_bootstrap_email(admin_email, ADMIN_NAME, bootstrap_token)
-            print(f"[Admin Bootstrap] Primary admin created. Bootstrap email sent to {admin_email}")
-            print(f"[Admin Bootstrap Initial Password (for offline use)]: {temp_pass}")
+            print(f"[Admin Bootstrap] Primary admin created for {admin_email}")
         else:
-            # Ensure role is ADMIN and email is verified
-            if existing_admin.get("role") != "ADMIN" or not existing_admin.get("email_verified"):
+            # Ensure role is ADMIN and account is verified
+            if (
+                existing_admin.get("role") != "ADMIN"
+                or not existing_admin.get("email_verified")
+                or existing_admin.get("is_verified") is not True
+            ):
                 db.users.update_one(
                     {"_id": existing_admin["_id"]},
-                    {"$set": {"role": "ADMIN", "email_verified": True, "status": "active"}}
+                    {"$set": {"role": "ADMIN", "is_verified": True, "email_verified": True, "status": "active"}},
                 )
     except Exception as e:
         print(f"[Admin Bootstrap Error]: {e}")
@@ -1222,9 +1227,9 @@ def login():
 
         # 2. Check user existence
         if not user:
-            print(f"[Auth][Login] User found: NO (identifier='{lookup_id}')")
+            print(f"[Auth][Login] FAILED -> USER NOT FOUND: identifier='{lookup_id}' (portal_role='{role or 'ANY'}', ip='{client_ip}')")
             fail_info = record_failed_login(db, lookup_id, None, now)
-            log_dev_auth_event("USER_NOT_FOUND", lookup_id, "No matching user document in db.users")
+            log_dev_auth_event("USER_NOT_FOUND", lookup_id, "User not found in db.users")
             log_audit_action(
                 db=db,
                 user_id="SYSTEM",
@@ -1233,7 +1238,7 @@ def login():
                 event="login_failure",
                 resource="AUTH",
                 resource_id=lookup_id,
-                details=f"Failed login attempt for non-existent user {lookup_id}",
+                details=f"Failed login attempt (user not found) for {lookup_id}",
             )
             return jsonify({
                 "error": fail_info["detail"] if not fail_info["locked"] else "Too Many Requests",
@@ -1241,7 +1246,7 @@ def login():
             }), fail_info["status_code"]
 
         user_role = (user.get("role") or "PATIENT").strip().upper()
-        print(f"[Auth][Login] User found: YES (id={user['_id']}, role={user_role})")
+        print(f"[Auth][Login] User found: YES (id={user['_id']}, email='{user.get('email')}', role={user_role})")
 
         # 3. Verify role matches requested portal (patient / doctor / staff / admin)
         role_matched = True
@@ -1268,8 +1273,8 @@ def login():
         else:
             effective_role = user_role
 
-        print(f"[Auth][Login] Role matched: {'YES' if role_matched else 'NO'} (portal_role='{role}', actual_role='{user_role}', effective_role='{effective_role}')")
         if not role_matched:
+            print(f"[Auth][Login] FAILED -> ROLE MISMATCH: identifier='{lookup_id}' user_role='{user_role}' requested_role='{role}' (ip='{client_ip}')")
             fail_info = record_failed_login(db, lookup_id, user, now)
             log_dev_auth_event("ROLE_MISMATCH", lookup_id, f"User role {user_role} does not match requested portal role {role}")
             log_audit_action(
@@ -1287,17 +1292,17 @@ def login():
                 **fail_info,
             }), fail_info["status_code"]
 
-        # 4. Verify password hash
+        # 4. Verify password hash (bcrypt)
         stored_hash = user.get("password_hash") or user.get("password")
         pw_matched = verify_password(password, stored_hash)
-        print(f"[Auth][Login] Password check result: {'PASS' if pw_matched else 'FAIL'}")
 
         if not pw_matched:
+            print(f"[Auth][Login] FAILED -> WRONG PASSWORD: identifier='{lookup_id}' user_id='{user['_id']}' role='{user_role}' (ip='{client_ip}')")
             fail_info = record_failed_login(db, lookup_id, user, now)
             log_dev_auth_event(
-                "ACCOUNT_LOCKED" if fail_info["locked"] else "PASSWORD_MISMATCH",
+                "ACCOUNT_LOCKED" if fail_info["locked"] else "WRONG_PASSWORD",
                 lookup_id,
-                f"Password check failed (locked={fail_info['locked']})",
+                f"Wrong password provided (locked={fail_info['locked']})",
             )
             log_audit_action(
                 db=db,
@@ -1307,12 +1312,14 @@ def login():
                 event="login_failure",
                 resource="AUTH",
                 resource_id=str(user["_id"]),
-                details=f"Failed login attempt for {lookup_id}",
+                details=f"Failed login attempt (wrong password) for {lookup_id}",
             )
             return jsonify({
                 "error": fail_info["detail"] if not fail_info["locked"] else "Too Many Requests",
                 **fail_info,
             }), fail_info["status_code"]
+
+        print(f"[Auth][Login] Password check result: PASS (user_id='{user['_id']}', role='{effective_role}')")
 
         # 5. Check account status after verifying password
         account_status = (user.get("status") or "active").lower()

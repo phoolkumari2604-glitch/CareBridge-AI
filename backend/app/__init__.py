@@ -7,6 +7,8 @@ from app.core.extensions import mail
 from app.config import (
     COOKIE_SAMESITE,
     COOKIE_SECURE,
+    CORS_ORIGINS,
+    DEV_MODE,
     MAIL_SERVER,
     MAIL_PORT,
     MAIL_USE_TLS,
@@ -69,27 +71,33 @@ def create_app():
     mail.init_app(app)
     
     # ----------------------------------------------------
-    # CORS CONFIGURATION
+    # CORS CONFIGURATION (Env-driven for production + local dev)
     # ----------------------------------------------------
+    allowed_origins = list(CORS_ORIGINS)
+    if DEV_MODE or os.getenv("FLASK_ENV", "development").lower() != "production":
+        for dev_origin in (
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:5174",
+            "http://127.0.0.1:5174",
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:5000",
+            "http://127.0.0.1:5000",
+        ):
+            if dev_origin not in allowed_origins:
+                allowed_origins.append(dev_origin)
+
     CORS(
         app,
         resources={
             r"/*": {
-                "origins": [
-                    "http://localhost:5173",
-                    "http://127.0.0.1:5173",
-                    "http://localhost:5174",
-                    "http://127.0.0.1:5174",
-                    "http://localhost:3000",
-                    "http://127.0.0.1:3000",
-                    "http://localhost:5000",
-                    "http://127.0.0.1:5000"
-                ],
+                "origins": allowed_origins,
                 "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
                 "allow_headers": ["Content-Type", "Authorization", "Accept", "X-Requested-With"],
-                "supports_credentials": True
+                "supports_credentials": True,
             }
-        }
+        },
     )
 
     # ----------------------------------------------------

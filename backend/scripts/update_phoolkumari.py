@@ -16,6 +16,7 @@ def update_user():
         {"$set": {
             "password_hash": pw_hash,
             "status": "active",
+            "is_verified": True,
             "email_verified": True,
             "failed_login_attempts": 0,
             "locked_until": None,

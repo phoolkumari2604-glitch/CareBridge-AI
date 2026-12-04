@@ -27,3 +27,4 @@ Users/
 !**/.env.example
 *.zip
 *.pdf
+backend/data/*.jsonl

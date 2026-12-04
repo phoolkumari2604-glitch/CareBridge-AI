@@ -25,7 +25,11 @@ COOKIE_SECURE = (_cookie_secure_env == "true") if _cookie_secure_env in ("true",
 SMS_PROVIDER = os.getenv("SMS_PROVIDER", "").strip().lower()  # fast2sms | msg91 | twilio
 OTP_CHANNEL = os.getenv("OTP_CHANNEL", "email").strip().lower()  # email | sms | both
 
-APP_URL = os.getenv("APP_URL", "http://localhost:5173")
+APP_URL = os.getenv("APP_URL", "http://localhost:5173").strip().rstrip("/")
+_raw_cors = os.getenv("CORS_ORIGINS", "")
+CORS_ORIGINS = [origin.strip().rstrip("/") for origin in _raw_cors.split(",") if origin.strip()]
+if APP_URL and APP_URL not in CORS_ORIGINS:
+    CORS_ORIGINS.append(APP_URL)
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "phoolkumari2604@gmail.com").strip().lower()
 ADMIN_NAME = os.getenv("ADMIN_NAME", "Phool Kumari").strip()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "CareBridge#Admin2026!Secure").strip()
