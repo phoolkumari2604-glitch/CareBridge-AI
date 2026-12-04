@@ -8,14 +8,19 @@ def token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         auth_header = request.headers.get("Authorization")
-        if not auth_header:
+        cookie_token = request.cookies.get("cb_access_token")
+        token = None
+
+        if auth_header:
+            parts = auth_header.split()
+            if len(parts) != 2 or parts[0].lower() != "bearer":
+                return jsonify({"error": "Invalid token format", "detail": "Invalid token format, expected 'Bearer <token>'"}), 401
+            token = parts[1]
+        elif cookie_token:
+            token = cookie_token
+        else:
             return jsonify({"error": "Authorization header is missing", "detail": "Missing Authorization header"}), 401
-        
-        parts = auth_header.split()
-        if len(parts) != 2 or parts[0].lower() != "bearer":
-            return jsonify({"error": "Invalid token format", "detail": "Invalid token format, expected 'Bearer <token>'"}), 401
-        
-        token = parts[1]
+
         try:
             payload = decode_access_token(token)
         except Exception as e:
@@ -33,6 +38,23 @@ def token_required(f):
                 user = db.users.find_one({"$or": [{"_id": user_id}, {"id": user_id}, {"email": user_id}]})
             if not user:
                 return jsonify({"error": "User not found", "detail": "User associated with token does not exist"}), 401
+
+            # Invalidate tokens issued prior to a password reset or forced sign-out
+            token_version = int(payload.get("tv", 0))
+            current_version = int(user.get("token_version") or 0)
+            if token_version < current_version:
+                return jsonify({
+                    "error": "Session expired",
+                    "code": "TOKEN_INVALIDATED",
+                    "detail": "Your session has expired. Please sign in again.",
+                }), 401
+
+            # Check user account status
+            status = (user.get("status") or "active").lower()
+            if status in ("inactive", "suspended"):
+                return jsonify({"error": "Forbidden", "code": "ACCOUNT_INACTIVE", "detail": "Your account has been deactivated."}), 403
+            if status in ("pending_approval", "pending"):
+                return jsonify({"error": "Forbidden", "code": "ACCOUNT_PENDING_APPROVAL", "detail": "Your account is pending administrator approval."}), 403
             
             g.current_user = user
         except Exception as e:

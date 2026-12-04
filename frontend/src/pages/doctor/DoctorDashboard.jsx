@@ -40,6 +40,7 @@ import { useAuth } from "../../context/AuthContext";
 import doctorService from "../../services/doctorService";
 import ActivePhysiologicalAlerts from "../../components/doctor/alerts/ActivePhysiologicalAlerts";
 import "./DoctorDashboard.css";
+import "./dashboard-upgrade.css";
 
 function DoctorDashboard() {
   const { user } = useAuth();
@@ -382,7 +383,7 @@ function DoctorDashboard() {
   // Filtered patients list
   const filteredPatients = useMemo(() => {
     return patients.filter((pat) => {
-      const pid = pat._id || pat.id;
+      const pid = String(pat._id || pat.id || "");
       const { status } = getPatientClinicalStatus(pid);
       const q = patientSearch.toLowerCase().trim();
 
@@ -395,14 +396,37 @@ function DoctorDashboard() {
           ? status === "attention"
           : status === "stable";
 
-      const matchesSearch =
-        !q ||
-        (pat.name || "").toLowerCase().includes(q) ||
-        (pat.email || "").toLowerCase().includes(q) ||
-        (pat.phone || "").toLowerCase().includes(q) ||
-        pid.toLowerCase().includes(q);
+      if (!q) {
+        return matchesKpi;
+      }
 
-      return matchesKpi && matchesSearch;
+      // Live search matches patient name, ID, and phone number (case-insensitive)
+      const name = String(pat.name || pat.patient_name || pat.user?.name || "").toLowerCase();
+      const email = String(pat.email || "").toLowerCase();
+      const patientCode = String(pat.patient_code || pat.patient_id_code || pat.patientId || pat.patient_id || "").toLowerCase();
+      const rawPhone = String(pat.phone || pat.phone_number || pat.mobile || pat.contact || "").toLowerCase();
+
+      // Digits-only phone matching for flexible formats (e.g. searching 987654 matches +91 9876543210)
+      const qDigits = q.replace(/\D/g, "");
+      const phoneDigits = rawPhone.replace(/\D/g, "");
+      const matchesPhone = rawPhone.includes(q) || (qDigits.length >= 2 && phoneDigits.includes(qDigits));
+
+      // ID matching: full ID, patient code, short suffix (e.g. #4829 or PT-104829)
+      const cleanQ = q.replace(/^#|^pt-?/i, "");
+      const shortPid = pid.slice(-4).toLowerCase();
+      const shortCode = patientCode.slice(-4);
+      const matchesId =
+        pid.toLowerCase().includes(q) ||
+        patientCode.includes(q) ||
+        (cleanQ && (pid.toLowerCase().includes(cleanQ) || patientCode.includes(cleanQ))) ||
+        (q.startsWith("#") && (shortPid.includes(cleanQ) || shortCode.includes(cleanQ))) ||
+        shortPid.includes(q) ||
+        shortCode.includes(q);
+
+      const matchesName = name.includes(q) || email.includes(q);
+      const matchesSearch = matchesName || matchesId || matchesPhone;
+
+      return matchesSearch;
     });
   }, [patients, patientSearch, kpiFilter, patientAlertsMap, patientVitalsMap]);
 
@@ -437,7 +461,7 @@ function DoctorDashboard() {
   const focusedStatus = focusedPid ? getPatientClinicalStatus(focusedPid) : { status: "stable", label: "Stable", reason: "Baseline" };
 
   // Generate SVG Sparkline helper
-  const renderSparkline = (dataPoints, color = "#0284c7") => {
+  const renderSparkline = (dataPoints, color = "#277C99") => {
     if (!dataPoints || dataPoints.length < 2) {
       // Gentle mock curve placeholder based on single point
       return (
@@ -557,25 +581,26 @@ function DoctorDashboard() {
       {!loading && (
         <>
           {/* ============================================================
-              2. KPI SUMMARY METRIC CARDS (4 POLISHED LIGHT CARDS)
+              2. UPGRADED STAT CARDS GRID (.stat-grid)
           ============================================================ */}
-          <section className="kpi-metrics-grid">
+          <section className="stat-grid">
             {/* Total Monitored Patients */}
             <div
-              className={`kpi-card ${kpiFilter === "all" ? "active-kpi" : ""}`}
+              className={`stat-card stat-card--live ${kpiFilter === "all" ? "active-kpi" : ""}`}
               onClick={() => setKpiFilter("all")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === "Enter" && setKpiFilter("all")}
             >
-              <div className="kpi-card-head">
-                <div className="kpi-icon-wrap blue">
+              <div className="stat-card__head">
+                <div className="stat-card__icon">
                   <Users size={20} />
                 </div>
-                <span className="kpi-badge neutral">Live Registry</span>
+                <span className="stat-card__badge">Live Registry</span>
               </div>
-              <div className="kpi-value-wrap">
-                <h2>{totalPatientsCount}</h2>
-                <span className="kpi-label">Monitored Patients</span>
-              </div>
-              <div className="kpi-footer">
+              <div className="stat-card__value">{totalPatientsCount}</div>
+              <div className="stat-card__label">Monitored Patients</div>
+              <div className="stat-card__foot">
                 <span>Active Inpatients &amp; OPD</span>
                 <ArrowUpRight size={14} />
               </div>
@@ -583,43 +608,45 @@ function DoctorDashboard() {
 
             {/* Critical Alerts */}
             <div
-              className={`kpi-card ${criticalPatients.length > 0 ? "has-urgent" : ""} ${
+              className={`stat-card stat-card--critical ${criticalPatients.length > 0 ? "has-urgent" : ""} ${
                 kpiFilter === "critical" ? "active-kpi" : ""
               }`}
               onClick={() => setKpiFilter("critical")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === "Enter" && setKpiFilter("critical")}
             >
-              <div className="kpi-card-head">
-                <div className="kpi-icon-wrap red">
+              <div className="stat-card__head">
+                <div className="stat-card__icon">
                   <ShieldAlert size={20} />
                 </div>
-                <span className="kpi-badge critical">Immediate Action</span>
+                <span className="stat-card__badge">Immediate Action</span>
               </div>
-              <div className="kpi-value-wrap">
-                <h2 className="text-red">{criticalPatients.length}</h2>
-                <span className="kpi-label">Critical Vital Alerts</span>
-              </div>
-              <div className="kpi-footer">
-                <span className="text-red">SpO₂ &lt; 95% / High BP</span>
+              <div className="stat-card__value">{criticalPatients.length}</div>
+              <div className="stat-card__label">Critical Vital Alerts</div>
+              <div className="stat-card__foot">
+                <span>SpO₂ &lt; 95% / High BP</span>
                 <ArrowUpRight size={14} />
               </div>
             </div>
 
             {/* Needs Attention */}
             <div
-              className={`kpi-card ${kpiFilter === "attention" ? "active-kpi" : ""}`}
+              className={`stat-card stat-card--watch ${kpiFilter === "attention" ? "active-kpi" : ""}`}
               onClick={() => setKpiFilter("attention")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === "Enter" && setKpiFilter("attention")}
             >
-              <div className="kpi-card-head">
-                <div className="kpi-icon-wrap amber">
+              <div className="stat-card__head">
+                <div className="stat-card__icon">
                   <AlertTriangle size={20} />
                 </div>
-                <span className="kpi-badge warning">Clinical Watch</span>
+                <span className="stat-card__badge">Clinical Watch</span>
               </div>
-              <div className="kpi-value-wrap">
-                <h2 className="text-amber">{attentionPatients.length}</h2>
-                <span className="kpi-label">Needs Clinical Review</span>
-              </div>
-              <div className="kpi-footer">
+              <div className="stat-card__value">{attentionPatients.length}</div>
+              <div className="stat-card__label">Needs Clinical Review</div>
+              <div className="stat-card__foot">
                 <span>Borderline Vitals Logged</span>
                 <ArrowUpRight size={14} />
               </div>
@@ -627,20 +654,21 @@ function DoctorDashboard() {
 
             {/* Stable Physiological Baseline */}
             <div
-              className={`kpi-card ${kpiFilter === "stable" ? "active-kpi" : ""}`}
+              className={`stat-card stat-card--normal ${kpiFilter === "stable" ? "active-kpi" : ""}`}
               onClick={() => setKpiFilter("stable")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === "Enter" && setKpiFilter("stable")}
             >
-              <div className="kpi-card-head">
-                <div className="kpi-icon-wrap emerald">
+              <div className="stat-card__head">
+                <div className="stat-card__icon">
                   <CheckCircle2 size={20} />
                 </div>
-                <span className="kpi-badge stable">Normal Baseline</span>
+                <span className="stat-card__badge">Normal Baseline</span>
               </div>
-              <div className="kpi-value-wrap">
-                <h2 className="text-emerald">{stablePatients.length}</h2>
-                <span className="kpi-label">Physiological Baseline</span>
-              </div>
-              <div className="kpi-footer">
+              <div className="stat-card__value">{stablePatients.length}</div>
+              <div className="stat-card__label">Normal Baseline</div>
+              <div className="stat-card__foot">
                 <span>Within safe thresholds</span>
                 <ArrowUpRight size={14} />
               </div>
@@ -691,9 +719,16 @@ function DoctorDashboard() {
                       placeholder="Search patient name, ID, phone..."
                       value={patientSearch}
                       onChange={(e) => setPatientSearch(e.target.value)}
+                      aria-label="Search patient roster"
                     />
                     {patientSearch && (
-                      <button className="clear-btn" onClick={() => setPatientSearch("")}>
+                      <button
+                        type="button"
+                        className="clear-btn"
+                        onClick={() => setPatientSearch("")}
+                        aria-label="Clear patient search"
+                        title="Clear search"
+                      >
                         ✕
                       </button>
                     )}
@@ -703,22 +738,24 @@ function DoctorDashboard() {
                 {/* Horizontal Patient Switcher Pills */}
                 <div className="patient-pills-carousel">
                   {filteredPatients.length === 0 ? (
-                    <div className="no-patients-mini">No patients match your search.</div>
+                    <div className="no-patients-mini">No patients found</div>
                   ) : (
                     filteredPatients.map((pat) => {
                       const pid = pat._id || pat.id;
                       const { status } = getPatientClinicalStatus(pid);
                       const isSelected = focusedPid === pid;
+                      const displayId = String(pat.patient_code || pid).slice(-4);
 
                       return (
                         <button
                           key={pid}
+                          type="button"
                           className={`patient-tab-pill ${isSelected ? "selected" : ""} ${status}`}
                           onClick={() => setFocusedPatientId(pid)}
                         >
                           <span className={`status-dot ${status}`} />
                           <span className="pill-name">{pat.name || "Patient"}</span>
-                          <span className="pill-id">#{pid.slice(-4)}</span>
+                          <span className="pill-id">#{displayId}</span>
                         </button>
                       );
                     })
@@ -787,7 +824,7 @@ function DoctorDashboard() {
                     <div className="patient-quick-nav-actions">
                       <button
                         className="btn-quick-nav primary"
-                        onClick={() => navigate(`/doctor/records?patientId=${focusedPid}`)}
+                        onClick={() => navigate(`/doctor/records?patient=${focusedPid}&patientId=${focusedPid}`)}
                         title="Open full medical chart"
                       >
                         <FileText size={15} />
@@ -980,7 +1017,7 @@ function DoctorDashboard() {
                         <div className="vital-sparkline-wrap">
                           {renderSparkline(
                             focusedVitalsHistory.map((v) => v.systolic_bp).filter(Boolean),
-                            "#0284c7"
+                            "#277C99"
                           )}
                         </div>
 
@@ -1023,7 +1060,7 @@ function DoctorDashboard() {
                         <div className="vital-sparkline-wrap">
                           {renderSparkline(
                             focusedVitalsHistory.map((v) => v.spo2).filter(Boolean),
-                            "#0d9488"
+                            "#277C99"
                           )}
                         </div>
 
@@ -1177,7 +1214,7 @@ function DoctorDashboard() {
 
                       <button
                         className="btn-text-link"
-                        onClick={() => navigate(`/doctor/records?patientId=${focusedPid}`)}
+                        onClick={() => navigate(`/doctor/records?patient=${focusedPid}&patientId=${focusedPid}`)}
                       >
                         <span>Open Complete Chart</span>
                         <ArrowUpRight size={14} />
@@ -1191,7 +1228,7 @@ function DoctorDashboard() {
                           <p>No health records logged yet for this patient.</p>
                           <button
                             className="btn-create-record-link"
-                            onClick={() => navigate(`/doctor/records?patientId=${focusedPid}`)}
+                            onClick={() => navigate(`/doctor/records?patient=${focusedPid}&patientId=${focusedPid}`)}
                           >
                             + Create Clinical Record
                           </button>
@@ -1213,11 +1250,14 @@ function DoctorDashboard() {
                               {Array.isArray(rec.medications) && rec.medications.length > 0 && (
                                 <div className="meds-tag-row">
                                   <Pill size={12} />
-                                  {rec.medications.map((m, mIdx) => (
-                                    <span key={mIdx} className="med-tag">
-                                      {m}
-                                    </span>
-                                  ))}
+                                  {rec.medications.map((m, mIdx) => {
+                                    const medText = typeof m === "string" ? m : `${m.name || "Medication"}${m.dose ? ` (${m.dose})` : ""}`;
+                                    return (
+                                      <span key={mIdx} className="med-tag">
+                                        {medText}
+                                      </span>
+                                    );
+                                  })}
                                 </div>
                               )}
                             </div>

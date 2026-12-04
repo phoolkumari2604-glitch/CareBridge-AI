@@ -11,11 +11,7 @@ const ThemeContext = createContext({
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
-    const saved = localStorage.getItem("theme");
-    if (saved && (saved === "light" || saved === "dark" || saved === "system")) {
-      return saved;
-    }
-    return "light";
+    return localStorage.getItem("theme") || "light";
   });
 
   const [compactMode, setCompactModeState] = useState(() => {
@@ -25,15 +21,9 @@ export function ThemeProvider({ children }) {
 
   const applyTheme = (targetTheme) => {
     const root = document.documentElement;
-    let effectiveTheme = targetTheme;
-    
-    if (targetTheme === "system") {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      effectiveTheme = prefersDark ? "dark" : "light";
-    }
-
-    root.setAttribute("data-theme", effectiveTheme);
-    if (effectiveTheme === "dark") {
+    const isDark = targetTheme === "dark";
+    root.setAttribute("data-theme", isDark ? "dark" : "light");
+    if (isDark) {
       root.classList.add("dark-theme");
       root.classList.remove("light-theme");
       document.body.classList.add("dark-theme");
@@ -49,13 +39,6 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     applyTheme(theme);
     localStorage.setItem("theme", theme);
-
-    if (theme === "system") {
-      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      const handleChange = () => applyTheme("system");
-      mediaQuery.addEventListener("change", handleChange);
-      return () => mediaQuery.removeEventListener("change", handleChange);
-    }
   }, [theme]);
 
   useEffect(() => {

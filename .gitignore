@@ -22,3 +22,9 @@ __pycache__/
 # User directories & stray vendor imports
 Users/
 .codex/
+**/.env
+!.env.example
+!**/.env.example
+*.zip
+*.pdf
+backend/data/*.jsonl

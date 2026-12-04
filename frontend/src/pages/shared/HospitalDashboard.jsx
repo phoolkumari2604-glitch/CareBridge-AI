@@ -21,6 +21,8 @@ import {
   RefreshCw,
   AlertCircle,
   Phone,
+  Globe,
+  ExternalLink,
 } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -65,6 +67,9 @@ const createFacilityIcon = (facilityType = "Multi-specialty") => {
 
 const FACILITY_TYPES = [
   "All",
+  "Government",
+  "Private",
+  "Trust",
   "Multi-specialty",
   "Emergency/Trauma",
   "Clinic",
@@ -72,6 +77,14 @@ const FACILITY_TYPES = [
   "Maternity",
   "Pediatric"
 ];
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 const DISTANCE_OPTIONS = [
   { value: "all", label: "Any distance" },
@@ -130,7 +143,7 @@ export default function HospitalDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 12;
+  const pageSize = 24;
 
   // Live Bed Telemetry Modal State
   const [telemetryModalFacility, setTelemetryModalFacility] = useState(null);
@@ -301,14 +314,18 @@ export default function HospitalDashboard() {
         page: currentPage,
         limit: pageSize,
         search: debouncedSearch || undefined,
+        q: debouncedSearch || undefined,
         city: debouncedLocation || undefined,
         facility_type: facilityType !== "All" ? facilityType : undefined,
+        type: facilityType !== "All" ? facilityType : undefined,
         sort_by: sortBy,
         emergency: chips.emergency ? "true" : undefined,
         open_now: chips.openNow ? "true" : undefined,
         has_icu: chips.hasIcu ? "true" : undefined,
         accepts_insurance: chips.insurance ? "true" : undefined,
         ambulance: chips.ambulance ? "true" : undefined,
+        include_osm: "true",
+        include_google: "true",
       };
 
       if (userLocation) {
@@ -414,15 +431,25 @@ export default function HospitalDashboard() {
           icon: createFacilityIcon(f.facility_type || f.type),
         });
 
+        const hasBedLine = f.available_beds !== null && f.available_beds !== undefined;
+        const bedMarkup = hasBedLine
+          ? `<div style="font-size:11px;color:#277C99;font-weight:700;margin-bottom:4px;">🟢 ${f.available_beds}/${f.total_beds || 60} Beds Available</div>`
+          : f.total_beds
+          ? `<div style="font-size:11px;color:#277C99;font-weight:700;margin-bottom:4px;">🏥 ${f.total_beds} Reported Beds</div>`
+          : "";
+        const typeLabel = escapeHtml(f.type || f.facility_type || "Hospital");
+        const phoneMarkup = f.phone
+          ? `<a href="tel:${escapeHtml(f.phone)}" class="popup-phone-btn">📞 Call</a>`
+          : "";
+
         const popupContent = `
           <div class="leaflet-custom-popup">
-            <h4>${f.name}</h4>
-            <div style="font-size:11px;color:#0d9488;font-weight:700;margin-bottom:4px;">
-              🟢 ${f.available_beds || 18}/${f.total_beds || 60} Beds Available
-            </div>
-            <div style="font-size:11px;color:#475569;margin-bottom:6px;">📍 ${f.address || f.city}</div>
+            <h4>${escapeHtml(f.name)}</h4>
+            <div style="font-size:11px;color:#0f766e;font-weight:600;margin-bottom:3px;">${typeLabel}${f.source ? ` • ${escapeHtml(f.source)}` : ""}</div>
+            ${bedMarkup}
+            <div style="font-size:11px;color:#475569;margin-bottom:6px;">📍 ${escapeHtml(f.address || f.city || "")}</div>
             <div style="display:flex;gap:6px;">
-              <a href="tel:${f.phone}" class="popup-phone-btn">📞 Call</a>
+              ${phoneMarkup}
               <a href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}" target="_blank" rel="noopener noreferrer" class="popup-dir-btn">Directions</a>
             </div>
           </div>
@@ -981,41 +1008,56 @@ export default function HospitalDashboard() {
             </button>
           </div>
         ) : (
+          <>
           <div className="hospitals-grid">
             {facilities.map((fac) => {
-              const totalBeds = fac.total_beds || 100;
-              const availBeds = fac.available_beds !== undefined ? fac.available_beds : 24;
-              const occupancyPct = Math.min(100, Math.round(((totalBeds - availBeds) / totalBeds) * 100));
+              const hasLiveTelemetry = fac.is_db_hospital !== false && fac.available_beds !== null && fac.available_beds !== undefined;
+              const totalBeds = fac.total_beds || fac.beds || 0;
+              const availBeds = fac.available_beds !== undefined && fac.available_beds !== null ? fac.available_beds : 0;
+              const occupancyPct = totalBeds > 0 && hasLiveTelemetry
+                ? Math.min(100, Math.round(((totalBeds - availBeds) / totalBeds) * 100))
+                : 0;
+              const typeBadge = fac.type || fac.facility_type || "Hospital";
 
               return (
                 <article key={fac._id || fac.id} className="hospital-card">
                   {/* Card Header */}
                   <div className="card-top-row">
                     <div>
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex items-center flex-wrap gap-1.5 mb-1">
                         <span className="card-facility-tag">
-                          {fac.facility_type || fac.type || "Hospital"}
+                          {typeBadge}
                         </span>
                         {fac.emergency && (
                           <span className="card-er-tag">
                             <Flame size={10} /> 24/7 ER
                           </span>
                         )}
+                        {fac.source && (
+                          <span className="card-facility-tag" style={{ opacity: 0.85 }}>
+                            {fac.source}
+                          </span>
+                        )}
                       </div>
                       <h3 className="card-hospital-name" title={fac.name}>{fac.name}</h3>
                     </div>
 
-                    <div className="card-rating-badge">
-                      <Star size={11} className="text-amber-400 fill-amber-400" />
-                      <span>{fac.rating || 4.8}</span>
-                    </div>
+                    {fac.rating != null && (
+                      <div className="card-rating-badge">
+                        <Star size={11} className="text-amber-400 fill-amber-400" />
+                        <span>{fac.rating}</span>
+                        {fac.user_rating_count ? (
+                          <span className="text-[10px] opacity-75">({fac.user_rating_count})</span>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
 
                   {/* Address & Distance */}
                   <div className="card-meta-row">
                     <MapPin size={13} className="text-slate-400 flex-shrink-0" />
                     <span className="card-address-text truncate">
-                      {fac.address || fac.city}, {fac.state}
+                      {fac.address || fac.city}{fac.state && !(fac.address || "").includes(fac.state) ? `, ${fac.state}` : ""}
                     </span>
                     {fac.distanceKm !== undefined && fac.distanceKm !== null && (
                       <span className="card-distance-pill">
@@ -1023,6 +1065,30 @@ export default function HospitalDashboard() {
                       </span>
                     )}
                   </div>
+
+                  {/* Opening hours / Website */}
+                  {(fac.opening_hours || fac.website) && (
+                    <div className="flex items-center flex-wrap gap-3 text-[11px] text-slate-500">
+                      {fac.opening_hours && (
+                        <span className="flex items-center gap-1 truncate" title={fac.opening_hours}>
+                          <Clock size={11} />
+                          <span className="truncate">{fac.opening_hours}</span>
+                        </span>
+                      )}
+                      {fac.website && (
+                        <a
+                          href={fac.website.startsWith("http") ? fac.website : `https://${fac.website}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-teal-600 font-semibold hover:underline"
+                        >
+                          <Globe size={11} />
+                          <span>Website</span>
+                          <ExternalLink size={10} />
+                        </a>
+                      )}
+                    </div>
+                  )}
 
                   {/* Specialties */}
                   <div className="card-specialties-wrap">
@@ -1034,67 +1100,118 @@ export default function HospitalDashboard() {
                     )}
                   </div>
 
-                  {/* Live Bed Capacity Gauge */}
-                  <div className="card-telemetry-gauge">
-                    <div className="flex items-center justify-between text-[11px] mb-1.5">
-                      <span className="text-emerald-400 font-bold flex items-center gap-1">
-                        <span className="gauge-pulse-dot"></span>
-                        {availBeds} Beds Free
-                      </span>
-                      <span className="text-slate-400">
-                        {occupancyPct}% Occupied ({totalBeds} total)
-                      </span>
-                    </div>
+                  {/* Live Bed Capacity Gauge (or Directory Notice) */}
+                  {hasLiveTelemetry && totalBeds > 0 ? (
+                    <div className="card-telemetry-gauge">
+                      <div className="flex items-center justify-between text-[11px] mb-1.5">
+                        <span className="text-emerald-400 font-bold flex items-center gap-1">
+                          <span className="gauge-pulse-dot"></span>
+                          {availBeds} Beds Free
+                        </span>
+                        <span className="text-slate-400">
+                          {occupancyPct}% Occupied ({totalBeds} total)
+                        </span>
+                      </div>
 
-                    <div className="gauge-track">
-                      <div
-                        className="gauge-fill"
-                        style={{
-                          width: `${occupancyPct}%`,
-                          backgroundColor: occupancyPct > 85 ? "#ef4444" : occupancyPct > 65 ? "#f59e0b" : "#14b8a6",
-                        }}
-                      ></div>
-                    </div>
+                      <div className="gauge-track">
+                        <div
+                          className="gauge-fill"
+                          style={{
+                            width: `${occupancyPct}%`,
+                            backgroundColor: occupancyPct > 85 ? "#ef4444" : occupancyPct > 65 ? "#f59e0b" : "#277C99",
+                          }}
+                        ></div>
+                      </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 mt-2">
-                      <span>ICU: <strong className="text-teal-300">{fac.icu_beds_available || 4} Free</strong></span>
-                      <span>Ventilators: <strong className="text-cyan-300">{fac.ventilators_available || 2} Free</strong></span>
+                      <div className="flex items-center justify-between text-[10px] text-slate-400 mt-2">
+                        <span>ICU: <strong className="text-teal-300">{fac.icu_beds_available ?? 0} Free</strong></span>
+                        <span>Ventilators: <strong className="text-cyan-300">{fac.ventilators_available ?? 0} Free</strong></span>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="card-telemetry-gauge">
+                      <div className="text-[11px] text-slate-500">
+                        {totalBeds > 0
+                          ? `Reported Total Capacity: ${totalBeds} beds`
+                          : "Directory listing (Live bed telemetry not connected)"}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Card Actions */}
                   <div className="card-footer-actions">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenTelemetryModal(fac)}
-                      className="btn-card-telemetry"
-                    >
-                      <Activity size={13} />
-                      <span>Live Bed Feed</span>
-                    </button>
+                    {fac.is_db_hospital !== false ? (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenTelemetryModal(fac)}
+                        className="btn-card-telemetry"
+                      >
+                        <Activity size={13} />
+                        <span>Live Bed Feed</span>
+                      </button>
+                    ) : (
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${fac.lat},${fac.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-card-telemetry"
+                      >
+                        <Navigation size={13} />
+                        <span>Directions</span>
+                      </a>
+                    )}
 
-                    <a
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${fac.lat},${fac.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-card-icon"
-                      title="Get Directions"
-                    >
-                      <Navigation size={14} />
-                    </a>
+                    {fac.is_db_hospital !== false && (
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${fac.lat},${fac.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-card-icon"
+                        title="Get Directions"
+                      >
+                        <Navigation size={14} />
+                      </a>
+                    )}
 
-                    <a
-                      href={`tel:${fac.phone}`}
-                      className="btn-card-icon"
-                      title="Call Hospital"
-                    >
-                      <Phone size={14} />
-                    </a>
+                    {fac.phone && (
+                      <a
+                        href={`tel:${fac.phone}`}
+                        className="btn-card-icon"
+                        title={`Call ${fac.phone}`}
+                      >
+                        <Phone size={14} />
+                      </a>
+                    )}
                   </div>
                 </article>
               );
             })}
           </div>
+
+          {totalCount > pageSize && (
+            <div className="flex items-center justify-center gap-3 mt-6">
+              <button
+                type="button"
+                className="btn-retry"
+                disabled={currentPage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </button>
+              <span className="text-xs font-semibold text-slate-400">
+                Page {currentPage} of {Math.ceil(totalCount / pageSize)}
+              </span>
+              <button
+                type="button"
+                className="btn-retry"
+                disabled={currentPage >= Math.ceil(totalCount / pageSize)}
+                onClick={() => setCurrentPage((p) => p + 1)}
+              >
+                Next
+              </button>
+            </div>
+          )}
+          </>
         )}
       </section>
 

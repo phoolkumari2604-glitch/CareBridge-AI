@@ -5,7 +5,7 @@
 /* Large desktop */
 
 @media (min-width: 1200px) {
-  .container {
+  .container  {
     width: min(1200px, calc(100% - 64px));
   }
 }
@@ -13,11 +13,11 @@
 /* Tablet */
 
 @media (max-width: 1024px) {
-  :root {
+  :root  {
     --sidebar-width: 230px;
   }
 
-  .container {
+  .container  {
     width: min(100% - 32px, 900px);
   }
 }
@@ -25,27 +25,27 @@
 /* Mobile/tablet */
 
 @media (max-width: 768px) {
-  :root {
+  :root  {
     --navbar-height: 64px;
   }
 
-  .container {
+  .container  {
     width: calc(100% - 24px);
   }
 
-  h1 {
+  h1  {
     font-size: 1.7rem;
   }
 
-  h2 {
+  h2  {
     font-size: 1.4rem;
   }
 
-  .desktop-only {
+  .desktop-only  {
     display: none !important;
   }
 
-  .mobile-only {
+  .mobile-only  {
     display: block !important;
   }
 }
@@ -53,19 +53,19 @@
 /* Small phones */
 
 @media (max-width: 480px) {
-  .container {
+  .container  {
     width: calc(100% - 20px);
   }
 
-  h1 {
+  h1  {
     font-size: 1.5rem;
   }
 
-  h2 {
+  h2  {
     font-size: 1.25rem;
   }
 
-  body {
+  body  {
     font-size: 14px;
   }
 }

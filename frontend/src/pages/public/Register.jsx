@@ -22,19 +22,51 @@ import {
 } from "lucide-react";
 import authAPI from "../../services/auth";
 import { useAuth } from "../../context/AuthContext";
+import AuthRoleTabs from "../../components/auth/AuthRoleTabs";
+import StaffRegister from "../../components/auth/StaffRegister";
+import AdminRegister from "../../components/auth/AdminRegister";
+import IdentityVerification from "../../components/auth/IdentityVerification";
+import OTPInputScreen from "../../components/auth/OTPInputScreen";
 import "./Register.css";
 
 const Register = () => {
   const navigate = useNavigate();
   const { setUser } = useAuth();
 
+  // Dual OTP Verification State
+  const [otpState, setOtpState] = useState({
+    requiresOtp: false,
+    email: "",
+    phone: "",
+    role: "PATIENT",
+    userId: "",
+  });
+
   // Core Account Form State
+  const [accountType, setAccountType] = useState("PATIENT"); // "PATIENT" | "DOCTOR"
+  const [doctorSubmitted, setDoctorSubmitted] = useState(false);
+
+  // Doctor Identity Verification State
+  const [doctorVerification, setDoctorVerification] = useState({
+    isComplete: false,
+    selfieImage: null,
+    idCardImage: null,
+    disabledReason: "Identity verification required.",
+    attentionSummary: null,
+  });
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     password: "",
     confirmPassword: "",
+    // Doctor Credentials
+    specialty: "General Medicine",
+    license_number: "",
+    hospital: "",
+    experience_years: "5",
+    consultation_fee: "800",
     // Optional Baseline Vitals & Clinical Profile
     age: "",
     gender: "Other",
@@ -67,6 +99,9 @@ const Register = () => {
     password: useRef(null),
     confirmPassword: useRef(null),
     agreeTerms: useRef(null),
+    license_number: useRef(null),
+    specialty: useRef(null),
+    doctorVerification: useRef(null),
     age: useRef(null),
     heart_rate: useRef(null),
     systolic_bp: useRef(null),
@@ -181,53 +216,71 @@ const Register = () => {
       errors.agreeTerms = "You must consent to the DPDP Act 2023 terms to register.";
     }
 
-    // 7. Optional Baseline Vitals validation (only validated if entered)
-    if (formData.age) {
-      const ageNum = Number(formData.age);
-      if (isNaN(ageNum) || ageNum < 0 || ageNum > 120) {
-        errors.age = "Age must be between 0 and 120 years.";
+    if (accountType === "DOCTOR") {
+      if (!formData.specialty.trim()) {
+        errors.specialty = "Medical specialty is required.";
       }
-    }
-
-    if (formData.heart_rate) {
-      const hrNum = Number(formData.heart_rate);
-      if (isNaN(hrNum) || hrNum < 30 || hrNum > 220) {
-        errors.heart_rate = "Heart rate must be between 30 and 220 BPM.";
+      if (!formData.license_number.trim()) {
+        errors.license_number = "Medical Council License / Registration # is required.";
       }
-    }
-
-    if (formData.systolic_bp) {
-      const sysNum = Number(formData.systolic_bp);
-      if (isNaN(sysNum) || sysNum < 70 || sysNum > 200) {
-        errors.systolic_bp = "Systolic BP must be between 70 and 200 mmHg.";
+      if (
+        !doctorVerification.isComplete ||
+        !doctorVerification.selfieImage ||
+        !doctorVerification.idCardImage
+      ) {
+        errors.doctorVerification =
+          doctorVerification.disabledReason ||
+          "Both your personal selfie and medical council ID card are required for identity verification.";
       }
-    }
-
-    if (formData.diastolic_bp) {
-      const diaNum = Number(formData.diastolic_bp);
-      if (isNaN(diaNum) || diaNum < 40 || diaNum > 130) {
-        errors.diastolic_bp = "Diastolic BP must be between 40 and 130 mmHg.";
+    } else {
+      // 7. Optional Baseline Vitals validation (only validated if entered)
+      if (formData.age) {
+        const ageNum = Number(formData.age);
+        if (isNaN(ageNum) || ageNum < 0 || ageNum > 120) {
+          errors.age = "Age must be between 0 and 120 years.";
+        }
       }
-    }
 
-    if (formData.spo2) {
-      const spo2Num = Number(formData.spo2);
-      if (isNaN(spo2Num) || spo2Num < 70 || spo2Num > 100) {
-        errors.spo2 = "SpO2 oxygen saturation must be between 70% and 100%.";
+      if (formData.heart_rate) {
+        const hrNum = Number(formData.heart_rate);
+        if (isNaN(hrNum) || hrNum < 30 || hrNum > 220) {
+          errors.heart_rate = "Heart rate must be between 30 and 220 BPM.";
+        }
       }
-    }
 
-    if (formData.temperature) {
-      const tempNum = Number(formData.temperature);
-      if (isNaN(tempNum) || tempNum < 34 || tempNum > 42) {
-        errors.temperature = "Temperature must be between 34 °C and 42 °C.";
+      if (formData.systolic_bp) {
+        const sysNum = Number(formData.systolic_bp);
+        if (isNaN(sysNum) || sysNum < 70 || sysNum > 200) {
+          errors.systolic_bp = "Systolic BP must be between 70 and 200 mmHg.";
+        }
       }
-    }
 
-    if (formData.weight) {
-      const weightNum = Number(formData.weight);
-      if (isNaN(weightNum) || weightNum < 2 || weightNum > 300) {
-        errors.weight = "Weight must be between 2 kg and 300 kg.";
+      if (formData.diastolic_bp) {
+        const diaNum = Number(formData.diastolic_bp);
+        if (isNaN(diaNum) || diaNum < 40 || diaNum > 130) {
+          errors.diastolic_bp = "Diastolic BP must be between 40 and 130 mmHg.";
+        }
+      }
+
+      if (formData.spo2) {
+        const spo2Num = Number(formData.spo2);
+        if (isNaN(spo2Num) || spo2Num < 70 || spo2Num > 100) {
+          errors.spo2 = "SpO2 oxygen saturation must be between 70% and 100%.";
+        }
+      }
+
+      if (formData.temperature) {
+        const tempNum = Number(formData.temperature);
+        if (isNaN(tempNum) || tempNum < 34 || tempNum > 42) {
+          errors.temperature = "Temperature must be between 34 °C and 42 °C.";
+        }
+      }
+
+      if (formData.weight) {
+        const weightNum = Number(formData.weight);
+        if (isNaN(weightNum) || weightNum < 2 || weightNum > 300) {
+          errors.weight = "Weight must be between 2 kg and 300 kg.";
+        }
       }
     }
 
@@ -277,40 +330,81 @@ const Register = () => {
     const cleanedPhone = sanitizeIndianPhone(formData.phone);
 
     try {
-      const payload = {
-        name: formData.name.trim(),
-        email: formData.email.trim().toLowerCase(),
-        password: formData.password,
-        phone: cleanedPhone.length === 10 ? `+91 ${cleanedPhone}` : formData.phone.trim(),
-        role: "PATIENT",
-      };
+      let payload;
+      if (accountType === "DOCTOR") {
+        payload = {
+          name: formData.name.trim(),
+          email: formData.email.trim().toLowerCase(),
+          password: formData.password,
+          phone: cleanedPhone.length === 10 ? `+91 ${cleanedPhone}` : formData.phone.trim(),
+          role: "DOCTOR",
+          specialty: formData.specialty.trim(),
+          license_number: formData.license_number.trim(),
+          hospital: formData.hospital.trim() || "CareBridge Network Hospital",
+          experience_years: formData.experience_years ? parseInt(formData.experience_years, 10) : 5,
+          consultation_fee: formData.consultation_fee ? parseInt(formData.consultation_fee, 10) : 800,
+          selfie_image: doctorVerification.selfieImage,
+          id_card_image: doctorVerification.idCardImage,
+          attention_verification: doctorVerification.attentionSummary,
+        };
+      } else {
+        payload = {
+          name: formData.name.trim(),
+          email: formData.email.trim().toLowerCase(),
+          password: formData.password,
+          phone: cleanedPhone.length === 10 ? `+91 ${cleanedPhone}` : formData.phone.trim(),
+          role: "PATIENT",
+        };
 
-      // Add baseline vitals if provided
-      if (formData.age) payload.age = parseInt(formData.age, 10);
-      if (formData.gender) payload.gender = formData.gender;
-      if (formData.blood_group) payload.blood_group = formData.blood_group;
-      if (formData.heart_rate) payload.heart_rate = parseInt(formData.heart_rate, 10);
-      if (formData.systolic_bp) payload.systolic_bp = parseInt(formData.systolic_bp, 10);
-      if (formData.diastolic_bp) payload.diastolic_bp = parseInt(formData.diastolic_bp, 10);
-      if (formData.spo2) payload.spo2 = parseFloat(formData.spo2);
-      if (formData.temperature) payload.temperature = parseFloat(formData.temperature);
-      if (formData.weight) payload.weight = parseFloat(formData.weight);
-      if (formData.height) payload.height = parseFloat(formData.height);
-      if (formData.allergies) {
-        payload.allergies = formData.allergies
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-      }
-      if (formData.medical_history) {
-        payload.medical_history = formData.medical_history
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
+        // Add baseline vitals if provided
+        if (formData.age) payload.age = parseInt(formData.age, 10);
+        if (formData.gender) payload.gender = formData.gender;
+        if (formData.blood_group) payload.blood_group = formData.blood_group;
+        if (formData.heart_rate) payload.heart_rate = parseInt(formData.heart_rate, 10);
+        if (formData.systolic_bp) payload.systolic_bp = parseInt(formData.systolic_bp, 10);
+        if (formData.diastolic_bp) payload.diastolic_bp = parseInt(formData.diastolic_bp, 10);
+        if (formData.spo2) payload.spo2 = parseFloat(formData.spo2);
+        if (formData.temperature) payload.temperature = parseFloat(formData.temperature);
+        if (formData.weight) payload.weight = parseFloat(formData.weight);
+        if (formData.height) payload.height = parseFloat(formData.height);
+        if (formData.allergies) {
+          payload.allergies = formData.allergies
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
+        if (formData.medical_history) {
+          payload.medical_history = formData.medical_history
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
       }
 
       const res = await authAPI.register(payload, controller.signal);
       clearTimeout(timeoutId);
+
+      // Handle OTP verification requirement
+      if (res?.requires_otp || res?.otp_required) {
+        setOtpState({
+          requiresOtp: true,
+          email: res.email || formData.email.trim().toLowerCase(),
+          phone: res.phone || payload.phone,
+          maskedContact: res.masked_contact || res.email || formData.email.trim().toLowerCase(),
+          role: res.role || accountType,
+          userId: res.user_id || "",
+          cooldownSeconds: typeof res.cooldown_seconds === "number" ? res.cooldown_seconds : 30,
+          expiresInSeconds: typeof res.expires_in_seconds === "number" ? res.expires_in_seconds : 300,
+        });
+        setSuccessToast("Verification code dispatched! Enter the 6-digit OTP to activate your account.");
+        return;
+      }
+
+      if (res?.requires_approval || res?.status === "pending_approval") {
+        setDoctorSubmitted(true);
+        setSuccessToast("Doctor application submitted successfully!");
+        return;
+      }
 
       // Instant auto-login if token and user are returned
       if (res?.access_token && res?.user) {
@@ -365,6 +459,53 @@ const Register = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleVerifyOTP = async (code) => {
+    const res = await authAPI.registerVerifyOTP({
+      email: otpState.email,
+      phone: otpState.phone,
+      user_id: otpState.userId,
+      otp: code,
+    });
+
+    if (res?.requires_approval || res?.status === "pending_approval") {
+      setDoctorSubmitted(true);
+      setOtpState({ requiresOtp: false, email: "", phone: "", maskedContact: "", role: "", userId: "" });
+      setSuccessToast("Doctor application submitted successfully! Pending hospital administrator verification.");
+      return;
+    }
+
+    if (res?.access_token && res?.user) {
+      localStorage.setItem("access_token", res.access_token);
+      localStorage.setItem("user", JSON.stringify(res.user));
+      if (setUser) {
+        setUser(res.user);
+      }
+      setSuccessToast("Account verified and activated! Redirecting to clinical dashboard...");
+      setTimeout(() => {
+        navigate("/patient/dashboard");
+      }, 1000);
+    } else {
+      setSuccessToast("Identity verified! Redirecting to login...");
+      setTimeout(() => {
+        navigate("/login", {
+          state: {
+            registeredEmail: otpState.email,
+            message: "Account verified successfully! Please sign in with your credentials.",
+          },
+        });
+      }, 1500);
+    }
+  };
+
+  const handleResendOTP = async () => {
+    return await authAPI.resendOTP({
+      email: otpState.email,
+      phone: otpState.phone,
+      user_id: otpState.userId,
+      purpose: "registration",
+    });
   };
 
   return (
@@ -480,12 +621,98 @@ const Register = () => {
           </div>
 
           <div className="cb-form-container">
-            {/* Header */}
-            <div className="cb-form-header">
-              <span className="cb-form-tag">PATIENT REGISTRATION</span>
-              <h2>Create your account</h2>
-              <p>Sign up to start managing your clinical consultations and telemetry</p>
-            </div>
+            {otpState.requiresOtp ? (
+              <OTPInputScreen
+                email={otpState.email}
+                phone={otpState.phone}
+                maskedContact={otpState.maskedContact}
+                purpose="registration"
+                initialCooldown={otpState.cooldownSeconds || 30}
+                expiryMinutes={5}
+                submitLabel="Verify & Activate"
+                resendLabel="Resend OTP"
+                autoSubmit={false}
+                onVerify={handleVerifyOTP}
+                onResend={handleResendOTP}
+                onBack={() => setOtpState({ requiresOtp: false, email: "", phone: "", maskedContact: "", role: "", userId: "" })}
+              />
+            ) : (
+              <>
+                {/* 4-Tab Role Switcher (Patient, Doctor, Staff, Admin) */}
+                <AuthRoleTabs
+                  activeRole={accountType}
+                  onSelectRole={(r) => {
+                    setAccountType(r);
+                    setFieldErrors({});
+                    setGlobalError("");
+                  }}
+                />
+
+                {accountType === "STAFF" ? (
+                  <>
+                    <StaffRegister onSwitchToLogin={() => navigate("/login")} />
+                    <div className="cb-form-footer" style={{ marginTop: "20px" }}>
+                      <span>Already have an account?</span>{" "}
+                      <Link to="/login" className="cb-link-signin">
+                        Sign in
+                      </Link>
+                    </div>
+                  </>
+                ) : accountType === "ADMIN" ? (
+                  <>
+                    <AdminRegister onSwitchToLogin={() => navigate("/login")} />
+                    <div className="cb-form-footer" style={{ marginTop: "20px" }}>
+                      <span>Already have an account?</span>{" "}
+                      <Link to="/login" className="cb-link-signin">
+                        Sign in
+                      </Link>
+                    </div>
+                  </>
+                ) : doctorSubmitted ? (
+              <div style={{ textAlign: "center", padding: "32px 16px" }}>
+                <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.4)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+                  <CheckCircle2 size={36} color="#10b981" />
+                </div>
+                <h2 style={{ fontSize: "22px", fontWeight: "700", color:"#2B2B2B", marginBottom: "8px" }}>
+                  Doctor Application Submitted
+                </h2>
+                <p style={{ color:"#2B2B2B", fontSize: "14px", lineHeight: "1.6", maxWidth: "440px", margin: "0 auto 24px" }}>
+                  Thank you, <strong>Dr. {formData.name}</strong>. Your professional credentials (License: <code style={{ color: "#277C99" }}>{formData.license_number}</code>) have been securely registered and submitted for administrator verification.
+                </p>
+                <div style={{ background: "rgba(15, 23, 42, 0.7)", border: "1px solid rgba(51, 65, 85, 0.7)", borderRadius: "10px", padding: "16px", textAlign: "left", marginBottom: "24px", maxWidth: "440px", marginLeft: "auto", marginRight: "auto" }}>
+                  <p style={{ fontSize: "12px", fontWeight: "600", color: "#277C99", marginBottom: "8px" }}>Verification & Approval Process:</p>
+                  <ul style={{ fontSize: "12px", color:"#2B2B2B", paddingLeft: "18px", margin: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
+                    <li>Hospital administrators verify state/national medical council registration.</li>
+                    <li>Clinical specialty privileges and OPD consulting queues are assigned.</li>
+                    <li>You will be able to log in to the doctor portal once approved.</li>
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/login")}
+                  className="cb-submit-btn"
+                  style={{ maxWidth: "440px", margin: "0 auto" }}
+                >
+                  <span>Go to Sign In</span>
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Header with Account Type Toggle */}
+                <div className="cb-form-header">
+                  <span className="cb-form-tag">
+                    {accountType === "DOCTOR" ? "PHYSICIAN ONBOARDING" : "PATIENT REGISTRATION"}
+                  </span>
+                  <h2>
+                    {accountType === "DOCTOR" ? "Doctor & Specialist Application" : "Create your account"}
+                  </h2>
+                  <p>
+                    {accountType === "DOCTOR"
+                      ? "Submit your clinical credentials for verification and hospital practice access"
+                      : "Sign up to start managing your clinical consultations and telemetry"}
+                  </p>
+                </div>
 
             {/* Global Styled Alert Box */}
             {globalError && (
@@ -677,9 +904,95 @@ const Register = () => {
               </div>
 
               {/* =====================================================
-                  OPTIONAL BASELINE VITALS CARD (Collapsed by default)
+                  CLINICAL CREDENTIALS (DOCTOR) OR BASELINE VITALS (PATIENT)
                   ===================================================== */}
-              <div className="cb-vitals-card">
+              {accountType === "DOCTOR" ? (
+                <div className="cb-vitals-card" style={{ marginTop: "16px" }}>
+                  <div style={{ padding: "14px 18px", borderBottom: "1px solid rgba(51, 65, 85, 0.4)", display: "flex", alignItems: "center", gap: "8px" }}>
+                    <ShieldCheck size={18} color="#277C99" />
+                    <span style={{ fontSize: "13px", fontWeight: "600", color:"#2B2B2B" }}>
+                      Professional Clinical Credentials
+                    </span>
+                  </div>
+                  <div style={{ padding: "18px" }}>
+                    <div className="cb-form-grid">
+                      {/* Medical Specialty */}
+                      <div className="cb-input-group">
+                        <label className="cb-label">Specialty <span className="cb-req">*</span></label>
+                        <div className={`cb-input-wrap ${fieldErrors.specialty ? "has-error" : ""}`}>
+                          <select
+                            ref={fieldRefs.specialty}
+                            value={formData.specialty}
+                            onChange={(e) => updateField("specialty", e.target.value)}
+                            className="cb-input"
+                            style={{ background: "#FAF8F5", color:"#2B2B2B" }}
+                          >
+                            <option value="General Medicine">General Medicine</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="Oncology">Oncology</option>
+                            <option value="Psychiatry">Psychiatry</option>
+                            <option value="Gynecology">Gynecology & Obstetrics</option>
+                            <option value="ENT">ENT</option>
+                            <option value="Pulmonology">Pulmonology</option>
+                          </select>
+                        </div>
+                        {fieldErrors.specialty && <span className="cb-error-text">{fieldErrors.specialty}</span>}
+                      </div>
+
+                      {/* License Number */}
+                      <div className="cb-input-group">
+                        <label className="cb-label">Medical Council License # <span className="cb-req">*</span></label>
+                        <div className={`cb-input-wrap ${fieldErrors.license_number ? "has-error" : ""}`}>
+                          <input
+                            ref={fieldRefs.license_number}
+                            type="text"
+                            placeholder="e.g. MCI-2024-8842"
+                            value={formData.license_number}
+                            onChange={(e) => updateField("license_number", e.target.value)}
+                            className="cb-input"
+                          />
+                        </div>
+                        {fieldErrors.license_number && <span className="cb-error-text">{fieldErrors.license_number}</span>}
+                      </div>
+
+                      {/* Hospital Affiliation */}
+                      <div className="cb-input-group">
+                        <label className="cb-label">Hospital / Clinic Affiliation</label>
+                        <div className="cb-input-wrap">
+                          <input
+                            type="text"
+                            placeholder="e.g. AIIMS Delhi / CareBridge"
+                            value={formData.hospital}
+                            onChange={(e) => updateField("hospital", e.target.value)}
+                            className="cb-input"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Experience Years */}
+                      <div className="cb-input-group">
+                        <label className="cb-label">Years of Experience</label>
+                        <div className="cb-input-wrap">
+                          <input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="e.g. 5"
+                            value={formData.experience_years}
+                            onChange={(e) => updateField("experience_years", e.target.value)}
+                            className="cb-input"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="cb-vitals-card">
                 <button
                   type="button"
                   className="cb-vitals-header-btn"
@@ -882,6 +1195,36 @@ const Register = () => {
                   </div>
                 )}
               </div>
+              )}
+
+              {/* Doctor Identity Verification (Selfie & Medical Council ID) */}
+              {accountType === "DOCTOR" && (
+                <div ref={fieldRefs.doctorVerification} style={{ marginTop: "16px" }}>
+                  <IdentityVerification
+                    role="DOCTOR"
+                    idCardLabel="Doctor ID Card / Registration Certificate"
+                    onVerificationChange={(data) => {
+                      setDoctorVerification(data);
+                      if (data.isComplete && fieldErrors.doctorVerification) {
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.doctorVerification;
+                          return next;
+                        });
+                      }
+                    }}
+                  />
+                  {fieldErrors.doctorVerification && (
+                    <span
+                      className="cb-error-text"
+                      style={{ display: "block", marginTop: "-12px", marginBottom: "16px" }}
+                      role="alert"
+                    >
+                      {fieldErrors.doctorVerification}
+                    </span>
+                  )}
+                </div>
+              )}
 
               {/* DPDP Act Consent Checkbox */}
               <div className={`cb-consent-box ${fieldErrors.agreeTerms ? "has-error" : ""}`}>
@@ -930,11 +1273,11 @@ const Register = () => {
                 {loading ? (
                   <>
                     <Loader2 size={19} className="cb-spinner" />
-                    <span>Creating account...</span>
+                    <span>{accountType === "DOCTOR" ? "Submitting Application..." : "Creating account..."}</span>
                   </>
                 ) : (
                   <>
-                    <span>Create account</span>
+                    <span>{accountType === "DOCTOR" ? "Submit Doctor Application" : "Create account"}</span>
                     <ArrowRight size={18} />
                   </>
                 )}
@@ -956,6 +1299,10 @@ const Register = () => {
                 support@carebridge.ai
               </a>
             </div>
+              </>
+            )}
+              </>
+            )}
           </div>
         </main>
       </div>

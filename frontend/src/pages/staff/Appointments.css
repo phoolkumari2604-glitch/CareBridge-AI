@@ -2,13 +2,13 @@
    CAREBRIDGE AI — STAFF APPOINTMENTS DESIGN SYSTEM
    ============================================================ */
 
-.staff-appointments-container {
+.staff-appointments-container  {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
   padding: 24px 28px 48px;
   box-sizing: border-box;
-  color: #1e293b;
+  color: #2B2B2B;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
@@ -16,7 +16,7 @@
    TOAST NOTIFICATION
    ============================================================ */
 
-.staff-apt-toast {
+.staff-apt-toast  {
   position: fixed;
   top: 80px;
   right: 28px;
@@ -33,36 +33,36 @@
 }
 
 @keyframes slideInRight {
-  from {
+  from  {
     opacity: 0;
     transform: translateX(30px);
   }
-  to {
+  to  {
     opacity: 1;
     transform: translateX(0);
   }
 }
 
-.staff-apt-toast.toast-success {
+.staff-apt-toast.toast-success  {
   background: #065f46;
-  color: #ffffff;
+  color: #2B2B2B;
 }
 
-.staff-apt-toast.toast-error {
+.staff-apt-toast.toast-error  {
   background: #991b1b;
-  color: #ffffff;
+  color: #2B2B2B;
 }
 
-.staff-apt-toast.toast-info {
-  background: #1e40af;
-  color: #ffffff;
+.staff-apt-toast.toast-info  {
+  background: #277C99;
+  color: #2B2B2B;
 }
 
 /* ============================================================
    HERO HEADER
    ============================================================ */
 
-.staff-apt-hero {
+.staff-apt-hero  {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -70,111 +70,111 @@
   padding: 28px;
   margin-bottom: 24px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #ffffff;
+  background: #FAF8F5;
+  color: #FFFFFF;
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
 }
 
-.hero-tag {
+.hero-tag  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
   background: rgba(59, 130, 246, 0.2);
-  color: #93c5fd;
+  color: #277C99;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.8px;
   margin-bottom: 8px;
 }
 
-.hero-title {
+.hero-title  {
   margin: 0;
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.6px;
-  color: #ffffff;
+  color: #2B2B2B;
 }
 
-.hero-subtitle {
+.hero-subtitle  {
   margin: 8px 0 0;
-  color: #94a3b8;
+  color: #2B2B2B;
   font-size: 14px;
   max-width: 680px;
   line-height: 1.5;
 }
 
-.hero-actions {
+.hero-actions  {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
 }
 
-.hero-btn-refresh {
+.hero-btn-refresh  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: #277C99;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.hero-btn-refresh:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
+.hero-btn-refresh:hover:not(:disabled)  {
+  background: #1F6880;
   border-color: rgba(255, 255, 255, 0.3);
 }
 
-.hero-btn-refresh.spinning svg {
+.hero-btn-refresh.spinning svg  {
   animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from  { transform: rotate(0deg); }
+  to  { transform: rotate(360deg); }
 }
 
-.hero-btn-primary {
+.hero-btn-primary  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
   border-radius: 10px;
   border: none;
-  background: #2563eb;
-  color: #ffffff;
+  background: #277C99;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 4px 14px rgba(39, 124, 153, 0.35);
   transition: all 0.2s ease;
 }
 
-.hero-btn-primary:hover {
-  background: #1d4ed8;
+.hero-btn-primary:hover  {
+  background: #1F6880;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+  box-shadow: 0 6px 18px rgba(39, 124, 153, 0.45);
 }
 
 /* ============================================================
    4 STAT CARDS GRID
    ============================================================ */
 
-.staff-apt-stats-grid {
+.staff-apt-stats-grid  {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 18px;
   margin-bottom: 24px;
 }
 
-.stat-card {
+.stat-card  {
   position: relative;
   display: flex;
   align-items: center;
@@ -189,19 +189,19 @@
   overflow: hidden;
 }
 
-.stat-card:hover {
+.stat-card:hover  {
   transform: translateY(-3px);
   box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
   border-color: #cbd5e1;
 }
 
-.stat-card.stat-card-active {
-  border-color: #2563eb;
-  background: #f8faff;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+.stat-card.stat-card-active  {
+  border-color: #277C99;
+  background: #277C99;
+  box-shadow: 0 8px 20px rgba(39, 124, 153, 0.12);
 }
 
-.stat-card-icon {
+.stat-card-icon  {
   width: 48px;
   height: 48px;
   border-radius: 12px;
@@ -211,46 +211,46 @@
   flex-shrink: 0;
 }
 
-.card-blue .stat-card-icon {
-  background: #eff6ff;
-  color: #2563eb;
+.card-blue .stat-card-icon  {
+  background: rgba(39, 124, 153, 0.1);
+  color: #277C99;
 }
 
-.card-green .stat-card-icon {
+.card-green .stat-card-icon  {
   background: #f0fdf4;
   color: #16a34a;
 }
 
-.card-amber .stat-card-icon {
+.card-amber .stat-card-icon  {
   background: #fffbeb;
   color: #d97706;
 }
 
-.card-purple .stat-card-icon {
+.card-purple .stat-card-icon  {
   background: #faf5ff;
   color: #9333ea;
 }
 
-.stat-card-body {
+.stat-card-body  {
   display: flex;
   flex-direction: column;
 }
 
-.stat-label {
+.stat-label  {
   font-size: 13px;
   font-weight: 600;
-  color: #64748b;
+  color: #4B5563;
   margin-bottom: 4px;
 }
 
-.stat-value {
+.stat-value  {
   font-size: 26px;
   font-weight: 800;
-  color: #0f172a;
+  color: #1F2937;
   line-height: 1;
 }
 
-.stat-card-indicator {
+.stat-card-indicator  {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -260,15 +260,15 @@
   transition: background 0.2s ease;
 }
 
-.stat-card.stat-card-active .stat-card-indicator {
-  background: #2563eb;
+.stat-card.stat-card-active .stat-card-indicator  {
+  background: #277C99;
 }
 
 /* ============================================================
    MAIN CARD & TOOLBAR
    ============================================================ */
 
-.staff-apt-main-card {
+.staff-apt-main-card  {
   border-radius: 18px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -276,7 +276,7 @@
   overflow: hidden;
 }
 
-.apt-card-toolbar {
+.apt-card-toolbar  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -286,7 +286,7 @@
   background: #ffffff;
 }
 
-.apt-search-box {
+.apt-search-box  {
   position: relative;
   display: flex;
   align-items: center;
@@ -294,36 +294,36 @@
   max-width: 420px;
 }
 
-.apt-search-box svg {
+.apt-search-box svg  {
   position: absolute;
   left: 14px;
-  color: #94a3b8;
+  color: #2B2B2B;
 }
 
-.apt-search-box input {
+.apt-search-box input  {
   width: 100%;
   padding: 10px 38px 10px 40px;
   border-radius: 10px;
   border: 1px solid #e2e8f0;
   background: #f8fafc;
-  color: #1e293b;
+  color: #2B2B2B;
   font-size: 13px;
   outline: none;
   transition: all 0.2s ease;
 }
 
-.apt-search-box input:focus {
+.apt-search-box input:focus  {
   background: #ffffff;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: #277C99;
+  box-shadow: 0 0 0 3px rgba(39, 124, 153, 0.1);
 }
 
-.search-clear-btn {
+.search-clear-btn  {
   position: absolute;
   right: 12px;
   background: none;
   border: none;
-  color: #94a3b8;
+  color: #4B5563;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -331,35 +331,35 @@
   padding: 4px;
 }
 
-.search-clear-btn:hover {
-  color: #475569;
+.search-clear-btn:hover  {
+  color: #FFFFFF;
 }
 
-.apt-filter-group {
+.apt-filter-group  {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.filter-select-wrapper {
+.filter-select-wrapper  {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.filter-select-wrapper svg {
+.filter-select-wrapper svg  {
   position: absolute;
   left: 12px;
-  color: #64748b;
+  color: #2B2B2B;
   pointer-events: none;
 }
 
-.filter-select-wrapper select {
+.filter-select-wrapper select  {
   padding: 9px 16px 9px 34px;
   border-radius: 10px;
   border: 1px solid #e2e8f0;
   background: #ffffff;
-  color: #334155;
+  color: #2B2B2B;
   font-size: 13px;
   font-weight: 600;
   outline: none;
@@ -367,9 +367,9 @@
   transition: all 0.2s ease;
 }
 
-.filter-select-wrapper select:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+.filter-select-wrapper select:focus  {
+  border-color: #277C99;
+  box-shadow: 0 0 0 3px rgba(39, 124, 153, 0.1);
 }
 
 /* ============================================================
@@ -377,7 +377,7 @@
    ============================================================ */
 
 .apt-loading-state,
-.apt-empty-state {
+.apt-empty-state  {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -386,13 +386,13 @@
   text-align: center;
 }
 
-.spinner-loader {
+.spinner-loader  {
   animation: spin 1s linear infinite;
-  color: #2563eb;
+  color: #277C99;
   margin-bottom: 12px;
 }
 
-.apt-error-banner {
+.apt-error-banner  {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -406,68 +406,68 @@
   font-weight: 600;
 }
 
-.empty-icon-wrap {
+.empty-icon-wrap  {
   width: 72px;
   height: 72px;
   border-radius: 50%;
   background: #f1f5f9;
-  color: #64748b;
+  color: #2B2B2B;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
 }
 
-.apt-empty-state h3 {
+.apt-empty-state h3  {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  color: #1e293b;
+  color: #2B2B2B;
 }
 
-.apt-empty-state p {
+.apt-empty-state p  {
   margin: 8px 0 20px;
   font-size: 14px;
-  color: #64748b;
+  color: #2B2B2B;
   max-width: 480px;
 }
 
-.btn-create-first {
+.btn-create-first  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
   border-radius: 10px;
   border: none;
-  background: #2563eb;
-  color: #ffffff;
+  background: #277C99;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.btn-create-first:hover {
-  background: #1d4ed8;
+.btn-create-first:hover  {
+  background: #1F6880;
 }
 
 /* ============================================================
    TABLE STYLES
    ============================================================ */
 
-.apt-table-wrapper {
+.apt-table-wrapper  {
   width: 100%;
   overflow-x: auto;
 }
 
-.apt-table {
+.apt-table  {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
   font-size: 13px;
 }
 
-.apt-table thead th {
+.apt-table thead th  {
   padding: 14px 18px;
   background: #f8fafc;
   color: #475569;
@@ -479,31 +479,31 @@
   white-space: nowrap;
 }
 
-.apt-table thead th.th-actions {
+.apt-table thead th.th-actions  {
   text-align: right;
   padding-right: 24px;
 }
 
-.apt-table-row {
+.apt-table-row  {
   border-bottom: 1px solid #f1f5f9;
   transition: background 0.15s ease;
 }
 
-.apt-table-row:hover {
+.apt-table-row:hover  {
   background: #f8faff;
 }
 
-.apt-table td {
+.apt-table td  {
   padding: 16px 18px;
   vertical-align: middle;
 }
 
-.booking-tag {
+.booking-tag  {
   display: inline-block;
   padding: 4px 8px;
   border-radius: 6px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: rgba(39, 124, 153, 0.1);
+  color: #277C99;
   font-size: 11px;
   font-weight: 700;
   font-family: monospace;
@@ -511,50 +511,50 @@
 
 .patient-meta,
 .doctor-meta,
-.datetime-meta {
+.datetime-meta  {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
 .patient-name,
-.doctor-name {
-  color: #0f172a;
+.doctor-name  {
+  color: #2B2B2B;
   font-weight: 700;
   font-size: 13px;
 }
 
 .patient-phone,
-.doctor-spec {
-  color: #64748b;
+.doctor-spec  {
+  color: #2B2B2B;
   font-size: 12px;
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.dt-time {
-  color: #0f172a;
+.dt-time  {
+  color: #2B2B2B;
   font-weight: 600;
   display: flex;
   align-items: center;
   gap: 5px;
 }
 
-.dt-date {
-  color: #64748b;
+.dt-date  {
+  color: #2B2B2B;
   font-size: 12px;
   display: flex;
   align-items: center;
   gap: 5px;
 }
 
-.reason-text {
+.reason-text  {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  color: #334155;
+  color: #2B2B2B;
   font-size: 12px;
   max-width: 220px;
   line-height: 1.4;
@@ -564,7 +564,7 @@
    STATUS BADGES
    ============================================================ */
 
-.apt-badge {
+.apt-badge  {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -575,22 +575,22 @@
   white-space: nowrap;
 }
 
-.badge-approved {
+.badge-approved  {
   background: #f0fdf4;
   color: #16a34a;
 }
 
-.badge-pending {
+.badge-pending  {
   background: #fffbeb;
   color: #d97706;
 }
 
-.badge-completed {
+.badge-completed  {
   background: #faf5ff;
   color: #9333ea;
 }
 
-.badge-cancelled {
+.badge-cancelled  {
   background: #fef2f2;
   color: #dc2626;
 }
@@ -599,24 +599,24 @@
    ROW ACTIONS
    ============================================================ */
 
-.td-actions {
+.td-actions  {
   text-align: right;
   padding-right: 24px;
 }
 
-.row-actions-group {
+.row-actions-group  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.action-btn {
+.action-btn  {
   width: 32px;
   height: 32px;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
-  background: #ffffff;
-  color: #475569;
+  background: #277C99;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -624,35 +624,35 @@
   transition: all 0.15s ease;
 }
 
-.action-btn:hover {
+.action-btn:hover  {
   transform: scale(1.05);
 }
 
-.action-btn.btn-view:hover {
-  background: #eff6ff;
-  color: #2563eb;
+.action-btn.btn-view:hover  {
+  background: #1F6880;
+  color: #FFFFFF;
   border-color: #bfdbfe;
 }
 
-.action-btn.btn-approve:hover {
+.action-btn.btn-approve:hover  {
   background: #f0fdf4;
   color: #16a34a;
   border-color: #bbf7d0;
 }
 
-.action-btn.btn-reschedule:hover {
+.action-btn.btn-reschedule:hover  {
   background: #fffbeb;
   color: #d97706;
   border-color: #fde68a;
 }
 
-.action-btn.btn-complete:hover {
-  background: #faf5ff;
-  color: #9333ea;
+.action-btn.btn-complete:hover  {
+  background: #1F6880;
+  color: #FFFFFF;
   border-color: #e9d5ff;
 }
 
-.action-btn.btn-cancel:hover {
+.action-btn.btn-cancel:hover  {
   background: #fef2f2;
   color: #dc2626;
   border-color: #fecaca;
@@ -662,14 +662,14 @@
    MOBILE VIEW (STACKED CARDS)
    ============================================================ */
 
-.apt-mobile-cards-grid {
+.apt-mobile-cards-grid  {
   display: none;
   padding: 16px;
   gap: 14px;
   flex-direction: column;
 }
 
-.apt-mobile-card {
+.apt-mobile-card  {
   padding: 16px;
   border-radius: 14px;
   background: #ffffff;
@@ -677,64 +677,64 @@
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-.mobile-card-top {
+.mobile-card-top  {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
 }
 
-.mobile-card-body {
+.mobile-card-body  {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-bottom: 14px;
 }
 
-.mobile-info-row {
+.mobile-info-row  {
   display: flex;
   align-items: flex-start;
   gap: 10px;
 }
 
-.mobile-info-row .info-icon {
-  color: #64748b;
+.mobile-info-row .info-icon  {
+  color: #2B2B2B;
   margin-top: 2px;
   flex-shrink: 0;
 }
 
-.mobile-info-row strong {
+.mobile-info-row strong  {
   display: block;
-  color: #0f172a;
+  color: #2B2B2B;
   font-size: 13px;
 }
 
-.mobile-info-row small {
-  color: #64748b;
+.mobile-info-row small  {
+  color: #2B2B2B;
   font-size: 11px;
 }
 
-.mobile-reason-box {
+.mobile-reason-box  {
   padding: 8px 10px;
   border-radius: 8px;
   background: #f8fafc;
   border: 1px solid #f1f5f9;
 }
 
-.mobile-reason-box .reason-label {
+.mobile-reason-box .reason-label  {
   font-size: 10px;
   font-weight: 700;
-  color: #64748b;
+  color: #2B2B2B;
   text-transform: uppercase;
 }
 
-.mobile-reason-box p {
+.mobile-reason-box p  {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #334155;
+  color: #2B2B2B;
 }
 
-.mobile-card-actions {
+.mobile-card-actions  {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -742,7 +742,7 @@
   border-top: 1px solid #f1f5f9;
 }
 
-.m-btn {
+.m-btn  {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -751,22 +751,22 @@
   font-size: 12px;
   font-weight: 600;
   border: 1px solid #e2e8f0;
-  background: #ffffff;
-  color: #334155;
+  background: #277C99;
+  color: #FFFFFF;
   cursor: pointer;
 }
 
-.btn-m-view { color: #2563eb; background: #eff6ff; border-color: #bfdbfe; }
-.btn-m-approve { color: #16a34a; background: #f0fdf4; border-color: #bbf7d0; }
-.btn-m-reschedule { color: #d97706; background: #fffbeb; border-color: #fde68a; }
-.btn-m-complete { color: #9333ea; background: #faf5ff; border-color: #e9d5ff; }
-.btn-m-cancel { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+.btn-m-view  { color: #FFFFFF; background: #277C99; border-color: #bfdbfe; }
+.btn-m-approve  { color: #16a34a; background: #f0fdf4; border-color: #bbf7d0; }
+.btn-m-reschedule  { color: #d97706; background: #fffbeb; border-color: #fde68a; }
+.btn-m-complete  { color: #FFFFFF; background: #277C99; border-color: #e9d5ff; }
+.btn-m-cancel  { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
 
 /* ============================================================
    CARD FOOTER & PAGINATION
    ============================================================ */
 
-.apt-card-footer {
+.apt-card-footer  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -776,47 +776,47 @@
   background: #ffffff;
 }
 
-.footer-count {
+.footer-count  {
   font-size: 13px;
-  color: #64748b;
+  color: #2B2B2B;
 }
 
-.footer-count strong {
-  color: #0f172a;
+.footer-count strong  {
+  color: #2B2B2B;
 }
 
-.apt-pagination {
+.apt-pagination  {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.pagination-btn {
+.pagination-btn  {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 7px 12px;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
-  background: #ffffff;
-  color: #334155;
+  background: #277C99;
+  color: #FFFFFF;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-.pagination-btn:hover:not(:disabled) {
-  background: #f8fafc;
+.pagination-btn:hover:not(:disabled)  {
+  background: #1F6880;
   border-color: #cbd5e1;
 }
 
-.pagination-btn:disabled {
+.pagination-btn:disabled  {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.pagination-current {
+.pagination-current  {
   font-size: 12px;
   font-weight: 600;
   color: #475569;
@@ -827,7 +827,7 @@
    MODALS
    ============================================================ */
 
-.staff-apt-modal-overlay {
+.staff-apt-modal-overlay  {
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -841,11 +841,11 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from  { opacity: 0; }
+  to  { opacity: 1; }
 }
 
-.staff-apt-modal {
+.staff-apt-modal  {
   width: 100%;
   max-width: 540px;
   background: #ffffff;
@@ -855,16 +855,16 @@
   animation: scaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.staff-apt-modal.modal-lg {
+.staff-apt-modal.modal-lg  {
   max-width: 680px;
 }
 
 @keyframes scaleUp {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from  { transform: scale(0.95); opacity: 0; }
+  to  { transform: scale(1); opacity: 1; }
 }
 
-.modal-header {
+.modal-header  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -872,68 +872,68 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
-.modal-title-wrap {
+.modal-title-wrap  {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.modal-icon {
-  color: #2563eb;
+.modal-icon  {
+  color: #277C99;
 }
 
-.modal-header h2 {
+.modal-header h2  {
   margin: 0;
   font-size: 18px;
   font-weight: 750;
-  color: #0f172a;
+  color: #2B2B2B;
 }
 
-.modal-close-btn {
+.modal-close-btn  {
   background: none;
   border: none;
-  color: #94a3b8;
+  color: #4B5563;
   cursor: pointer;
   padding: 6px;
   border-radius: 6px;
 }
 
-.modal-close-btn:hover {
-  background: #f1f5f9;
-  color: #475569;
+.modal-close-btn:hover  {
+  background: #1F6880;
+  color: #FFFFFF;
 }
 
-.modal-form {
+.modal-form  {
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.form-group {
+.form-group  {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.form-group label {
+.form-group label  {
   font-size: 12px;
   font-weight: 700;
-  color: #334155;
+  color: #2B2B2B;
 }
 
-.req {
+.req  {
   color: #dc2626;
 }
 
 .form-group input,
 .form-group select,
-.form-group textarea {
+.form-group textarea  {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
-  color: #0f172a;
+  color: #2B2B2B;
   font-size: 13px;
   outline: none;
   transition: border-color 0.2s ease;
@@ -941,35 +941,35 @@
 
 .form-group input:focus,
 .form-group select:focus,
-.form-group textarea:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+.form-group textarea:focus  {
+  border-color: #277C99;
+  box-shadow: 0 0 0 3px rgba(39, 124, 153, 0.1);
 }
 
-.input-error {
+.input-error  {
   border-color: #dc2626 !important;
 }
 
-.field-err {
+.field-err  {
   font-size: 11px;
   color: #dc2626;
   font-weight: 600;
 }
 
-.form-grid-2 {
+.form-grid-2  {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
 
-.reschedule-intro {
+.reschedule-intro  {
   margin: 0 0 12px;
   font-size: 13px;
   color: #475569;
   line-height: 1.5;
 }
 
-.modal-actions {
+.modal-actions  {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -978,60 +978,60 @@
   border-top: 1px solid #f1f5f9;
 }
 
-.btn-modal-secondary {
+.btn-modal-secondary  {
   padding: 10px 18px;
   border-radius: 10px;
   border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #475569;
+  background: #277C99;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.btn-modal-secondary:hover {
-  background: #f8fafc;
+.btn-modal-secondary:hover  {
+  background: #1F6880;
 }
 
-.btn-modal-primary {
+.btn-modal-primary  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 10px 20px;
   border-radius: 10px;
   border: none;
-  background: #2563eb;
-  color: #ffffff;
+  background: #277C99;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 4px 12px rgba(39, 124, 153, 0.3);
 }
 
-.btn-modal-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+.btn-modal-primary:hover:not(:disabled)  {
+  background: #1F6880;
 }
 
-.btn-modal-primary:disabled {
+.btn-modal-primary:disabled  {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
 /* Modal Details Specific */
-.modal-details-body {
+.modal-details-body  {
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.details-grid-2 {
+.details-grid-2  {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
 
-.detail-card {
+.detail-card  {
   padding: 16px;
   border-radius: 12px;
   background: #f8fafc;
@@ -1039,50 +1039,50 @@
 }
 
 .detail-card h4,
-.detail-card-full h4 {
+.detail-card-full h4  {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0 0 10px;
   font-size: 13px;
   font-weight: 700;
-  color: #1e293b;
+  color: #2B2B2B;
 }
 
-.detail-card p {
+.detail-card p  {
   margin: 4px 0;
   font-size: 12px;
   color: #475569;
 }
 
-.detail-card-full {
+.detail-card-full  {
   padding: 16px;
   border-radius: 12px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
 }
 
-.details-schedule-row {
+.details-schedule-row  {
   display: flex;
   align-items: center;
   gap: 20px;
   margin-bottom: 12px;
   font-size: 13px;
-  color: #334155;
+  color: #2B2B2B;
 }
 
-.details-reason-box {
+.details-reason-box  {
   padding: 10px 12px;
   border-radius: 8px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   font-size: 13px;
-  color: #334155;
+  color: #2B2B2B;
 }
 
-.details-reason-box p {
+.details-reason-box p  {
   margin: 4px 0 0;
-  color: #64748b;
+  color: #2B2B2B;
 }
 
 /* ============================================================
@@ -1090,61 +1090,61 @@
    ============================================================ */
 
 @media (max-width: 1024px) {
-  .staff-apt-stats-grid {
+  .staff-apt-stats-grid  {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 768px) {
-  .staff-appointments-container {
+  .staff-appointments-container  {
     padding: 16px 16px 40px;
   }
 
-  .staff-apt-hero {
+  .staff-apt-hero  {
     flex-direction: column;
     align-items: stretch;
     padding: 20px;
     gap: 16px;
   }
 
-  .hero-actions {
+  .hero-actions  {
     justify-content: flex-start;
   }
 
-  .apt-card-toolbar {
+  .apt-card-toolbar  {
     flex-direction: column;
     align-items: stretch;
     padding: 16px;
   }
 
-  .apt-search-box {
+  .apt-search-box  {
     max-width: 100%;
   }
 
-  .filter-select-wrapper select {
+  .filter-select-wrapper select  {
     width: 100%;
   }
 
-  .apt-table-wrapper {
+  .apt-table-wrapper  {
     display: none;
   }
 
-  .apt-mobile-cards-grid {
+  .apt-mobile-cards-grid  {
     display: flex;
   }
 
   .form-grid-2,
-  .details-grid-2 {
+  .details-grid-2  {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 520px) {
-  .staff-apt-stats-grid {
+  .staff-apt-stats-grid  {
     grid-template-columns: 1fr;
   }
 
-  .apt-card-footer {
+  .apt-card-footer  {
     flex-direction: column;
     align-items: center;
   }

@@ -428,7 +428,7 @@ export default function EmergencyFacilitiesMap({ initialCity = "New Delhi" }) {
     })
       .bindPopup(
         `<div class="map-popup-card">
-          <span class="popup-category-tag" style="background:#eff6ff;color:#1d4ed8;">📍 You Are Here</span>
+          <span class="popup-category-tag" style="background: rgba(39, 124, 153, 0.1); color: #277C99;">📍 You Are Here</span>
           <h4>Your Live GPS Coordinates</h4>
           <p class="popup-details">${userLocation.address}</p>
           <a href="https://www.google.com/maps/search/?api=1&query=${userLocation.lat},${userLocation.lng}" target="_blank" rel="noopener noreferrer" class="popup-gmaps-btn">
@@ -441,8 +441,8 @@ export default function EmergencyFacilitiesMap({ initialCity = "New Delhi" }) {
     // Draw user proximity radius circle
     L.circle([userLocation.lat, userLocation.lng], {
       radius: selectedRadius * 1000,
-      color: "#2563eb",
-      fillColor: "#3b82f6",
+      color: "#277C99",
+      fillColor: "#277C99",
       fillOpacity: 0.05,
       weight: 1.5,
       dashArray: "5, 5",
@@ -644,7 +644,7 @@ export default function EmergencyFacilitiesMap({ initialCity = "New Delhi" }) {
           </a>
 
           <div className="radius-select-box">
-            <Compass size={14} color="#64748b" />
+            <Compass size={14} color="#2B2B2B" />
             <span>Radius:</span>
             <select
               value={selectedRadius}
@@ -694,7 +694,7 @@ export default function EmergencyFacilitiesMap({ initialCity = "New Delhi" }) {
         </div>
 
         <div className="map-search-box">
-          <Search size={15} color="#94a3b8" />
+          <Search size={15} color="#2B2B2B" />
           <input
             type="text"
             placeholder="Search hospital, police..."
@@ -702,7 +702,7 @@ export default function EmergencyFacilitiesMap({ initialCity = "New Delhi" }) {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchQuery && (
-            <X size={14} color="#94a3b8" style={{ cursor: "pointer" }} onClick={() => setSearchQuery("")} />
+            <X size={14} color="#2B2B2B" style={{ cursor: "pointer" }} onClick={() => setSearchQuery("")} />
           )}
         </div>
       </div>
@@ -743,7 +743,7 @@ export default function EmergencyFacilitiesMap({ initialCity = "New Delhi" }) {
             <h3>
               Real-Time Emergency Facilities ({filteredFacilitiesList.length})
             </h3>
-            <span style={{ fontSize: "12px", color: "#64748b" }}>
+            <span style={{ fontSize: "12px", color:"#2B2B2B" }}>
               Live results sorted by proximity from your GPS location
             </span>
           </div>
@@ -755,7 +755,7 @@ export default function EmergencyFacilitiesMap({ initialCity = "New Delhi" }) {
             style={{
               fontSize: "12px",
               fontWeight: 700,
-              color: "#2563eb",
+              color: "#277C99",
               textDecoration: "none",
               display: "inline-flex",
               alignItems: "center",
@@ -768,7 +768,7 @@ export default function EmergencyFacilitiesMap({ initialCity = "New Delhi" }) {
 
         <div className="facilities-cards-scroll">
           {filteredFacilitiesList.length === 0 ? (
-            <div style={{ color: "#94a3b8", padding: "16px", gridColumn: "1 / -1" }}>
+            <div style={{ color:"#2B2B2B", padding: "16px", gridColumn: "1 / -1" }}>
               No facilities found within {selectedRadius} km matching your filters.
             </div>
           ) : (

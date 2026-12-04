@@ -21,6 +21,11 @@ export const hospitalService = {
     if (params.ownership) queryParams.append("ownership", params.ownership);
     if (params.source) queryParams.append("source", params.source);
     if (params.sort_by) queryParams.append("sort_by", params.sort_by);
+    if (params.lat !== undefined && params.lat !== null) queryParams.append("lat", params.lat);
+    if (params.lng !== undefined && params.lng !== null) queryParams.append("lng", params.lng);
+    if (params.radius_km) queryParams.append("radius_km", params.radius_km);
+    if (params.include_osm !== undefined) queryParams.append("include_osm", params.include_osm);
+    if (params.include_google !== undefined) queryParams.append("include_google", params.include_google);
     if (params.emergency !== undefined && params.emergency !== null && params.emergency !== "") {
       queryParams.append("emergency", params.emergency);
     }

@@ -19,6 +19,8 @@ import {
   Users,
   DollarSign,
   Receipt,
+  Pill,
+  Database,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -69,6 +71,11 @@ function Sidebar({ open, isOpen, onClose }) {
       label: "AI Assistant",
       path: "/patient/ai-assistant",
       icon: Bot,
+    },
+    {
+      label: "Medicine Assistant",
+      path: "/patient/medicine-assistant",
+      icon: Pill,
     },
     {
       label: "Notifications",
@@ -246,7 +253,15 @@ function Sidebar({ open, isOpen, onClose }) {
             }
             onClick={onClose}
           >
-            <UserCircle size={19} />
+            {user?.avatar || user?.photo ? (
+              <img
+                src={user?.avatar || user?.photo}
+                alt={user?.name || "Profile"}
+                style={{ width: "20px", height: "20px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+              />
+            ) : (
+              <UserCircle size={19} />
+            )}
             <span>Profile</span>
           </NavLink>
 

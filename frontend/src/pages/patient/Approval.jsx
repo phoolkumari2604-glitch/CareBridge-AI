@@ -200,15 +200,15 @@ function Approval() {
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+          <div style={{ textAlign: 'center', padding: '40px', color:'#2B2B2B' }}>
             <RefreshCw size={24} className="spin-icon" style={{ marginBottom: '8px' }} />
             <p>Checking latest approval statuses...</p>
           </div>
         ) : pendingRequests.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '36px', background: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
-            <CheckCircle2 size={32} color="#0d9488" style={{ margin: '0 auto 10px' }} />
-            <h4 style={{ color: '#0f172a', margin: '0 0 6px' }}>No Pending Requests</h4>
-            <p style={{ color: '#64748b', fontSize: '0.9rem', margin: 0 }}>All your consultations and medical requests have been processed.</p>
+            <CheckCircle2 size={32} color="#277C99" style={{ margin: '0 auto 10px' }} />
+            <h4 style={{ color: '#2B2B2B', margin: '0 0 6px' }}>No Pending Requests</h4>
+            <p style={{ color:'#2B2B2B', fontSize: '0.9rem', margin: 0 }}>All your consultations and medical requests have been processed.</p>
           </div>
         ) : (
           <div className="approval-list">
@@ -285,7 +285,7 @@ function Approval() {
 
         {approvalHistory.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '30px', background: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
-            <p style={{ color: '#64748b', margin: 0 }}>No past approval history found.</p>
+            <p style={{ color:'#2B2B2B', margin: 0 }}>No past approval history found.</p>
           </div>
         ) : (
           <div className="history-card">
@@ -328,8 +328,8 @@ function Approval() {
       {selectedRequest && (
         <div className="modal-backdrop" onClick={() => setSelectedRequest(null)}>
           <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: '480px', padding: '24px', background: '#ffffff', borderRadius: '12px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
-            <h3 style={{ margin: '0 0 16px', color: '#0f172a' }}>Approval Request Details</h3>
-            <div style={{ display: 'grid', gap: '12px', fontSize: '0.95rem', color: '#334155' }}>
+            <h3 style={{ margin: '0 0 16px', color: '#2B2B2B' }}>Approval Request Details</h3>
+            <div style={{ display: 'grid', gap: '12px', fontSize: '0.95rem', color:'#2B2B2B' }}>
               <div><strong>Practitioner / Doctor:</strong> {selectedRequest.doctor}</div>
               <div><strong>Specialty / Department:</strong> {selectedRequest.specialty}</div>
               <div><strong>Facility:</strong> {selectedRequest.hospital}</div>
@@ -341,7 +341,7 @@ function Approval() {
             <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'flex-end' }}>
               <button 
                 onClick={() => setSelectedRequest(null)}
-                style={{ padding: '8px 20px', borderRadius: '8px', background: '#0f172a', color: '#ffffff', border: 'none', cursor: 'pointer', fontWeight: 500 }}
+                style={{ padding: '8px 20px', borderRadius: '8px', background: "#FAF8F5", color: '#ffffff', border: 'none', cursor: 'pointer', fontWeight: 500 }}
               >
                 Close
               </button>

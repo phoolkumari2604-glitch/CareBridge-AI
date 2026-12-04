@@ -111,10 +111,16 @@ export function useHospitals(filters = {}, location = null) {
           distanceKm: dist,
           distance_km: dist,
           emergency: Boolean(h.emergency || h.is_emergency_enabled),
-          rating: typeof h.rating === "number" ? h.rating : 4.6,
+          rating: typeof h.rating === "number" ? h.rating : null,
+          user_rating_count: h.user_rating_count || null,
+          opening_hours: h.opening_hours || null,
+          website: h.website || null,
+          source: h.source || h.data_source || "CareBridge DB",
           openNow: h.openNow !== undefined ? h.openNow : h.open_now !== undefined ? h.open_now : true,
           specialties: Array.isArray(h.specialties)
             ? h.specialties
+            : Array.isArray(h.specialities)
+            ? h.specialities
             : typeof h.specialties === "string"
             ? h.specialties.split(",").map((s) => s.trim())
             : ["General Medicine", "Emergency & Trauma"],

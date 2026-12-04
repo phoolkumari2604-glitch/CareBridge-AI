@@ -3,66 +3,66 @@
    Glowing Anatomical Body • Neural/Vascular Pulse • Live Hotspots
    ========================================================= */
 
-.body-map-card {
-  background: #0f172a;
-  border: 1px solid rgba(56, 189, 248, 0.2);
+.body-map-card  {
+  background: #FFFFFF;
+  border: 1px solid rgba(39, 124, 153, 0.2);
   border-radius: 20px;
   overflow: hidden;
   margin-bottom: 28px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
-  color: #f8fafc;
+  box-shadow: 0 14px 40px rgba(43, 43, 43, 0.12);
+  color: #2B2B2B;
 }
 
 /* =========================================================
    HEADER
    ========================================================= */
 
-.body-map-header {
+.body-map-header  {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 18px 24px;
-  background: #111a2e;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+  background: #FAF8F5;
+  border-bottom: 1px solid rgba(39, 124, 153, 0.15);
   flex-wrap: wrap;
   gap: 16px;
 }
 
-.body-header-title {
+.body-header-title  {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.body-icon-wrap {
+.body-icon-wrap  {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: rgba(39, 124, 153, 0.15);
+  border: 1px solid rgba(39, 124, 153, 0.3);
+  color: #277C99;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.body-header-title h3 {
+.body-header-title h3  {
   margin: 0;
   font-size: 17px;
   font-weight: 800;
-  color: #ffffff;
+  color: #2B2B2B;
   letter-spacing: -0.2px;
 }
 
-.body-header-title span {
+.body-header-title span  {
   display: block;
   font-size: 12px;
-  color: #94a3b8;
+  color: #2B2B2B;
   margin-top: 2px;
 }
 
-.body-map-controls-row {
+.body-map-controls-row  {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -70,7 +70,7 @@
 }
 
 /* REDUCE MOTION TOGGLE */
-.reduce-motion-toggle {
+.reduce-motion-toggle  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -83,16 +83,16 @@
   user-select: none;
 }
 
-.reduce-motion-toggle:hover {
+.reduce-motion-toggle:hover  {
   background: rgba(30, 41, 59, 0.9);
-  border-color: #38bdf8;
+  border-color: #277C99;
 }
 
-.reduce-motion-toggle input {
+.reduce-motion-toggle input  {
   display: none;
 }
 
-.toggle-box {
+.toggle-box  {
   width: 14px;
   height: 14px;
   border-radius: 4px;
@@ -103,42 +103,42 @@
   transition: all 0.15s ease;
 }
 
-.reduce-motion-toggle input:checked + .toggle-box {
-  background: #0ea5a8;
-  border-color: #0ea5a8;
+.reduce-motion-toggle input:checked + .toggle-box  {
+  background: #277C99;
+  border-color: #277C99;
 }
 
-.reduce-motion-toggle input:checked + .toggle-box::after {
+.reduce-motion-toggle input:checked + .toggle-box::after  {
   content: "✓";
   font-size: 10px;
-  color: #ffffff;
+  color: #2B2B2B;
   font-weight: bold;
 }
 
-.toggle-label {
+.toggle-label  {
   font-size: 12px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: #2B2B2B;
 }
 
 /* LEGEND */
-.body-map-legend {
+.body-map-legend  {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
 }
 
-.legend-item {
+.legend-item  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  color: #cbd5e1;
+  color: #2B2B2B;
   font-weight: 600;
 }
 
-.legend-dot {
+.legend-dot  {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -149,23 +149,23 @@
    CONTENT & GLOWING BODY VISUALIZER
    ========================================================= */
 
-.body-map-content {
+.body-map-content  {
   display: grid;
   grid-template-columns: 340px 1fr;
   gap: 28px;
   padding: 28px;
-  background: radial-gradient(circle at 30% 40%, #111e33 0%, #090e17 100%);
+  background: radial-gradient(circle at 30% 40%, #FAF8F5 0%, #FAF8F5 100%);
   align-items: center;
 }
 
-.glowing-body-container {
+.glowing-body-container  {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
 }
 
-.glowing-body-frame {
+.glowing-body-frame  {
   position: relative;
   width: 100%;
   max-width: 320px;
@@ -173,14 +173,14 @@
   border-radius: 20px;
   overflow: hidden;
   background: radial-gradient(circle at center, rgba(15, 23, 42, 0.6) 0%, rgba(3, 7, 18, 0.9) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  border: 1px solid rgba(39, 124, 153, 0.25);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.body-neural-ambient {
+.body-neural-ambient  {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -190,11 +190,11 @@
 }
 
 @keyframes neuralPulse {
-  0%, 100% { opacity: 0.6; transform: scale(0.98); }
-  50% { opacity: 1; transform: scale(1.04); }
+  0%, 100%  { opacity: 0.6; transform: scale(0.98); }
+  50%  { opacity: 1; transform: scale(1.04); }
 }
 
-.glowing-body-img {
+.glowing-body-img  {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -205,22 +205,22 @@
 }
 
 /* PULSING VASCULAR / NEURAL OVERLAY */
-.vascular-glow-overlay {
+.vascular-glow-overlay  {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 32%, rgba(249, 115, 22, 0.15) 0%, rgba(56, 189, 248, 0.08) 45%, transparent 70%);
+  background: radial-gradient(ellipse at 50% 32%, rgba(249, 115, 22, 0.15) 0%, rgba(39, 124, 153, 0.08) 45%, transparent 70%);
   mix-blend-mode: screen;
   animation: vascularBreathe ease-in-out infinite;
 }
 
 @keyframes vascularBreathe {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.85; }
+  0%, 100%  { opacity: 0.4; }
+  50%  { opacity: 0.85; }
 }
 
 /* CARDIAC FOCAL PULSE HALO AT HEART LOCATION */
-.cardiac-focal-pulse {
+.cardiac-focal-pulse  {
   position: absolute;
   width: 32px;
   height: 32px;
@@ -232,23 +232,23 @@
 }
 
 @keyframes cardiacBeatPulse {
-  0%, 100% {
+  0%, 100%  {
     transform: translate(-50%, -50%) scale(0.85);
     opacity: 0.4;
   }
-  14% {
+  14%  {
     transform: translate(-50%, -50%) scale(1.6);
     opacity: 0.95;
   }
-  28% {
+  28%  {
     transform: translate(-50%, -50%) scale(1.05);
     opacity: 0.5;
   }
-  42% {
+  42%  {
     transform: translate(-50%, -50%) scale(1.35);
     opacity: 0.8;
   }
-  56% {
+  56%  {
     transform: translate(-50%, -50%) scale(0.85);
     opacity: 0.4;
   }
@@ -258,7 +258,7 @@
    INTERACTIVE ORGAN HOTSPOT PINS
    ========================================================= */
 
-.organ-hotspot-pin {
+.organ-hotspot-pin  {
   position: absolute;
   transform: translate(-50%, -50%);
   width: 34px;
@@ -275,18 +275,18 @@
   transition: transform 0.2s ease;
 }
 
-.organ-hotspot-pin:hover {
+.organ-hotspot-pin:hover  {
   transform: translate(-50%, -50%) scale(1.25);
   z-index: 30;
 }
 
-.organ-hotspot-pin.selected {
+.organ-hotspot-pin.selected  {
   transform: translate(-50%, -50%) scale(1.3);
   z-index: 35;
 }
 
 /* RADIATING BEACON RINGS */
-.beacon-ring {
+.beacon-ring  {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -297,17 +297,17 @@
 }
 
 @keyframes beaconWave {
-  0% {
+  0%  {
     transform: scale(0.6);
     opacity: 0.9;
   }
-  75%, 100% {
+  75%, 100%  {
     transform: scale(2.2);
     opacity: 0;
   }
 }
 
-.beacon-pulse-core {
+.beacon-pulse-core  {
   position: absolute;
   width: 18px;
   height: 18px;
@@ -318,30 +318,30 @@
 }
 
 @keyframes coreGlow {
-  0%, 100% { transform: scale(0.9); opacity: 0.7; }
-  50% { transform: scale(1.15); opacity: 1; }
+  0%, 100%  { transform: scale(0.9); opacity: 0.7; }
+  50%  { transform: scale(1.15); opacity: 1; }
 }
 
-.beacon-center-dot {
+.beacon-center-dot  {
   position: relative;
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #0f172a;
+  background: #FAF8F5;
   border: 1.5px solid #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: #2B2B2B;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
-.beacon-icon {
-  color: #ffffff;
+.beacon-icon  {
+  color: #2B2B2B;
 }
 
 /* FLOATING TAG PILL */
-.hotspot-tag-pill {
+.hotspot-tag-pill  {
   position: absolute;
   left: 100%;
   margin-left: 6px;
@@ -356,20 +356,20 @@
   gap: 5px;
   font-size: 11px;
   font-weight: 700;
-  color: #ffffff;
+  color: #2B2B2B;
   pointer-events: none;
   opacity: 0.85;
   transition: all 0.2s ease;
 }
 
 .organ-hotspot-pin:hover .hotspot-tag-pill,
-.hotspot-tag-pill.active {
+.hotspot-tag-pill.active  {
   opacity: 1;
-  background: rgba(15, 23, 42, 0.95);
+  background: #1F6880;
   transform: translateX(2px);
 }
 
-.tag-dot {
+.tag-dot  {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -379,15 +379,15 @@
    ORGAN TELEMETRY & CLINICAL STATUS DRAWER
    ========================================================= */
 
-.organ-detail-drawer {
+.organ-detail-drawer  {
   display: flex;
   flex-direction: column;
   width: 100%;
 }
 
-.organ-detail-card {
-  background: #0f172a;
-  border: 1px solid rgba(56, 189, 248, 0.2);
+.organ-detail-card  {
+  background: #FFFFFF;
+  border: 1px solid rgba(39, 124, 153, 0.2);
   border-left: 5px solid #10b981;
   border-radius: 18px;
   padding: 24px;
@@ -397,7 +397,7 @@
   transition: all 0.3s ease;
 }
 
-.organ-detail-top {
+.organ-detail-top  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -405,13 +405,13 @@
   flex-wrap: wrap;
 }
 
-.organ-name-row {
+.organ-name-row  {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.organ-icon-box {
+.organ-icon-box  {
   width: 46px;
   height: 46px;
   border-radius: 12px;
@@ -422,21 +422,21 @@
   flex-shrink: 0;
 }
 
-.organ-name-row h4 {
+.organ-name-row h4  {
   margin: 0;
   font-size: 18px;
   font-weight: 800;
-  color: #ffffff;
+  color: #2B2B2B;
 }
 
-.organ-system-sub {
+.organ-system-sub  {
   font-size: 12px;
-  color: #94a3b8;
+  color: #2B2B2B;
   display: block;
   margin-top: 2px;
 }
 
-.organ-status-badge {
+.organ-status-badge  {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.8px;
@@ -447,7 +447,7 @@
   gap: 6px;
 }
 
-.badge-glow-dot {
+.badge-glow-dot  {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -455,146 +455,146 @@
 }
 
 /* LIVE TELEMETRY DISPLAY BOX */
-.organ-reading-box {
-  background: #111a2e;
-  border: 1px solid rgba(56, 189, 248, 0.2);
+.organ-reading-box  {
+  background: #FAF8F5;
+  border: 1px solid rgba(39, 124, 153, 0.2);
   border-radius: 12px;
   padding: 14px 18px;
 }
 
-.reading-title-row {
+.reading-title-row  {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 6px;
 }
 
-.reading-title-row span {
+.reading-title-row span  {
   font-size: 11px;
   font-weight: 700;
-  color: #94a3b8;
+  color: #2B2B2B;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-.live-stream-tag {
+.live-stream-tag  {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 10px;
   font-weight: 800;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
+  color: #277C99;
+  background: rgba(39, 124, 153, 0.12);
   padding: 2px 7px;
   border-radius: 4px;
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  border: 1px solid rgba(39, 124, 153, 0.25);
 }
 
-.radio-live-icon {
+.radio-live-icon  {
   animation: radioBlink 1.5s ease-in-out infinite;
 }
 
 @keyframes radioBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+  0%, 100%  { opacity: 1; }
+  50%  { opacity: 0.3; }
 }
 
-.organ-telemetry-highlight {
+.organ-telemetry-highlight  {
   display: block;
   font-size: 18px;
   font-weight: 800;
-  color: #38bdf8;
+  color: #277C99;
   letter-spacing: -0.3px;
   margin-bottom: 4px;
 }
 
-.organ-sub-reading {
+.organ-sub-reading  {
   font-size: 12.5px;
-  color: #cbd5e1;
+  color: #2B2B2B;
 }
 
 /* CLINICAL OBSERVATION */
-.organ-clinical-note-wrap {
+.organ-clinical-note-wrap  {
   padding: 4px 0;
 }
 
-.clinical-kicker {
+.clinical-kicker  {
   display: block;
   font-size: 11px;
   font-weight: 700;
-  color: #94a3b8;
+  color: #2B2B2B;
   text-transform: uppercase;
   margin-bottom: 6px;
   letter-spacing: 0.4px;
 }
 
-.organ-clinical-note {
+.organ-clinical-note  {
   margin: 0;
   font-size: 13.5px;
-  color: #e2e8f0;
+  color: #2B2B2B;
   line-height: 1.6;
 }
 
 /* QUICK TARGET CHIPS */
-.organ-chips-section {
+.organ-chips-section  {
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.chips-title {
+.chips-title  {
   display: block;
   font-size: 11px;
   font-weight: 700;
-  color: #94a3b8;
+  color: #2B2B2B;
   text-transform: uppercase;
   margin-bottom: 8px;
 }
 
-.organ-chips-row {
+.organ-chips-row  {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.organ-select-chip {
+.organ-select-chip  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
   border-radius: 9px;
-  background: #111a2e;
+  background: #FAF8F5;
   border: 1px solid rgba(148, 163, 184, 0.2);
-  color: #cbd5e1;
+  color: #2B2B2B;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-.organ-select-chip:hover {
-  background: #1e293b;
-  color: #ffffff;
+.organ-select-chip:hover  {
+  background: #FAF8F5;
+  color: #2B2B2B;
   transform: translateY(-1px);
 }
 
-.organ-select-chip.active {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+.organ-select-chip.active  {
+  background: #277C99;
+  border-color: #277C99;
+  box-shadow: 0 0 10px rgba(39, 124, 153, 0.2);
 }
 
-.chip-dot {
+.chip-dot  {
   width: 7px;
   height: 7px;
   border-radius: 50%;
 }
 
-.organ-drawer-footer {
+.organ-drawer-footer  {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 11.5px;
-  color: #64748b;
+  color: #2B2B2B;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -604,7 +604,7 @@
    ========================================================= */
 
 .no-anim,
-.no-anim * {
+.no-anim *  {
   animation: none !important;
   transition: none !important;
 }
@@ -615,7 +615,7 @@
   .cardiac-focal-pulse,
   .beacon-ring,
   .beacon-pulse-core,
-  .radio-live-icon {
+  .radio-live-icon  {
     animation: none !important;
     transition: none !important;
   }
@@ -626,33 +626,33 @@
    ========================================================= */
 
 @media (max-width: 900px) {
-  .body-map-content {
+  .body-map-content  {
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 20px 16px;
   }
 
-  .glowing-body-frame {
+  .glowing-body-frame  {
     max-width: 290px;
     height: 480px;
   }
 }
 
 @media (max-width: 480px) {
-  .body-map-header {
+  .body-map-header  {
     padding: 14px 16px;
   }
 
-  .glowing-body-frame {
+  .glowing-body-frame  {
     max-width: 260px;
     height: 430px;
   }
 
-  .organ-detail-card {
+  .organ-detail-card  {
     padding: 18px 16px;
   }
 
-  .organ-telemetry-highlight {
+  .organ-telemetry-highlight  {
     font-size: 16px;
   }
 }

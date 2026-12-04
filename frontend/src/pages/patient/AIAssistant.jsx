@@ -27,13 +27,17 @@ import {
   X,
   RotateCw,
   Maximize2,
+  RotateCcw,
+  ThumbsUp,
+  ThumbsDown,
+  Flag,
+  PlusCircle,
   Download,
   AlertTriangle,
-  PlusCircle,
-  RotateCcw,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import patientService from "../../services/patientService";
+import CameraModal from "../../components/common/CameraModal";
 import "./AIAssistant.css";
 
 const MAX_IMAGES = 3;
@@ -54,10 +58,13 @@ function AIAssistant() {
   const [lightboxImage, setLightboxImage] = useState(null); // { url, name }
 
   // Camera Modal State
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraFacingMode, setCameraFacingMode] = useState("environment"); // "user" | "environment"
   const [capturedPhotoUrl, setCapturedPhotoUrl] = useState(null);
   const [cameraError, setCameraError] = useState(null);
+  const [showConsentModal, setShowConsentModal] = useState(false);
+  const [feedbackState, setFeedbackState] = useState({}); // { [msgId]: { rating, report_wrong } }
   const videoRef = useRef(null);
   const mediaStreamRef = useRef(null);
 
@@ -109,6 +116,71 @@ function AIAssistant() {
   useEffect(() => {
     loadHistory();
   }, [loadHistory]);
+
+  // Check One-Time Patient Consent Compliance
+  useEffect(() => {
+    const hasConsented = localStorage.getItem("carebridge_ai_consent");
+    if (hasConsented !== "true") {
+      setShowConsentModal(true);
+    }
+  }, []);
+
+  const handleAcceptConsent = () => {
+    localStorage.setItem("carebridge_ai_consent", "true");
+    setShowConsentModal(false);
+  };
+
+  const handleClearSession = async () => {
+    if (window.confirm("Are you sure you want to clear your current conversation and session memory?")) {
+      try {
+        const patientId = user?.patient_id || user?.id;
+        await patientService.clearAISession(patientId);
+        await patientService.clearAIHistory(patientId);
+      } catch (err) {
+        console.warn("Clear session warning:", err);
+      }
+      setMessages([initialWelcomeMessage]);
+      setSelectedImages([]);
+      setInlineError(null);
+      setLastFailedPrompt(null);
+    }
+  };
+
+  const handleFeedback = async (msgId, entryId, question, rating) => {
+    try {
+      setFeedbackState((prev) => ({
+        ...prev,
+        [msgId]: { rating, report_wrong: false },
+      }));
+      await patientService.submitAIFeedback({
+        entry_id: entryId,
+        question: question,
+        rating: rating,
+        report_wrong: false,
+      });
+    } catch (e) {
+      console.warn("Feedback error:", e);
+    }
+  };
+
+  const handleReportWrong = async (msgId, entryId, question) => {
+    const reason = window.prompt("Please describe what was inaccurate in this answer (optional):");
+    try {
+      setFeedbackState((prev) => ({
+        ...prev,
+        [msgId]: { rating: -1, report_wrong: true },
+      }));
+      await patientService.submitAIFeedback({
+        entry_id: entryId,
+        question: question,
+        rating: -1,
+        report_wrong: true,
+        comments: reason || "",
+      });
+    } catch (e) {
+      console.warn("Report error:", e);
+    }
+  };
 
   // Web Speech API Voice Recognition Setup
   useEffect(() => {
@@ -163,10 +235,18 @@ function AIAssistant() {
   // ==========================================
   const validateAndAddFiles = (files) => {
     setInlineError(null);
-    if (!files || files.length === 0) return;
+    if (!files) return;
 
     const currentCount = selectedImages.length;
-    const incomingList = Array.from(files);
+    const incomingList = files instanceof File
+      ? [files]
+      : Array.isArray(files)
+      ? files
+      : files instanceof FileList
+      ? Array.from(files)
+      : [files];
+
+    if (incomingList.length === 0) return;
 
     if (currentCount + incomingList.length > MAX_IMAGES) {
       setInlineError(`You can attach a maximum of ${MAX_IMAGES} images at once.`);
@@ -175,12 +255,14 @@ function AIAssistant() {
 
     const validNewImages = [];
     for (const file of incomingList) {
-      if (!ALLOWED_TYPES.includes(file.type.toLowerCase())) {
-        setInlineError(`File '${file.name}' is not supported. Please select PNG, JPG, or WEBP images.`);
+      if (!file) continue;
+      const fileType = (file.type || "").toLowerCase();
+      if (fileType && !ALLOWED_TYPES.includes(fileType)) {
+        setInlineError(`File '${file.name || "image"}' is not supported. Please select PNG, JPG, or WEBP images.`);
         return;
       }
       if (file.size > MAX_IMAGE_SIZE_BYTES) {
-        setInlineError(`File '${file.name}' is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Maximum allowed size is 5 MB.`);
+        setInlineError(`File '${file.name || "image"}' is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Maximum allowed size is 5 MB.`);
         return;
       }
 
@@ -189,17 +271,26 @@ function AIAssistant() {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         file,
         previewUrl,
-        name: file.name,
-        size: file.size,
+        name: file.name || `capture_${Date.now()}.jpg`,
+        size: file.size || 0,
       });
     }
 
     setSelectedImages((prev) => [...prev, ...validNewImages]);
   };
 
+  const handleImageSelected = (fileOrFiles) => {
+    if (!fileOrFiles) return;
+    if (fileOrFiles.target && fileOrFiles.target.files) {
+      validateAndAddFiles(fileOrFiles.target.files);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    validateAndAddFiles(fileOrFiles);
+  };
+
   const handleFileInputChange = (e) => {
-    validateAndAddFiles(e.target.files);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    handleImageSelected(e);
   };
 
   const handleRemoveImage = (idToRemove) => {
@@ -276,15 +367,16 @@ function AIAssistant() {
   };
 
   const openCameraModal = () => {
+    setCameraOpen(true);
     setIsCameraOpen(true);
-    startCamera(cameraFacingMode);
   };
 
   const closeCameraModal = () => {
+    setCameraOpen(false);
+    setIsCameraOpen(false);
     stopCamera();
     setCapturedPhotoUrl(null);
     setCameraError(null);
-    setIsCameraOpen(false);
   };
 
   const flipCamera = () => {
@@ -372,6 +464,9 @@ function AIAssistant() {
         sender: "ai",
         text: res.response || "I have analyzed your query and clinical data.",
         disclaimer: res.disclaimer,
+        entry_id: res.entry_id || null,
+        clarification_options: res.clarification_options || [],
+        has_vitals_alert: res.has_vitals_alert || false,
         attachments: res.attachments || [],
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
@@ -463,84 +558,11 @@ function AIAssistant() {
       )}
 
       {/* CAMERA MODAL */}
-      {isCameraOpen && (
-        <div className="ai-camera-modal-backdrop">
-          <div className="ai-camera-modal">
-            <div className="camera-modal-header">
-              <div className="camera-title">
-                <Camera size={18} />
-                <span>Take Photo of Medical Report or Symptom</span>
-              </div>
-              <button onClick={closeCameraModal} className="camera-close-btn">
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="camera-body">
-              {cameraError ? (
-                <div className="camera-error-box">
-                  <AlertTriangle size={32} />
-                  <p>{cameraError}</p>
-                  <div className="camera-error-actions">
-                    <button
-                      type="button"
-                      onClick={() => mobileCameraInputRef.current?.click()}
-                      className="cam-fallback-btn"
-                    >
-                      <Camera size={15} /> Use Device Native Camera
-                    </button>
-                    <button type="button" onClick={() => startCamera(cameraFacingMode)} className="cam-retry-btn">
-                      <RefreshCw size={15} /> Retry
-                    </button>
-                  </div>
-                </div>
-              ) : capturedPhotoUrl ? (
-                <div className="camera-preview-container">
-                  <img src={capturedPhotoUrl} alt="Captured preview" className="camera-captured-img" />
-                </div>
-              ) : (
-                <div className="camera-video-container">
-                  <video ref={videoRef} autoPlay playsInline muted className="camera-video-feed" />
-                </div>
-              )}
-            </div>
-
-            <div className="camera-modal-footer">
-              {!capturedPhotoUrl && !cameraError && (
-                <>
-                  <button type="button" onClick={flipCamera} className="cam-tool-btn" title="Flip Camera">
-                    <RotateCw size={16} />
-                    <span>Flip</span>
-                  </button>
-                  <button type="button" onClick={takeSnapshot} className="cam-capture-btn" title="Capture Photo">
-                    <div className="capture-inner" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => mobileCameraInputRef.current?.click()}
-                    className="cam-tool-btn"
-                    title="System File Camera"
-                  >
-                    <ImageIcon size={16} />
-                    <span>Files</span>
-                  </button>
-                </>
-              )}
-
-              {capturedPhotoUrl && (
-                <>
-                  <button type="button" onClick={retakePhoto} className="cam-retake-btn">
-                    <RotateCcw size={15} /> Retake
-                  </button>
-                  <button type="button" onClick={useCapturedPhoto} className="cam-use-btn">
-                    <Check size={16} /> Use Photo
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <CameraModal
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={handleImageSelected}
+      />
 
       {/* HEADER */}
       <section className="ai-assistant-heading">
@@ -634,11 +656,34 @@ function AIAssistant() {
             </div>
             <div>
               <h2>CareBridge Clinical Assistant</h2>
-              <span>Connected to Patient Health Records &middot; User ID: #{String(user?.patient_id || "").slice(-6).toUpperCase()}</span>
+              <span>Connected to Patient Health Records &middot; Patient ID: {user?.patient_code || user?.patientId || "394762"}</span>
             </div>
-            <div className="ai-chat-online">
-              <span></span>
-              Active
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <button
+                type="button"
+                onClick={handleClearSession}
+                title="Clear conversation and reset session memory"
+                style={{
+                  background: "rgba(239, 68, 68, 0.1)",
+                  border: "1px solid rgba(239, 68, 68, 0.25)",
+                  color: "#f87171",
+                  borderRadius: "8px",
+                  padding: "5px 10px",
+                  fontSize: "12px",
+                  fontWeight: "600",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "5px",
+                }}
+              >
+                <Trash2 size={13} />
+                <span>Clear Memory</span>
+              </button>
+              <div className="ai-chat-online">
+                <span></span>
+                Active
+              </div>
             </div>
           </div>
 
@@ -689,6 +734,22 @@ function AIAssistant() {
 
                     <p className="bubble-text">{item.text}</p>
 
+                    {/* Ambiguity Clarification Pills */}
+                    {item.clarification_options && item.clarification_options.length > 0 && (
+                      <div className="clarification-pills-row">
+                        {item.clarification_options.map((opt, oIdx) => (
+                          <button
+                            key={oIdx}
+                            type="button"
+                            className="clarification-pill-btn"
+                            onClick={() => handleSendMessage(opt.topic)}
+                          >
+                            {opt.topic}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
                     {item.disclaimer && (
                       <div className="ai-message-disclaimer">
                         <Info size={12} />
@@ -706,6 +767,38 @@ function AIAssistant() {
                     >
                       {copiedId === item.id ? <Check size={12} className="text-green" /> : <Copy size={12} />}
                     </button>
+
+                    {item.sender === "ai" && !item.isError && (
+                      <div className="ai-feedback-actions">
+                        <button
+                          type="button"
+                          className={`msg-feedback-btn ${feedbackState[item.id]?.rating === 1 ? "active-up" : ""}`}
+                          onClick={() => handleFeedback(item.id, item.entry_id, item.text, 1)}
+                          title="Accurate and helpful"
+                        >
+                          <ThumbsUp size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          className={`msg-feedback-btn ${feedbackState[item.id]?.rating === -1 && !feedbackState[item.id]?.report_wrong ? "active-down" : ""}`}
+                          onClick={() => handleFeedback(item.id, item.entry_id, item.text, -1)}
+                          title="Not helpful"
+                        >
+                          <ThumbsDown size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          className={`msg-feedback-btn ${feedbackState[item.id]?.report_wrong ? "active-report" : ""}`}
+                          onClick={() => handleReportWrong(item.id, item.entry_id, item.text)}
+                          title="Report wrong answer"
+                        >
+                          <Flag size={12} />
+                        </button>
+                        {feedbackState[item.id] && (
+                          <span className="feedback-ack-badge">Thanks!</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -781,6 +874,10 @@ function AIAssistant() {
             {/* ATTACHMENT TRAY */}
             {selectedImages.length > 0 && (
               <div className="ai-attachment-tray">
+                <div className="observation-notice-banner">
+                  <ShieldCheck size={14} />
+                  <span>AI observation only, not a diagnosis</span>
+                </div>
                 <div className="tray-heading">
                   <span>Attached Images ({selectedImages.length}/{MAX_IMAGES})</span>
                 </div>
@@ -846,7 +943,7 @@ function AIAssistant() {
               <button
                 type="button"
                 className="camera-action-btn"
-                onClick={openCameraModal}
+                onClick={() => setCameraOpen(true)}
                 title="Open Camera to capture report or symptom"
                 disabled={selectedImages.length >= MAX_IMAGES}
               >
@@ -892,6 +989,50 @@ function AIAssistant() {
           </div>
         </section>
       </section>
+      {/* ONE-TIME PATIENT CONSENT COMPLIANCE MODAL */}
+      {showConsentModal && (
+        <div className="ai-consent-modal-overlay">
+          <div className="ai-consent-modal" role="dialog" aria-modal="true">
+            <div className="ai-consent-header">
+              <div className="ai-consent-icon">
+                <ShieldCheck size={22} />
+              </div>
+              <div>
+                <h3>Clinical AI Safety & Patient Consent</h3>
+                <span style={{ fontSize: "12px", color:"#2B2B2B" }}>CareBridge AI Health Assistant</span>
+              </div>
+            </div>
+
+            <div className="ai-consent-body">
+              <p>
+                Welcome to <strong>CareBridge MedAI</strong>. Before continuing, please review our clinical safety terms:
+              </p>
+              <ul className="ai-consent-list">
+                <li>
+                  <strong>Educational & First-Aid Decision Support:</strong> Guidance is synthesized from accredited medical literature (WHO, ICMR, MoHFW, NICE) for health awareness.
+                </li>
+                <li>
+                  <strong>Not a Bedside Diagnosis:</strong> MedAI provides informational triage and first-aid recommendations. It is not an in-person doctor examination or prescription.
+                </li>
+                <li>
+                  <strong>Emergency Situations:</strong> If you or someone around you experiences severe chest pain, inability to breathe, slurred speech, active seizure, or heavy bleeding, dial <strong>112 / 108</strong> immediately.
+                </li>
+              </ul>
+              <p style={{ fontSize: "12px", color:"#2B2B2B" }}>
+                By clicking below, you acknowledge and agree to these health safety guidelines.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="ai-consent-btn"
+              onClick={handleAcceptConsent}
+            >
+              I Understand &amp; Agree
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

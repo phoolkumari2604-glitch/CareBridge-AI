@@ -116,7 +116,7 @@ export default function LiveHeartRateMonitor({ className = "" }) {
     if (currentBpm < 60) {
       return {
         text: "Low resting heart rate",
-        color: "#38bdf8",
+        color: "#277C99",
         badgeClass: "status-low",
         dotClass: "dot-cyan",
         description: "Bradycardia threshold: clinical resting evaluation suggested",
@@ -218,7 +218,7 @@ export default function LiveHeartRateMonitor({ className = "" }) {
     ctx.lineWidth = 2.2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#38bdf8"; // Bright medical cyan/blue
+    ctx.strokeStyle = "#277C99"; // Bright medical cyan/blue
     ctx.shadowColor = "rgba(56, 189, 248, 0.85)";
     ctx.shadowBlur = 7;
 
@@ -251,7 +251,7 @@ export default function LiveHeartRateMonitor({ className = "" }) {
     ctx.beginPath();
     ctx.arc(displayWidth - 2, leadY, 3.2, 0, Math.PI * 2);
     ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "#38bdf8";
+    ctx.shadowColor = "#277C99";
     ctx.shadowBlur = 10;
     ctx.fill();
 

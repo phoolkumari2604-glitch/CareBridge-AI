@@ -3,12 +3,12 @@
    APPROVAL PAGE
 ========================================================= */
 
-.approval-page {
+.approval-page  {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
   padding: 32px;
-  color: #172033;
+  color: #2B2B2B;
 }
 
 
@@ -16,7 +16,7 @@
    HEADER
 ========================================================= */
 
-.approval-header {
+.approval-header  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -24,30 +24,31 @@
   margin-bottom: 28px;
 }
 
-.approval-kicker {
+.approval-kicker  {
   display: inline-block;
   margin-bottom: 8px;
-  color: #2563eb;
+  color: #277C99;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
 
-.approval-header h1 {
+.approval-header h1  {
   margin: 0;
   font-size: clamp(28px, 4vw, 38px);
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.03em;
+  color: #2B2B2B;
 }
 
-.approval-header p {
+.approval-header p  {
   margin: 9px 0 0;
-  color: #64748b;
+  color: #2B2B2B;
   font-size: 15px;
 }
 
-.approval-header-icon {
+.approval-header-icon  {
   width: 58px;
   height: 58px;
   flex-shrink: 0;
@@ -55,9 +56,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  color: white;
-  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.22);
+  background: linear-gradient(135deg, #277C99 0%, #1F6880 100%);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px rgba(39, 124, 153, 0.28);
 }
 
 
@@ -65,25 +66,25 @@
    SUMMARY
 ========================================================= */
 
-.approval-summary {
+.approval-summary  {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
   margin-bottom: 34px;
 }
 
-.approval-summary-card {
+.approval-summary-card  {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 22px;
-  border: 1px solid #e5eaf2;
+  border: 1px solid #E5E0D8;
   border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.05);
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
 }
 
-.summary-icon {
+.summary-icon  {
   width: 46px;
   height: 46px;
   display: flex;
@@ -93,33 +94,34 @@
   border-radius: 13px;
 }
 
-.approval-summary-card span {
+.approval-summary-card span  {
   display: block;
   margin-bottom: 4px;
-  color: #64748b;
+  color: #2B2B2B;
   font-size: 13px;
   font-weight: 600;
 }
 
-.approval-summary-card strong {
+.approval-summary-card strong  {
   display: block;
   font-size: 27px;
   line-height: 1;
+  color: #2B2B2B;
 }
 
-.pending .summary-icon {
-  background: #fff7ed;
-  color: #ea580c;
+.pending .summary-icon  {
+  background: rgba(251, 191, 36, 0.12);
+  color: #FBBF24;
 }
 
-.approved .summary-icon {
-  background: #ecfdf5;
-  color: #059669;
+.approved .summary-icon  {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10B981;
 }
 
-.rejected .summary-icon {
-  background: #fef2f2;
-  color: #dc2626;
+.rejected .summary-icon  {
+  background: rgba(248, 113, 113, 0.12);
+  color: #F87171;
 }
 
 
@@ -127,11 +129,11 @@
    SECTION
 ========================================================= */
 
-.approval-section {
+.approval-section  {
   margin-bottom: 34px;
 }
 
-.section-heading {
+.section-heading  {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -139,23 +141,25 @@
   margin-bottom: 16px;
 }
 
-.section-heading h2 {
+.section-heading h2  {
   margin: 0;
   font-size: 20px;
   font-weight: 800;
+  color: #2B2B2B;
 }
 
-.section-heading p {
+.section-heading p  {
   margin: 5px 0 0;
-  color: #64748b;
+  color: #2B2B2B;
   font-size: 14px;
 }
 
-.section-count {
+.section-count  {
   padding: 7px 11px;
   border-radius: 999px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: rgba(39, 124, 153, 0.1);
+  border: 1px solid rgba(39, 124, 153, 0.4);
+  color: #277C99;
   font-size: 12px;
   font-weight: 700;
 }
@@ -165,32 +169,31 @@
    REQUEST CARDS
 ========================================================= */
 
-.approval-list {
+.approval-list  {
   display: grid;
   gap: 16px;
 }
 
-.approval-request {
+.approval-request  {
   display: flex;
   gap: 18px;
   padding: 22px;
-  border: 1px solid #e4e9f1;
+  border: 1px solid #E5E0D8;
   border-radius: 20px;
-  background: #ffffff;
-  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.05);
-  transition:
-    transform 0.2s ease,
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
+  transition: transform 0.2s ease,
     box-shadow 0.2s ease,
     border-color 0.2s ease;
 }
 
-.approval-request:hover {
+.approval-request:hover  {
   transform: translateY(-2px);
-  border-color: #cbd5e1;
-  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+  border-color: #277C99;
+  box-shadow: 0 14px 35px rgba(43, 43, 43, 0.12);
 }
 
-.doctor-avatar {
+.doctor-avatar  {
   width: 52px;
   height: 52px;
   flex-shrink: 0;
@@ -198,31 +201,33 @@
   align-items: center;
   justify-content: center;
   border-radius: 15px;
-  background: linear-gradient(135deg, #eff6ff, #eef2ff);
-  color: #2563eb;
+  background: rgba(39, 124, 153, 0.1);
+  border: 1px solid rgba(39, 124, 153, 0.4);
+  color: #277C99;
 }
 
-.request-main {
+.request-main  {
   flex: 1;
   min-width: 0;
 }
 
-.request-title-row {
+.request-title-row  {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 15px;
 }
 
-.request-title-row h3 {
+.request-title-row h3  {
   margin: 0;
   font-size: 17px;
   font-weight: 800;
+  color: #2B2B2B;
 }
 
-.request-title-row p {
+.request-title-row p  {
   margin: 4px 0 0;
-  color: #64748b;
+  color: #2B2B2B;
   font-size: 13px;
 }
 
@@ -231,7 +236,7 @@
    STATUS BADGES
 ========================================================= */
 
-.status-badge {
+.status-badge  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -243,19 +248,22 @@
   white-space: nowrap;
 }
 
-.pending-badge {
-  background: #fff7ed;
-  color: #c2410c;
+.pending-badge  {
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #FBBF24;
 }
 
-.approved-badge {
-  background: #ecfdf5;
-  color: #047857;
+.approved-badge  {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #10B981;
 }
 
-.rejected-badge {
-  background: #fef2f2;
-  color: #b91c1c;
+.rejected-badge  {
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #F87171;
 }
 
 
@@ -263,23 +271,23 @@
    DETAILS
 ========================================================= */
 
-.request-details {
+.request-details  {
   display: flex;
   flex-wrap: wrap;
   gap: 9px 18px;
   margin-top: 18px;
 }
 
-.request-details span {
+.request-details span  {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #64748b;
+  color: #2B2B2B;
   font-size: 13px;
 }
 
-.request-details svg {
-  color: #94a3b8;
+.request-details svg  {
+  color: #2B2B2B;
 }
 
 
@@ -287,7 +295,7 @@
    BUTTONS
 ========================================================= */
 
-.request-actions {
+.request-actions  {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -295,7 +303,7 @@
 }
 
 .approval-primary-btn,
-.approval-secondary-btn {
+.approval-secondary-btn  {
   min-height: 40px;
   display: inline-flex;
   align-items: center;
@@ -310,26 +318,27 @@
   transition: all 0.2s ease;
 }
 
-.approval-primary-btn {
-  border: 1px solid #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+.approval-primary-btn  {
+  border: 1px solid #277C99;
+  background: #277C99;
+  color: #FFFFFF;
 }
 
-.approval-primary-btn:hover {
-  background: #1d4ed8;
+.approval-primary-btn:hover  {
+  background: #1F6880;
+  border-color: #277C99;
   transform: translateY(-1px);
 }
 
-.approval-secondary-btn {
-  border: 1px solid #dbe2ea;
-  background: #ffffff;
-  color: #475569;
+.approval-secondary-btn  {
+  border: 1px solid #E5E0D8;
+  background: #277C99;
+  color: #FFFFFF;
 }
 
-.approval-secondary-btn:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+.approval-secondary-btn:hover  {
+  background: #1F6880;
+  border-color: #277C99;
 }
 
 
@@ -337,34 +346,34 @@
    HISTORY
 ========================================================= */
 
-.history-card {
+.history-card  {
   overflow: hidden;
-  border: 1px solid #e4e9f1;
+  border: 1px solid #E5E0D8;
   border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
 }
 
-.history-row {
+.history-row  {
   display: grid;
   grid-template-columns: minmax(250px, 1fr) 180px 130px;
   align-items: center;
   gap: 20px;
   padding: 18px 20px;
-  border-bottom: 1px solid #edf1f5;
+  border-bottom: 1px solid #E5E0D8;
 }
 
-.history-row:last-child {
+.history-row:last-child  {
   border-bottom: none;
 }
 
-.history-doctor {
+.history-doctor  {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.history-avatar {
+.history-avatar  {
   width: 40px;
   height: 40px;
   display: flex;
@@ -372,24 +381,26 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: 11px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: #FAF8F5;
+  border: 1px solid #E5E0D8;
+  color: #2B2B2B;
 }
 
-.history-doctor strong {
+.history-doctor strong  {
   display: block;
   font-size: 14px;
+  color: #2B2B2B;
 }
 
-.history-doctor span {
+.history-doctor span  {
   display: block;
   margin-top: 3px;
-  color: #64748b;
+  color: #2B2B2B;
   font-size: 12px;
 }
 
-.history-date {
-  color: #64748b;
+.history-date  {
+  color: #2B2B2B;
   font-size: 13px;
 }
 
@@ -400,23 +411,23 @@
 
 @media (max-width: 900px) {
 
-  .approval-page {
+  .approval-page  {
     padding: 24px;
   }
 
-  .approval-summary {
+  .approval-summary  {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .history-row {
+  .history-row  {
     grid-template-columns: 1fr auto;
   }
 
-  .history-date {
+  .history-date  {
     text-align: right;
   }
 
-  .history-row > div:last-child {
+  .history-row > div:last-child  {
     grid-column: 1 / -1;
   }
 }
@@ -428,91 +439,91 @@
 
 @media (max-width: 640px) {
 
-  .approval-page {
+  .approval-page  {
     padding: 18px 14px 28px;
   }
 
-  .approval-header {
+  .approval-header  {
     align-items: flex-start;
   }
 
-  .approval-header-icon {
+  .approval-header-icon  {
     width: 46px;
     height: 46px;
     border-radius: 13px;
   }
 
-  .approval-header h1 {
+  .approval-header h1  {
     font-size: 27px;
   }
 
-  .approval-header p {
+  .approval-header p  {
     font-size: 13px;
     line-height: 1.5;
   }
 
-  .approval-summary {
+  .approval-summary  {
     grid-template-columns: 1fr;
     gap: 10px;
     margin-bottom: 28px;
   }
 
-  .approval-summary-card {
+  .approval-summary-card  {
     padding: 16px;
   }
 
-  .section-heading {
+  .section-heading  {
     align-items: flex-start;
     flex-direction: column;
     gap: 10px;
   }
 
-  .approval-request {
+  .approval-request  {
     flex-direction: column;
     padding: 17px;
     border-radius: 16px;
   }
 
-  .doctor-avatar {
+  .doctor-avatar  {
     width: 45px;
     height: 45px;
   }
 
-  .request-title-row {
+  .request-title-row  {
     flex-direction: column;
     gap: 10px;
   }
 
-  .request-details {
+  .request-details  {
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
   }
 
-  .request-actions {
+  .request-actions  {
     flex-direction: column;
   }
 
   .approval-primary-btn,
-  .approval-secondary-btn {
+  .approval-secondary-btn  {
     width: 100%;
   }
 
-  .history-row {
+  .history-row  {
     grid-template-columns: 1fr;
     gap: 12px;
     padding: 16px;
   }
 
-  .history-date {
+  .history-date  {
     text-align: left;
   }
 
-  .history-row > div:last-child {
+  .history-row > div:last-child  {
     grid-column: auto;
   }
 
-  .history-card {
+  .history-card  {
     border-radius: 15px;
   }
 }
@@ -523,7 +534,7 @@
 ========================================================= */
 
 .approval-primary-btn:focus-visible,
-.approval-secondary-btn:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.25);
+.approval-secondary-btn:focus-visible  {
+  outline: 3px solid rgba(39, 124, 153, 0.35);
   outline-offset: 2px;
 }

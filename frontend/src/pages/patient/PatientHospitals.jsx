@@ -6,26 +6,42 @@ import {
   MapPin,
   Phone,
   Star,
-  Activity,
   Bed,
   ShieldAlert,
-  SlidersHorizontal,
   Navigation,
   Compass,
-  RotateCw,
   ExternalLink,
   ChevronRight,
   Clock,
-  Sparkles,
-  Layers,
-  HeartPulse
+  Globe,
 } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import api from "../../services/api";
 import "./patientHospitals.css";
 
 // Fallback user location: Hyderabad
 const DEFAULT_COORDS = [17.3850, 78.4867];
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Normalize Government / Public / Private / Trust classification
+function normalizeOwnershipType(hospital) {
+  const raw = `${hospital?.type || ""} ${hospital?.facility_type || ""} ${hospital?.ownership || ""}`.toLowerCase();
+  if (raw.includes("government") || raw.includes("public") || raw.includes("govt")) {
+    return "Government";
+  }
+  if (raw.includes("trust") || raw.includes("charitable") || raw.includes("non-profit")) {
+    return "Trust";
+  }
+  return "Private";
+}
 
 // Haversine formula
 function calculateDistance(lat1, lon1, lat2, lon2) {
@@ -76,6 +92,7 @@ const PatientHospitals = () => {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [radiusKm, setRadiusKm] = useState(20);
   const [selectedType, setSelectedType] = useState("ALL");
+  const [emergencyOnly, setEmergencyOnly] = useState(false);
   const [sortBy, setSortBy] = useState("nearest");
 
   // Data states
@@ -121,41 +138,47 @@ const PatientHospitals = () => {
     );
   }, []);
 
-  // Fetch all hospitals from API
-  const fetchHospitals = async () => {
+  // Fetch hospitals from unified backend (CareBridge DB + 24h Overpass Cache + optional Google Places)
+  const fetchHospitals = useCallback(async () => {
     try {
-      const res = await fetch("/api/hospitals?limit=100");
-      if (res.ok) {
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data : data.facilities || data.data || [];
-        setHospitals(rawList);
-      }
+      const [uLat, uLng] = userLocation;
+      const res = await api.get("/hospitals", {
+        params: {
+          lat: uLat,
+          lng: uLng,
+          radius_km: radiusKm,
+          limit: 250,
+          include_osm: "true",
+          include_google: "true",
+          q: debouncedQuery || undefined,
+        },
+      });
+      const data = res.data;
+      const rawList = Array.isArray(data) ? data : data?.hospitals || data?.facilities || data?.data || [];
+      setHospitals(rawList);
     } catch (err) {
       console.error("Error fetching hospitals:", err);
     }
-  };
+  }, [userLocation, radiusKm, debouncedQuery]);
 
   // Fetch bed capacities from db.hospital_beds
-  const fetchBedData = async () => {
+  const fetchBedData = useCallback(async () => {
     try {
-      const res = await fetch("/api/hospitals/beds");
-      if (res.ok) {
-        const data = await res.json();
-        setBedMap(data.beds || {});
-        setLastBedsUpdated(new Date());
-      }
+      const res = await api.get("/hospitals/beds");
+      setBedMap(res.data?.beds || {});
+      setLastBedsUpdated(new Date());
     } catch (err) {
       console.error("Error fetching beds:", err);
     }
-  };
+  }, []);
 
-  // Initial load
+  // Initial & reactive load
   useEffect(() => {
     setLoading(true);
     Promise.all([fetchHospitals(), fetchBedData()]).finally(() => {
       setLoading(false);
     });
-  }, []);
+  }, [fetchHospitals, fetchBedData]);
 
   // 30s bed data auto-polling
   useEffect(() => {
@@ -163,7 +186,7 @@ const PatientHospitals = () => {
       fetchBedData();
     }, 30000);
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchBedData]);
 
   // Filter and sort hospitals
   const filteredHospitals = useMemo(() => {
@@ -174,8 +197,16 @@ const PatientHospitals = () => {
         const lng = h.location?.coordinates?.[0] || h.lng || h.longitude;
         const dist = calculateDistance(uLat, uLng, lat, lng);
         const bedData = bedMap[h._id || h.id] || null;
+        const ownershipType = normalizeOwnershipType(h);
+        const specs = Array.isArray(h.specialties)
+          ? h.specialties
+          : Array.isArray(h.specialities)
+          ? h.specialities
+          : [];
         return {
           ...h,
+          ownershipType,
+          specialties: specs,
           computedDist: dist !== null ? dist : 9999,
           bedData,
           coords: lat && lng ? [lat, lng] : null
@@ -185,10 +216,20 @@ const PatientHospitals = () => {
         // Radius filter
         if (radiusKm && h.computedDist > radiusKm) return false;
 
-        // Type filter
+        // Type filter (Government / Private / Trust)
         if (selectedType !== "ALL") {
-          const fType = (h.facility_type || h.type || "").toUpperCase();
-          if (!fType.includes(selectedType)) return false;
+          if (selectedType === "GOVERNMENT") {
+            if (h.ownershipType !== "Government") return false;
+          } else if (selectedType === "PRIVATE") {
+            if (h.ownershipType !== "Private") return false;
+          } else if (selectedType === "TRUST") {
+            if (h.ownershipType !== "Trust") return false;
+          }
+        }
+
+        // Emergency filter
+        if (emergencyOnly && !h.emergency && !h.emergency_available && !h.is_24_7) {
+          return false;
         }
 
         // Search query
@@ -197,9 +238,7 @@ const PatientHospitals = () => {
           const name = (h.name || "").toLowerCase();
           const city = (h.city || "").toLowerCase();
           const addr = (h.address || "").toLowerCase();
-          const specs = Array.isArray(h.specialties)
-            ? h.specialties.join(" ").toLowerCase()
-            : "";
+          const specs = h.specialties.join(" ").toLowerCase();
           if (
             !name.includes(q) &&
             !city.includes(q) &&
@@ -217,13 +256,13 @@ const PatientHospitals = () => {
         if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
         if (sortBy === "name") return (a.name || "").localeCompare(b.name || "");
         if (sortBy === "beds") {
-          const aAvail = a.bedData ? a.bedData.available_beds : a.available_beds || 0;
-          const bAvail = b.bedData ? b.bedData.available_beds : b.available_beds || 0;
+          const aAvail = a.bedData ? a.bedData.available_beds : a.available_beds ?? a.beds ?? -1;
+          const bAvail = b.bedData ? b.bedData.available_beds : b.available_beds ?? b.beds ?? -1;
           return bAvail - aAvail;
         }
         return 0;
       });
-  }, [hospitals, bedMap, userLocation, radiusKm, selectedType, debouncedQuery, sortBy]);
+  }, [hospitals, bedMap, userLocation, radiusKm, selectedType, emergencyOnly, debouncedQuery, sortBy]);
 
   // Initialize and update Leaflet Map
   useEffect(() => {
@@ -254,7 +293,7 @@ const PatientHospitals = () => {
     // User marker
     const userIcon = L.divIcon({
       className: "ph-user-dot",
-      html: `<div style="width: 16px; height: 16px; background: #0284c7; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 10px rgba(2,132,199,0.8);"></div>`,
+      html: `<div style="width: 16px; height: 16px; background: #277C99; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 10px rgba(39,124,153,0.8);"></div>`,
       iconSize: [16, 16],
       iconAnchor: [8, 8]
     });
@@ -273,25 +312,34 @@ const PatientHospitals = () => {
         hasHospitalCoords = true;
 
         const isHighlighted = highlightedHospitalId === (h._id || h.id);
+        const markerColor = isHighlighted
+          ? "#1e293b"
+          : h.ownershipType === "Government"
+          ? "#2563eb"
+          : h.ownershipType === "Trust"
+          ? "#0d9488"
+          : "#ef4444";
+
         const markerIcon = L.divIcon({
           className: "ph-hospital-marker",
           html: `
             <div style="
-              width: ${isHighlighted ? "34px" : "28px"};
-              height: ${isHighlighted ? "34px" : "28px"};
-              background: ${isHighlighted ? "#0284c7" : "#ef4444"};
+              width: ${isHighlighted ? "34px" : "26px"};
+              height: ${isHighlighted ? "34px" : "26px"};
+              background: ${markerColor};
               border: 2px solid #ffffff;
               border-radius: 50%;
               display: flex;
               align-items: center;
               justify-content: center;
               color: white;
-              font-size: 14px;
+              font-size: 13px;
+              font-weight: 700;
               box-shadow: 0 2px 8px rgba(0,0,0,0.3);
               cursor: pointer;
               transition: transform 0.2s;
             ">
-              🏥
+              H
             </div>
           `,
           iconSize: [30, 30],
@@ -305,14 +353,25 @@ const PatientHospitals = () => {
 
         const bedInfo = h.bedData
           ? `Beds: ${h.bedData.available_beds} Free / ${h.bedData.total_beds}`
-          : "Bed info not reported";
+          : h.available_beds != null && h.total_beds != null
+          ? `Beds: ${h.available_beds} Free / ${h.total_beds}`
+          : h.beds
+          ? `Reported Beds: ${h.beds}`
+          : null;
 
         marker.bindPopup(`
-          <div style="font-family: inherit; font-size: 13px; min-width: 160px;">
-            <b style="color: #0f172a;">${h.name}</b><br/>
-            <span style="color: #64748b;">${h.address || h.city || ""}</span><br/>
-            <span style="color: #0284c7; font-weight: 600;">${bedInfo}</span><br/>
+          <div style="font-family: inherit; font-size: 13px; min-width: 175px;">
+            <b style="color: #2B2B2B;">${escapeHtml(h.name)}</b><br/>
+            <span style="color: ${markerColor}; font-weight: 600; font-size: 11px;">${escapeHtml(h.ownershipType)}</span>
+            ${h.emergency ? `<span style="color: #dc2626; font-weight: 700; font-size: 11px; margin-left: 6px;">• 24/7 ER</span>` : ""}<br/>
+            <span style="color: #64748b; font-size: 12px;">${escapeHtml(h.address || h.city || "")}</span><br/>
+            ${h.phone ? `<span style="color: #334155; font-size: 12px;">📞 ${escapeHtml(h.phone)}</span><br/>` : ""}
+            ${h.opening_hours ? `<span style="color: #475569; font-size: 11px;">🕒 ${escapeHtml(h.opening_hours)}</span><br/>` : ""}
+            ${bedInfo ? `<span style="color: #277C99; font-weight: 600;">${escapeHtml(bedInfo)}</span><br/>` : ""}
             <span style="color: #475569; font-size: 11px;">📍 ${h.computedDist} km away</span>
+            <div style="margin-top: 6px;">
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${h.coords[0]},${h.coords[1]}" target="_blank" rel="noopener noreferrer" style="color: #277C99; font-weight: 600; text-decoration: none;">Directions ↗</a>
+            </div>
           </div>
         `);
 
@@ -419,15 +478,29 @@ const PatientHospitals = () => {
 
         <div className="ph-secondary-filters">
           <div className="ph-type-chips">
-            {["ALL", "PUBLIC", "PRIVATE", "TRUST"].map((type) => (
+            {[
+              { key: "ALL", label: "All Facilities" },
+              { key: "GOVERNMENT", label: "Government" },
+              { key: "PRIVATE", label: "Private" },
+              { key: "TRUST", label: "Trust" },
+            ].map((item) => (
               <button
-                key={type}
-                className={`ph-type-chip ${selectedType === type ? "active" : ""}`}
-                onClick={() => setSelectedType(type)}
+                key={item.key}
+                className={`ph-type-chip ${selectedType === item.key ? "active" : ""}`}
+                onClick={() => setSelectedType(item.key)}
               >
-                {type === "ALL" ? "All Facilities" : `${type.charAt(0) + type.slice(1).toLowerCase()} Hospitals`}
+                {item.label}
               </button>
             ))}
+
+            <button
+              type="button"
+              className={`ph-type-chip ${emergencyOnly ? "active" : ""}`}
+              onClick={() => setEmergencyOnly((prev) => !prev)}
+            >
+              <ShieldAlert size={12} style={{ display: "inline", marginRight: 4, verticalAlign: "-2px" }} />
+              24/7 Emergency
+            </button>
           </div>
 
           <div className="ph-sort-wrap">
@@ -451,14 +524,24 @@ const PatientHospitals = () => {
         {/* Left: Facilities Cards */}
         <div className="ph-cards-container">
           <div className="ph-results-count">
-            Showing {filteredHospitals.length} {filteredHospitals.length === 1 ? "hospital" : "hospitals"} within {radiusKm} km of {locationName}
+            {loading
+              ? "Loading hospitals near you..."
+              : `Showing ${filteredHospitals.length} ${filteredHospitals.length === 1 ? "hospital" : "hospitals"} within ${radiusKm} km of ${locationName}`}
           </div>
 
           {filteredHospitals.length === 0 ? (
             <div className="ph-empty-state">
-              <Building2 size={40} color="#94a3b8" />
+              <Building2 size={40} color="#2B2B2B" />
               <p>No hospitals found within {radiusKm} km matching your search.</p>
-              <button className="ph-chip-btn active" onClick={() => { setRadiusKm(50); setSearchQuery(""); setSelectedType("ALL"); }}>
+              <button
+                className="ph-chip-btn active"
+                onClick={() => {
+                  setRadiusKm(50);
+                  setSearchQuery("");
+                  setSelectedType("ALL");
+                  setEmergencyOnly(false);
+                }}
+              >
                 Expand Radius to 50 km & Reset Filters
               </button>
             </div>
@@ -468,12 +551,15 @@ const PatientHospitals = () => {
                 const hId = h._id || h.id;
                 const isSelected = highlightedHospitalId === hId;
                 const b = h.bedData;
-                const totalBeds = b ? b.total_beds : h.total_beds || 0;
+                const hasLiveTelemetry = Boolean(b || (h.is_db_hospital && h.available_beds != null));
+                const totalBeds = b ? b.total_beds : h.total_beds || h.beds || 0;
                 const availBeds = b ? b.available_beds : h.available_beds || 0;
                 const icuAvail = b ? b.icu_available : h.icu_beds_available || 0;
                 const ventAvail = b ? b.ventilators_available : h.ventilators_available || 0;
 
-                const occPct = totalBeds > 0 ? Math.round(((totalBeds - availBeds) / totalBeds) * 100) : 0;
+                const occPct = totalBeds > 0 && hasLiveTelemetry
+                  ? Math.round(((totalBeds - availBeds) / totalBeds) * 100)
+                  : 0;
                 let occColorClass = "green";
                 if (occPct >= 85) occColorClass = "red";
                 else if (occPct >= 70) occColorClass = "amber";
@@ -481,6 +567,12 @@ const PatientHospitals = () => {
                 const specialties = Array.isArray(h.specialties) ? h.specialties : [];
                 const firstSpecs = specialties.slice(0, 3);
                 const extraSpecs = specialties.length - 3;
+                const typeClass =
+                  h.ownershipType === "Government"
+                    ? "ph-type-govt"
+                    : h.ownershipType === "Trust"
+                    ? "ph-type-trust"
+                    : "ph-type-private";
 
                 return (
                   <div
@@ -494,15 +586,23 @@ const PatientHospitals = () => {
                           <HighlightText text={h.name} query={debouncedQuery} />
                         </h2>
                         <div className="ph-badges-row">
-                          <span className="ph-type-badge">{h.facility_type || h.type || "Hospital"}</span>
+                          <span className={`ph-type-badge ${typeClass}`}>
+                            {h.ownershipType}
+                          </span>
                           {(h.emergency_available || h.is_24_7 || h.emergency) && (
                             <span className="ph-emergency-badge">
                               <ShieldAlert size={11} /> 24/7 ER
                             </span>
                           )}
-                          {h.rating && (
-                            <span style={{ fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: "2px", color: "#eab308", fontWeight: 700 }}>
-                              <Star size={11} fill="#eab308" /> {h.rating}
+                          {h.source && (
+                            <span className="ph-source-badge">
+                              {h.source}
+                            </span>
+                          )}
+                          {h.rating != null && (
+                            <span style={{ fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: "2px", color: "#ca8a04", fontWeight: 700 }}>
+                              <Star size={11} fill="#eab308" color="#eab308" /> {h.rating}
+                              {h.user_rating_count ? ` (${h.user_rating_count})` : ""}
                             </span>
                           )}
                         </div>
@@ -518,6 +618,30 @@ const PatientHospitals = () => {
                       <MapPin size={13} style={{ flexShrink: 0 }} />
                       <HighlightText text={h.address || h.city || "Address not provided"} query={debouncedQuery} />
                     </p>
+
+                    {(h.opening_hours || h.website) && (
+                      <div className="ph-meta-extra">
+                        {h.opening_hours && (
+                          <span className="ph-meta-item" title={h.opening_hours}>
+                            <Clock size={12} />
+                            <span>{h.opening_hours}</span>
+                          </span>
+                        )}
+                        {h.website && (
+                          <a
+                            href={h.website.startsWith("http") ? h.website : `https://${h.website}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ph-meta-link"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Globe size={12} />
+                            <span>Website</span>
+                            <ExternalLink size={10} />
+                          </a>
+                        )}
+                      </div>
+                    )}
 
                     {/* Specialties chips */}
                     {specialties.length > 0 && (
@@ -546,7 +670,7 @@ const PatientHospitals = () => {
                         )}
                       </div>
 
-                      {b || totalBeds > 0 ? (
+                      {hasLiveTelemetry && totalBeds > 0 ? (
                         <>
                           <div className="ph-beds-tiles">
                             <div className="ph-bed-tile">
@@ -580,24 +704,42 @@ const PatientHospitals = () => {
                             </div>
                           </div>
                         </>
+                      ) : totalBeds > 0 ? (
+                        <div className="ph-no-bed-data">
+                          Reported Total Capacity: <strong>{totalBeds} beds</strong> (Live availability not streamed)
+                        </div>
                       ) : (
                         <div className="ph-no-bed-data">
-                          Bed capacity data not reported for this facility
+                          Live bed telemetry not reported for this directory listing
                         </div>
                       )}
                     </div>
 
                     {/* Action buttons */}
                     <div className="ph-card-actions" onClick={(e) => e.stopPropagation()}>
-                      <Link
-                        to={`/patient/opd-pass?hospital_id=${hId}`}
-                        className="ph-btn-primary"
-                      >
-                        Book OPD Pass
-                        <ChevronRight size={14} />
-                      </Link>
+                      {h.is_db_hospital !== false ? (
+                        <Link
+                          to={`/patient/opd-pass?hospital_id=${hId}`}
+                          className="ph-btn-primary"
+                        >
+                          Book OPD Pass
+                          <ChevronRight size={14} />
+                        </Link>
+                      ) : (
+                        h.coords && (
+                          <a
+                            href={`https://www.google.com/maps/dir/?api=1&destination=${h.coords[0]},${h.coords[1]}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ph-btn-primary"
+                          >
+                            <Navigation size={13} />
+                            Get Directions
+                          </a>
+                        )
+                      )}
 
-                      {h.coords && (
+                      {h.is_db_hospital !== false && h.coords && (
                         <a
                           href={`https://www.google.com/maps/dir/?api=1&destination=${h.coords[0]},${h.coords[1]}`}
                           target="_blank"
