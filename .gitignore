@@ -26,3 +26,4 @@ Users/
 !.env.example
 !**/.env.example
 *.zip
+*.pdf
