@@ -75,6 +75,14 @@ def create_indexes():
         [("created_at", -1)],
         name="audit_created_at",
     )
+    db.audit_logs.create_index(
+        [("timestamp", -1)],
+        name="audit_timestamp",
+    )
+    db.audit_logs.create_index(
+        "event",
+        name="audit_event",
+    )
 
     # Notifications
     db.notifications.create_index(
@@ -86,6 +94,17 @@ def create_indexes():
     db.ai_conversations.create_index(
         [("patient_id", 1), ("created_at", -1)],
         name="ai_conversations_patient_created",
+    )
+
+    # OTPs (TTL auto-cleanup when expires_at is reached)
+    db.otps.create_index(
+        "user_id",
+        name="otps_user_id",
+    )
+    db.otps.create_index(
+        "expires_at",
+        expireAfterSeconds=0,
+        name="otps_expires_at_ttl",
     )
 
     print("MongoDB indexes created successfully.")

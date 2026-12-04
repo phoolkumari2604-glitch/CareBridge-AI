@@ -6,6 +6,7 @@ from bson import ObjectId
 
 from app.core.database import get_database
 from app.utils.decorators import token_required
+from app.utils.helpers import is_valid_object_id
 from app.core.clinical_thresholds import VALID_ORGAN_KEYS
 from app.services.organ_service import (
     to_patient_id_filter,
@@ -28,13 +29,61 @@ def can_access_patient(patient_id: str) -> bool:
     """Verifies that the requester is a doctor/admin or the actual patient themselves."""
     user = getattr(g, "current_user", None) or {}
     role = (user.get("role") or "").strip().upper()
-    if role in {"DOCTOR", "ADMIN", "STAFF", "DEVICE_GATEWAY"}:
+    if role in {"DOCTOR", "ADMIN", "STAFF", "CLINICIAN", "DEVICE_GATEWAY", "HOSPITAL"}:
         return True
 
-    # Check patient scoping
-    user_pid = str(user.get("patient_id") or user.get("id") or user.get("sub") or "")
-    pid_str = str(patient_id).strip()
-    return user_pid == pid_str or str(user.get("_id") or "") == pid_str
+    pid_str = str(patient_id or "").strip()
+    if not pid_str:
+        return False
+
+    user_id_str = str(user.get("_id") or user.get("id") or user.get("sub") or "").strip()
+    user_pid = str(user.get("patient_id") or user.get("patientId") or "").strip()
+    user_code = str(user.get("patient_code") or "").strip()
+
+    if pid_str in {user_id_str, user_pid, user_code}:
+        return True
+
+    try:
+        db = get_database()
+        user_email = (user.get("email") or "").strip().lower()
+
+        # 1. Lookup patient by target identifier
+        target_patient = None
+        if is_valid_object_id(pid_str):
+            target_patient = db.patients.find_one({"_id": ObjectId(pid_str)})
+        if not target_patient:
+            target_patient = db.patients.find_one({
+                "$or": [
+                    {"patient_code": pid_str},
+                    {"patient_id_code": pid_str},
+                    {"user_id": pid_str},
+                    {"patientId": pid_str},
+                ]
+            })
+
+        if target_patient:
+            target_uid = str(target_patient.get("user_id") or "").strip()
+            target_email = (target_patient.get("email") or "").strip().lower()
+            if (target_uid and target_uid == user_id_str) or (target_email and target_email == user_email):
+                return True
+
+        # 2. Or check if the current user has a patient record that matches pid_str
+        user_patient = db.patients.find_one({
+            "$or": [
+                {"user_id": user_id_str},
+                {"email": user_email}
+            ]
+        })
+        if user_patient:
+            if (str(user_patient.get("_id")) == pid_str or
+                str(user_patient.get("patient_code") or "") == pid_str or
+                str(user_patient.get("patient_id_code") or "") == pid_str or
+                str(user_patient.get("patientId") or "") == pid_str):
+                return True
+    except Exception as e:
+        print(f"[Warning] can_access_patient error checking DB in organ_bp: {e}")
+
+    return False
 
 
 # ============================================================
@@ -164,6 +213,21 @@ def record_telemetry(patient_id):
         {"$set": {"status": new_status, "updatedAt": now}},
         upsert=True,
     )
+
+    # Evaluate safety thresholds & alerts synchronization
+    try:
+        from app.core.safety_thresholds import process_telemetry_reading
+        process_telemetry_reading(
+            db=db,
+            patient_id=str(patient_id),
+            indicator_key=indicator_key or label,
+            value=value,
+            unit=unit,
+            source=source,
+            recorded_at=now,
+        )
+    except Exception as e:
+        print(f"[Warning] Safety thresholds sync in organ route: {e}")
 
     user = getattr(g, "current_user", {})
     log_organ_audit(

@@ -627,7 +627,7 @@ Physician: Verified on Doctor Monitoring Console
                 </div>
 
                 {triageAiLoading ? (
-                  <div style={{ padding: "1rem", textAlign: "center", color: "#64748b" }}>
+                  <div style={{ padding: "1rem", textAlign: "center", color:"#2B2B2B" }}>
                     <Sparkles className="pulse-alarm-icon" size={18} style={{ display: "inline-block" }} />
                     <div style={{ marginTop: "0.35rem", fontSize: "0.82rem" }}>
                       Generating tailored AI clinical synthesis...
@@ -639,7 +639,7 @@ Physician: Verified on Doctor Monitoring Console
                       <Sparkles size={14} />
                       <span>Layer 3: AI Clinical Synthesis</span>
                     </div>
-                    <div style={{ whiteSpace: "pre-line", fontSize: "0.84rem", color: "#334155" }}>
+                    <div style={{ whiteSpace: "pre-line", fontSize: "0.84rem", color:"#2B2B2B" }}>
                       {triageAiContent}
                     </div>
                   </div>

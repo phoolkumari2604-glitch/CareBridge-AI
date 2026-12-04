@@ -13,9 +13,11 @@ export const authAPI = {
 
   // Login
   login: async (data, signal) => {
+    const rawId = (data?.email || data?.phone || data?.identifier || "").trim();
     const payload = {
       ...data,
-      email: (data?.email || "").trim().toLowerCase(),
+      email: rawId.includes("@") ? rawId.toLowerCase() : rawId,
+      identifier: rawId,
     };
     const response = await api.post("/auth/login", payload, {
       signal,
@@ -27,12 +29,48 @@ export const authAPI = {
     return response.data;
   },
 
-  // Server security question (captcha)
-  getCaptcha: async (signal) => {
-    const response = await api.get("/auth/captcha", {
-      signal,
-      withCredentials: true,
-    });
+  // Verify 6-digit OTP (Login)
+  verifyOTP: async ({ email, phone, user_id, otp }, signal) => {
+    const response = await api.post(
+      "/auth/verify-otp",
+      {
+        email: email ? String(email).trim().toLowerCase() : undefined,
+        phone: phone ? String(phone).trim() : undefined,
+        user_id,
+        otp: String(otp || "").trim(),
+      },
+      { signal, withCredentials: true }
+    );
+    return response.data;
+  },
+
+  // Verify 6-digit OTP for signup account activation
+  registerVerifyOTP: async ({ email, phone, user_id, otp }, signal) => {
+    const response = await api.post(
+      "/auth/register-verify-otp",
+      {
+        email: email ? String(email).trim().toLowerCase() : undefined,
+        phone: phone ? String(phone).trim() : undefined,
+        user_id,
+        otp: String(otp || "").trim(),
+      },
+      { signal, withCredentials: true }
+    );
+    return response.data;
+  },
+
+  // Resend 6-digit OTP (30s cooldown, max 3 per 15 minutes)
+  resendOTP: async ({ email, phone, user_id, purpose }, signal) => {
+    const response = await api.post(
+      "/auth/resend-otp",
+      {
+        email: email ? String(email).trim().toLowerCase() : undefined,
+        phone: phone ? String(phone).trim() : undefined,
+        user_id,
+        purpose,
+      },
+      { signal, withCredentials: true }
+    );
     return response.data;
   },
 
@@ -46,15 +84,41 @@ export const authAPI = {
     return response.data;
   },
 
-  // Forgot password
-  forgotPassword: async (email, signal) => {
-    const response = await api.post("/auth/forgot-password", { email }, { signal });
+  // Forgot password (email or phone)
+  forgotPassword: async (identifier, signal) => {
+    const raw = String(identifier || "").trim();
+    const isEmail = raw.includes("@");
+    const payload = isEmail
+      ? { identifier: raw.toLowerCase(), email: raw.toLowerCase() }
+      : { identifier: raw, phone: raw };
+    const response = await api.post("/auth/forgot-password", payload, { signal });
     return response.data;
   },
 
-  // Reset password
-  resetPassword: async ({ token, password }, signal) => {
-    const response = await api.post("/auth/reset-password", { token, password }, { signal });
+  // Verify reset password OTP
+  verifyResetOTP: async ({ identifier, email, phone, otp }, signal) => {
+    const raw = String(identifier || email || phone || "").trim();
+    const isEmail = raw.includes("@");
+    const response = await api.post(
+      "/auth/verify-reset-otp",
+      {
+        identifier: isEmail ? raw.toLowerCase() : raw,
+        email: isEmail ? raw.toLowerCase() : email,
+        phone: !isEmail ? raw : phone,
+        otp: String(otp || "").trim(),
+      },
+      { signal, withCredentials: true }
+    );
+    return response.data;
+  },
+
+  // Reset password (by token or OTP)
+  resetPassword: async ({ token, otp, email, phone, password }, signal) => {
+    const response = await api.post(
+      "/auth/reset-password",
+      { token, otp, email, phone, password },
+      { signal }
+    );
     return response.data;
   },
 
@@ -198,6 +262,34 @@ export const authAPI = {
 
   getBiometricsStatus: async () => {
     const response = await api.get("/auth/biometrics/status");
+    return response.data;
+  },
+
+  // ==================================================
+  // REGISTRATION APPROVALS & IDENTITY VERIFICATION
+  // ==================================================
+  getAdminApprovals: async ({ role = "", status = "" } = {}) => {
+    const params = new URLSearchParams();
+    if (role) params.append("role", role);
+    if (status) params.append("status", status);
+    const response = await api.get(`/admin/approvals?${params.toString()}`);
+    return response.data;
+  },
+
+  approveUserRegistration: async (userId) => {
+    const response = await api.patch(`/admin/users/${userId}/approve`);
+    return response.data;
+  },
+
+  rejectUserRegistration: async (userId, reason = "") => {
+    const response = await api.patch(`/admin/users/${userId}/reject`, { reason });
+    return response.data;
+  },
+
+  getIdentityProofBlob: async (userId, proofType) => {
+    const response = await api.get(`/admin/identity-proof/${userId}/${proofType}`, {
+      responseType: "blob",
+    });
     return response.data;
   },
 };

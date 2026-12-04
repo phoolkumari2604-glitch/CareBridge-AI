@@ -39,8 +39,12 @@ export default function ResetPassword() {
       setError("Invalid password reset token.");
       return;
     }
-    if (password.length < 10) {
-      setError("Password must be at least 10 characters long.");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+      setError("Password must contain uppercase, lowercase, a number, and a special character.");
       return;
     }
     if (password !== confirmPassword) {

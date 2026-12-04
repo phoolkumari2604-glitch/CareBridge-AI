@@ -19,9 +19,51 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { authAPI } from "../../services/auth";
+import AuthRoleTabs from "./AuthRoleTabs";
+import OTPInputScreen from "./OTPInputScreen";
+import {
+  savePendingOtpSession,
+  loadPendingOtpSession,
+  clearPendingOtpSession,
+} from "./otpHelpers";
 import "./loginView.css";
 
+const ROLE_METADATA = {
+  PATIENT: {
+    portalRole: "Patient Portal",
+    title: "Patient Portal Sign In",
+    subtitle: "Access your digital OPD pass, live queue telemetry, and personal health records.",
+  },
+  DOCTOR: {
+    portalRole: "Doctor Portal",
+    title: "Specialist Physician Sign In",
+    subtitle: "Manage consultation schedules, clinical clearances, and active patient monitoring.",
+  },
+  STAFF: {
+    portalRole: "Staff Portal",
+    title: "Clinical Staff Sign In",
+    subtitle: "Access outpatient triage, reception check-ins, queue telemetry, and security audits.",
+  },
+  ADMIN: {
+    portalRole: "Admin Portal",
+    title: "Administrator Sign In",
+    subtitle: "System security, user approvals, audit trails, and clinical governance.",
+  },
+};
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const INITIAL_OTP_STATE = {
+  required: false,
+  userId: "",
+  maskedContact: "",
+  cooldownSeconds: 30,
+  expiresInSeconds: 300,
+  purpose: "login",
+  email: "",
+  phone: "",
+  role: "",
+};
 
 export function getRoleHomePath(role) {
   const normalized = (role || "PATIENT").toString().trim().toUpperCase();
@@ -38,13 +80,12 @@ function formatCountdown(totalSeconds) {
   return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
 }
 
-// 1. Pure generator for 4-digit numeric CAPTCHA
-function generate4DigitCaptcha() {
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  return {
-    code,
-    token: "",
-  };
+function getSafeSessionStorage() {
+  try {
+    return typeof window !== "undefined" ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function LoginView({
@@ -57,9 +98,46 @@ export default function LoginView({
   const location = useLocation();
   const { loginUser } = useAuth();
 
+  // Restore pending OTP step from sessionStorage on refresh (non-secret metadata only)
+  const restoredPendingOtp = useRef(loadPendingOtpSession(getSafeSessionStorage())).current;
+
+  const initialRole = (
+    restoredPendingOtp?.role ||
+    portalType ||
+    "PATIENT"
+  ).toUpperCase();
+  const [currentRole, setCurrentRole] = useState(initialRole);
+
+  // Sync active portal tab if route/prop changes (e.g. /patient-login -> /doctor-login)
+  const prevPortalTypeRef = useRef(portalType);
+  useEffect(() => {
+    if (portalType && portalType !== prevPortalTypeRef.current) {
+      prevPortalTypeRef.current = portalType;
+      setCurrentRole(portalType.toUpperCase());
+      setLoginOtpState(INITIAL_OTP_STATE);
+      clearPendingOtpSession(getSafeSessionStorage());
+      setFieldErrors({ email: "", password: "" });
+      setBannerError("");
+      setErrorCode("");
+      setUnverifiedAccount(null);
+    }
+  }, [portalType]);
+
+  const currentMeta = ROLE_METADATA[currentRole] || ROLE_METADATA.PATIENT;
+
+  const handleRoleChange = (role) => {
+    setCurrentRole(role);
+    setLoginOtpState(INITIAL_OTP_STATE);
+    clearPendingOtpSession(getSafeSessionStorage());
+    setFieldErrors({ email: "", password: "" });
+    setBannerError("");
+    setErrorCode("");
+    setUnverifiedAccount(null);
+  };
+
   const [email, setEmail] = useState(() => {
     try {
-      return localStorage.getItem("cb_remembered_email") || "";
+      return location.state?.registeredEmail || localStorage.getItem("cb_remembered_email") || "";
     } catch {
       return "";
     }
@@ -78,32 +156,40 @@ export default function LoginView({
   const [fieldErrors, setFieldErrors] = useState({
     email: "",
     password: "",
-    captcha: "",
   });
 
   // Banner error / status states
   const [bannerError, setBannerError] = useState("");
   const [errorCode, setErrorCode] = useState("");
-  const [remainingAttempts, setRemainingAttempts] = useState(null);
   const [lockoutSeconds, setLockoutSeconds] = useState(0);
   const [unverifiedEmail, setUnverifiedEmail] = useState("");
-  const [resendState, setResendState] = useState({ sending: false, message: "" });
+  const [unverifiedAccount, setUnverifiedAccount] = useState(null);
+  const [resendState, setResendState] = useState({
+    sending: false,
+    message: location.state?.message || "",
+  });
 
-  // 1. 4-Digit numeric CAPTCHA state
-  const [captchaData, setCaptchaData] = useState(generate4DigitCaptcha);
-  // 2. Controlled input bound to state for captcha answer
-  const [captchaAnswer, setCaptchaAnswer] = useState("");
-
-  // Admin 2FA state
-  const [require2FA, setRequire2FA] = useState(false);
-  const [tempToken, setTempToken] = useState("");
-  const [otp, setOtp] = useState("");
-  const [twoFAMessage, setTwoFAMessage] = useState("");
+  // Step 2: 6-digit OTP verification state (restored from sessionStorage if unexpired)
+  const [loginOtpState, setLoginOtpState] = useState(() => {
+    if (restoredPendingOtp) {
+      return {
+        required: true,
+        userId: restoredPendingOtp.userId,
+        maskedContact: restoredPendingOtp.maskedContact,
+        cooldownSeconds: 30,
+        expiresInSeconds: restoredPendingOtp.remainingSeconds,
+        purpose: restoredPendingOtp.purpose || "login",
+        email: "",
+        phone: "",
+        role: restoredPendingOtp.role || initialRole,
+      };
+    }
+    return INITIAL_OTP_STATE;
+  });
 
   const [loading, setLoading] = useState(false);
   const errorBannerRef = useRef(null);
 
-  // 4. Clear the error as soon as the user edits any field
   const clearFieldAndBannerError = (field) => {
     setFieldErrors((prev) => {
       if (!prev[field]) return prev;
@@ -112,51 +198,10 @@ export default function LoginView({
     if (bannerError) {
       setBannerError("");
       setErrorCode("");
+      setUnverifiedAccount(null);
     }
   };
 
-  // 5. Regenerate the 4-digit CAPTCHA when refreshed or after a wrong answer
-  const regenerateCaptcha = async () => {
-    setCaptchaAnswer("");
-    try {
-      const res = await authAPI.getCaptcha();
-      if (res?.code || res?.captcha || res?.question) {
-        const code = String(res.code || res.captcha || res.question).trim();
-        setCaptchaData({
-          code,
-          token: res.captcha_token || res.token || "",
-        });
-        return;
-      }
-    } catch {
-      // Local fallback
-    }
-    setCaptchaData(generate4DigitCaptcha());
-  };
-
-  // Synchronize server session on mount (without re-running on ordinary renders)
-  useEffect(() => {
-    let active = true;
-    authAPI.getCaptcha()
-      .then((res) => {
-        if (!active) return;
-        if (res?.code || res?.captcha || res?.question) {
-          const code = String(res.code || res.captcha || res.question).trim();
-          setCaptchaData({
-            code,
-            token: res.captcha_token || res.token || "",
-          });
-        }
-      })
-      .catch(() => {
-        // Fallback initialized via useState initializer
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Set browser tab title and strip any accidental query parameters containing credentials
   useEffect(() => {
     const prevTitle = document.title;
     document.title = "Sign in | CareBridge AI";
@@ -173,7 +218,6 @@ export default function LoginView({
     };
   }, []);
 
-  // Re-hide password automatically when tab loses visibility/focus
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === "hidden") {
@@ -191,7 +235,6 @@ export default function LoginView({
     };
   }, []);
 
-  // Countdown timer when account is temporarily locked
   useEffect(() => {
     if (lockoutSeconds <= 0) return undefined;
     const timer = window.setInterval(() => {
@@ -207,7 +250,6 @@ export default function LoginView({
     return () => window.clearInterval(timer);
   }, [lockoutSeconds]);
 
-  // Focus error banner when a new banner error appears so screen readers announce it
   useEffect(() => {
     if (bannerError && errorBannerRef.current) {
       errorBannerRef.current.focus();
@@ -215,13 +257,17 @@ export default function LoginView({
   }, [bannerError]);
 
   const validateFields = () => {
-    const nextErrors = { email: "", password: "", captcha: "" };
-    const normalizedEmail = email.trim().toLowerCase();
+    const nextErrors = { email: "", password: "" };
+    const rawIdentifier = email.trim();
+    const isEmail = rawIdentifier.includes("@");
+    const cleanedDigits = rawIdentifier.replace(/\D/g, "");
 
-    if (!normalizedEmail) {
-      nextErrors.email = "Email address is required.";
-    } else if (!EMAIL_REGEX.test(normalizedEmail)) {
+    if (!rawIdentifier) {
+      nextErrors.email = "Email address or mobile phone number is required.";
+    } else if (isEmail && !EMAIL_REGEX.test(rawIdentifier.toLowerCase())) {
       nextErrors.email = "Please enter a valid email address (e.g., name@domain.com).";
+    } else if (!isEmail && (cleanedDigits.length < 10 || cleanedDigits.length > 12)) {
+      nextErrors.email = "Please enter a valid 10-digit Indian mobile number or email address.";
     }
 
     if (!password) {
@@ -230,19 +276,88 @@ export default function LoginView({
       nextErrors.password = "Password must be at least 8 characters.";
     }
 
-    // 3. 4-Digit numeric CAPTCHA validation
-    const trimmedCaptcha = captchaAnswer.trim();
-    if (!trimmedCaptcha) {
-      nextErrors.captcha = "Please enter the 4-digit security code.";
-    } else if (!/^\d{4}$/.test(trimmedCaptcha)) {
-      nextErrors.captcha = "Security code must be a 4-digit number.";
-    } else if (captchaData.code && trimmedCaptcha !== captchaData.code) {
-      nextErrors.captcha = "Incorrect security check answer. Please try again.";
-      regenerateCaptcha();
-    }
-
     setFieldErrors(nextErrors);
-    return !nextErrors.email && !nextErrors.password && !nextErrors.captcha;
+    return !nextErrors.email && !nextErrors.password;
+  };
+
+  const enterOtpStep = ({
+    userId,
+    maskedContact,
+    cooldownSeconds = 30,
+    expiresInSeconds = 300,
+    purpose = "login",
+    emailVal = "",
+    phoneVal = "",
+    roleVal = currentRole,
+  }) => {
+    const expiresAtMs = Date.now() + expiresInSeconds * 1000;
+    savePendingOtpSession(getSafeSessionStorage(), {
+      userId,
+      maskedContact,
+      expiresAtMs,
+      role: roleVal,
+      purpose,
+    });
+    setLoginOtpState({
+      required: true,
+      userId,
+      maskedContact,
+      cooldownSeconds,
+      expiresInSeconds,
+      purpose,
+      email: emailVal,
+      phone: phoneVal,
+      role: roleVal,
+    });
+    setBannerError("");
+    setErrorCode("");
+    setUnverifiedAccount(null);
+  };
+
+  const handleResendUnverifiedOTP = async () => {
+    if (!unverifiedAccount || resendState.sending) return;
+    setResendState({ sending: true, message: "" });
+    setBannerError("");
+    try {
+      const res = await authAPI.resendOTP({
+        user_id: unverifiedAccount.userId,
+        email: unverifiedAccount.email || undefined,
+        phone: unverifiedAccount.phone || undefined,
+        purpose: "registration",
+      });
+      setResendState({ sending: false, message: "" });
+      enterOtpStep({
+        userId: unverifiedAccount.userId,
+        maskedContact: res?.masked_contact || unverifiedAccount.maskedContact,
+        cooldownSeconds: typeof res?.cooldown_seconds === "number" ? res.cooldown_seconds : 30,
+        expiresInSeconds: typeof res?.expires_in_seconds === "number" ? res.expires_in_seconds : 300,
+        purpose: "registration",
+        emailVal: unverifiedAccount.email,
+        phoneVal: unverifiedAccount.phone,
+        roleVal: unverifiedAccount.role || currentRole,
+      });
+    } catch (err) {
+      const data = err.response?.data || {};
+      if (data.code === "RESEND_COOLDOWN") {
+        // Still allow entering the existing verification OTP right away
+        setResendState({ sending: false, message: "" });
+        enterOtpStep({
+          userId: unverifiedAccount.userId,
+          maskedContact: unverifiedAccount.maskedContact,
+          cooldownSeconds: typeof data.cooldown_seconds === "number" ? data.cooldown_seconds : 30,
+          expiresInSeconds: 300,
+          purpose: "registration",
+          emailVal: unverifiedAccount.email,
+          phoneVal: unverifiedAccount.phone,
+          roleVal: unverifiedAccount.role || currentRole,
+        });
+        return;
+      }
+      setResendState({ sending: false, message: "" });
+      setBannerError(
+        data.detail || data.error || "Could not resend verification OTP right now. Please try again shortly."
+      );
+    }
   };
 
   const handleResendVerification = async () => {
@@ -265,9 +380,10 @@ export default function LoginView({
   };
 
   const completeSignInRedirect = (res) => {
+    clearPendingOtpSession(getSafeSessionStorage());
     const normalizedEmail = email.trim().toLowerCase();
     try {
-      if (rememberMe) {
+      if (rememberMe && normalizedEmail) {
         localStorage.setItem("cb_remember_me", "true");
         localStorage.setItem("cb_remembered_email", normalizedEmail);
       } else {
@@ -278,11 +394,12 @@ export default function LoginView({
       // Ignore storage quota errors
     }
 
+    const token = res.access_token || res.token;
     if (typeof loginUser === "function") {
-      loginUser(res.user, res.access_token);
+      loginUser(res.user, token);
     } else {
-      if (res.access_token) {
-        localStorage.setItem("access_token", res.access_token);
+      if (token) {
+        localStorage.setItem("access_token", token);
       }
       if (res.user) {
         localStorage.setItem("user", JSON.stringify(res.user));
@@ -295,47 +412,52 @@ export default function LoginView({
       return;
     }
 
-    navigate(getRoleHomePath(res.user?.role), { replace: true });
+    navigate(getRoleHomePath(res.user?.role || res.role), { replace: true });
   };
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     if (loading || lockoutSeconds > 0) return;
 
-    // Always re-hide password on submit
     setShowPassword(false);
     setBannerError("");
     setErrorCode("");
+    setUnverifiedAccount(null);
     setResendState({ sending: false, message: "" });
 
     if (!validateFields()) {
       return;
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const rawIdentifier = email.trim();
+    const isEmail = rawIdentifier.includes("@");
+    const cleanedDigits = rawIdentifier.replace(/\D/g, "");
     setLoading(true);
 
     try {
-      // 6. Send correct field names to Flask (email, password, role, captcha_answer, captcha_token, remember)
-      const resolvedRole = portalType ? portalType.toUpperCase() : "";
-
       const payload = {
-        email: normalizedEmail,
+        email: isEmail ? rawIdentifier.toLowerCase() : rawIdentifier,
+        phone: !isEmail ? (cleanedDigits.length === 10 ? `+91 ${cleanedDigits}` : rawIdentifier) : undefined,
+        identifier: rawIdentifier,
         password,
-        role: resolvedRole,
-        captcha_answer: captchaAnswer.trim(),
-        captcha_token: captchaData.token,
+        role: currentRole,
         remember: rememberMe,
         remember_me: rememberMe,
       };
 
       const res = await authAPI.login(payload);
 
-      if (res.require_2fa) {
-        setRequire2FA(true);
-        setTempToken(res.temp_token);
-        setTwoFAMessage(res.message || "Enter the 6-digit verification code sent to your email.");
-        setLoading(false);
+      if (res.otp_required || res.requires_otp) {
+        enterOtpStep({
+          userId: res.user_id || "",
+          maskedContact: res.masked_contact || rawIdentifier,
+          cooldownSeconds: typeof res.cooldown_seconds === "number" ? res.cooldown_seconds : 30,
+          expiresInSeconds: typeof res.expires_in_seconds === "number" ? res.expires_in_seconds : 300,
+          purpose: "login",
+          emailVal: isEmail ? rawIdentifier.toLowerCase() : "",
+          phoneVal: !isEmail ? rawIdentifier : "",
+          roleVal: currentRole,
+        });
         return;
       }
 
@@ -343,15 +465,11 @@ export default function LoginView({
     } catch (err) {
       console.error("Login error:", err);
 
-      // 5. Regenerate the CAPTCHA after a wrong answer or a failed login.
-      regenerateCaptcha();
-
       if (!err.response) {
         setErrorCode("NETWORK_ERROR");
         setBannerError(
-          "Unable to reach the server. Please check your network connection and try again."
+          "Server unreachable. Please verify that the CareBridge AI backend service is running and try again."
         );
-        setLoading(false);
         return;
       }
 
@@ -360,36 +478,40 @@ export default function LoginView({
       const code = data.code || "";
       setErrorCode(code);
 
-      if (typeof data.remaining_attempts === "number") {
-        setRemainingAttempts(data.remaining_attempts);
-      } else {
-        setRemainingAttempts(null);
-      }
-
       if (status >= 500) {
-        setBannerError("Server error, please try again later");
+        const serverDetail = data.detail || data.message || data.error;
+        setBannerError(
+          serverDetail
+            ? `Server error: ${serverDetail}`
+            : "Internal server error. Please try again later or check backend logs."
+        );
       } else if (status === 429 || data.locked || code === "ACCOUNT_LOCKED") {
-        const lockSecs = Number(data.lockout_seconds) || 15 * 60;
-        setLockoutSeconds(lockSecs);
+        if (data.locked || code === "ACCOUNT_LOCKED") {
+          const lockSecs = Number(data.lockout_seconds) || 15 * 60;
+          setLockoutSeconds(lockSecs);
+        }
         setBannerError(
           data.detail ||
-            "Account temporarily locked due to 5 failed sign-in attempts. Please wait 15 minutes or reset your password."
+            data.error ||
+            "Too many requests. Please wait a few minutes and try again."
+        );
+      } else if (code === "ACCOUNT_NOT_VERIFIED" || data.unverified) {
+        setUnverifiedAccount({
+          userId: data.user_id || "",
+          maskedContact: data.masked_contact || data.email || data.phone || rawIdentifier,
+          email: data.email || (isEmail ? rawIdentifier.toLowerCase() : ""),
+          phone: data.phone || (!isEmail ? rawIdentifier : ""),
+          role: data.role || currentRole,
+        });
+        setBannerError(
+          data.detail ||
+            "Your account is not verified yet. Please verify your email or phone before signing in."
         );
       } else if (status === 400) {
-        // Show server's specific validation messages
-        const specificMsg = data.detail || data.error || data.message || "Please answer the security question";
-        if (
-          code === "CAPTCHA_REQUIRED" ||
-          code === "CAPTCHA_INVALID" ||
-          specificMsg.toLowerCase().includes("security") ||
-          specificMsg.toLowerCase().includes("question") ||
-          specificMsg.toLowerCase().includes("check")
-        ) {
-          setFieldErrors((prev) => ({ ...prev, captcha: specificMsg }));
-        }
+        const specificMsg = data.detail || data.error || data.message || "Please check your sign-in details.";
         setBannerError(specificMsg);
       } else if (code === "EMAIL_NOT_VERIFIED") {
-        setUnverifiedEmail(data.unverified_email || normalizedEmail);
+        setUnverifiedEmail(data.unverified_email || rawIdentifier);
         setBannerError(
           data.detail || "Your email address has not been verified yet. Please verify your email to continue."
         );
@@ -409,38 +531,9 @@ export default function LoginView({
             "This account has been suspended or deactivated. Please contact support@carebridge.ai for assistance."
         );
       } else if (status === 401) {
-        setBannerError(data.detail || "Invalid email or password");
-      } else {
         setBannerError(data.detail || data.error || "Invalid email or password");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handle2FASubmit = async (e) => {
-    e.preventDefault();
-    if (loading) return;
-
-    setBannerError("");
-    if (!otp || otp.trim().length < 6) {
-      setBannerError("Please enter your 6-digit verification code.");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await authAPI.verify2FA({ temp_token: tempToken, otp: otp.trim() });
-      completeSignInRedirect(res);
-    } catch (err) {
-      if (!err.response) {
-        setBannerError("Network error while verifying 2FA code. Please check your connection.");
       } else {
-        setBannerError(
-          err.response?.data?.detail ||
-            err.response?.data?.error ||
-            "Invalid or expired verification code."
-        );
+        setBannerError(data.detail || data.error || "Invalid credentials. Please check your credentials and try again.");
       }
     } finally {
       setLoading(false);
@@ -538,23 +631,26 @@ export default function LoginView({
 
         {/* Right Sign-In Card */}
         <section className="cb-login-card" aria-labelledby="cb-login-heading">
+          {/* 4-Tab Role Switcher (Patient, Doctor, Staff, Admin) */}
+          {!loginOtpState.required && (
+            <AuthRoleTabs activeRole={currentRole} onSelectRole={handleRoleChange} />
+          )}
+
           <div className="cb-login-card-header">
             <div className="cb-login-card-header-top">
               <span className="cb-login-card-logo-mini" aria-hidden="true">
                 <HeartPulse size={18} />
               </span>
               <span className="cb-login-card-brand-label">CareBridge AI</span>
-              {portalRole && (
-                <span className="cb-login-portal-tag">{portalRole}</span>
-              )}
+              <span className="cb-login-portal-tag">{currentMeta.portalRole}</span>
             </div>
             <h1 id="cb-login-heading" className="cb-login-title">
-              {require2FA ? "Two-Factor Verification" : portalTitle || "Sign in to your account"}
+              {loginOtpState.required ? "Verify Your Identity" : currentMeta.title}
             </h1>
             <p className="cb-login-subtitle">
-              {require2FA
-                ? "Enter the 6-digit security code sent to your administrator email."
-                : portalSubtitle || "Enter your registered email and password to continue."}
+              {loginOtpState.required
+                ? "Enter the 6-digit verification code sent to your registered contact to complete sign in."
+                : currentMeta.subtitle}
             </p>
           </div>
 
@@ -587,6 +683,22 @@ export default function LoginView({
                 </>
               )}
 
+              {unverifiedAccount && (
+                <div className="cb-login-alert-actions">
+                  <button
+                    type="button"
+                    onClick={handleResendUnverifiedOTP}
+                    disabled={resendState.sending}
+                    className="cb-login-inline-action-btn"
+                  >
+                    <RefreshCw size={14} aria-hidden="true" />
+                    <span>
+                      {resendState.sending ? "Sending OTP..." : "Resend verification OTP"}
+                    </span>
+                  </button>
+                </div>
+              )}
+
               {errorCode === "EMAIL_NOT_VERIFIED" && (
                 <div className="cb-login-alert-actions">
                   <button
@@ -614,18 +726,94 @@ export default function LoginView({
             </div>
           )}
 
-          {!require2FA ? (
+          {loginOtpState.required ? (
+            <OTPInputScreen
+              embedded={true}
+              maskedContact={loginOtpState.maskedContact}
+              email={loginOtpState.email}
+              phone={loginOtpState.phone}
+              purpose={loginOtpState.purpose || "login"}
+              initialCooldown={loginOtpState.cooldownSeconds}
+              expiryMinutes={5}
+              initialExpirySeconds={loginOtpState.expiresInSeconds}
+              submitLabel="Verify"
+              resendLabel="Resend OTP"
+              backLabel="Change email/number"
+              autoSubmit={false}
+              onVerify={async (code) => {
+                const isSignupVerification = loginOtpState.purpose === "registration";
+                const res = isSignupVerification
+                  ? await authAPI.registerVerifyOTP({
+                      user_id: loginOtpState.userId,
+                      email: loginOtpState.email || undefined,
+                      phone: loginOtpState.phone || undefined,
+                      otp: code,
+                    })
+                  : await authAPI.verifyOTP({
+                      user_id: loginOtpState.userId,
+                      email: loginOtpState.email || undefined,
+                      phone: loginOtpState.phone || undefined,
+                      otp: code,
+                    });
+
+                if (res.requires_approval) {
+                  clearPendingOtpSession(getSafeSessionStorage());
+                  setLoginOtpState(INITIAL_OTP_STATE);
+                  setResendState({
+                    sending: false,
+                    message:
+                      res.message ||
+                      "Identity verified! Your account is pending administrator approval.",
+                  });
+                  return;
+                }
+
+                setLoginOtpState(INITIAL_OTP_STATE);
+                completeSignInRedirect(res);
+              }}
+              onResend={async () => {
+                const res = await authAPI.resendOTP({
+                  user_id: loginOtpState.userId,
+                  email: loginOtpState.email || undefined,
+                  phone: loginOtpState.phone || undefined,
+                  purpose: loginOtpState.purpose || "login",
+                });
+                const nextMasked = res?.masked_contact || loginOtpState.maskedContact;
+                const nextExpiry = typeof res?.expires_in_seconds === "number" ? res.expires_in_seconds : 300;
+                savePendingOtpSession(getSafeSessionStorage(), {
+                  userId: loginOtpState.userId,
+                  maskedContact: nextMasked,
+                  expiresAtMs: Date.now() + nextExpiry * 1000,
+                  role: loginOtpState.role || currentRole,
+                  purpose: loginOtpState.purpose || "login",
+                });
+                setLoginOtpState((prev) => ({
+                  ...prev,
+                  maskedContact: nextMasked,
+                  expiresInSeconds: nextExpiry,
+                }));
+                return res;
+              }}
+              onBack={() => {
+                clearPendingOtpSession(getSafeSessionStorage());
+                setLoginOtpState(INITIAL_OTP_STATE);
+                setPassword("");
+                setBannerError("");
+                setErrorCode("");
+              }}
+            />
+          ) : (
             <form
               method="post"
               onSubmit={handleLoginSubmit}
               className="cb-login-form"
               noValidate
             >
-              {/* Email Field */}
+              {/* Email / Phone Field */}
               <div className="cb-login-field">
                 <div className="cb-login-label-row">
                   <label htmlFor="cb-login-email" className="cb-login-label">
-                    Email Address
+                    Email or Mobile Number
                   </label>
                 </div>
                 <div className="cb-login-input-wrap">
@@ -635,10 +823,10 @@ export default function LoginView({
                   <input
                     id="cb-login-email"
                     name="email"
-                    type="email"
-                    inputMode="email"
+                    type="text"
+                    inputMode="text"
                     autoComplete="username"
-                    placeholder="name@carebridge.ai"
+                    placeholder="name@carebridge.ai or 10-digit mobile"
                     value={email}
                     disabled={loading || lockoutSeconds > 0}
                     aria-invalid={Boolean(fieldErrors.email)}
@@ -666,7 +854,7 @@ export default function LoginView({
                 )}
               </div>
 
-              {/* Password Field — Explicit separated flex row for PASSWORD and Forgot password? */}
+              {/* Password Field */}
               <div className="cb-login-field">
                 <div className="cb-login-label-row">
                   <label htmlFor="cb-login-password" className="cb-login-label">
@@ -696,7 +884,6 @@ export default function LoginView({
                       clearFieldAndBannerError("password");
                     }}
                     onBlur={(e) => {
-                      // Re-hide password when focus leaves the password field (unless clicking the eye toggle)
                       const nextFocused = e.relatedTarget;
                       if (!nextFocused || nextFocused.getAttribute("data-pw-toggle") !== "true") {
                         setShowPassword(false);
@@ -731,82 +918,6 @@ export default function LoginView({
                 )}
               </div>
 
-              {/* 4-Digit Numeric Security Verification Check */}
-              <div className="cb-login-challenge-box">
-                <div className="cb-login-challenge-header">
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                    <ShieldCheck size={14} aria-hidden="true" style={{ color: "#38BDF8" }} />
-                    <span>Security Verification</span>
-                  </span>
-                  {remainingAttempts !== null && remainingAttempts > 0 && (
-                    <span style={{ color: "#F59E0B" }}>{remainingAttempts} attempt(s) left</span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={regenerateCaptcha}
-                    className="cb-login-captcha-refresh"
-                    title="Get a new security code"
-                    disabled={loading || lockoutSeconds > 0}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      color: "#38BDF8",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "4px",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                      padding: "2px 4px",
-                    }}
-                  >
-                    <RefreshCw size={12} aria-hidden="true" />
-                    <span>New code</span>
-                  </button>
-                </div>
-
-                <div className="cb-login-captcha-preview-wrap">
-                  <div
-                    className="cb-login-captcha-code-badge"
-                    aria-label={`Security code: ${captchaData.code}`}
-                  >
-                    {captchaData.code || "----"}
-                  </div>
-                  <span className="cb-login-captcha-label">Enter the 4-digit code shown above</span>
-                </div>
-
-                <div className="cb-login-input-wrap">
-                  <input
-                    id="cb-login-captcha"
-                    name="captcha_answer"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={4}
-                    autoComplete="off"
-                    placeholder="Enter 4-digit code"
-                    value={captchaAnswer}
-                    disabled={loading || lockoutSeconds > 0}
-                    aria-invalid={Boolean(fieldErrors.captcha)}
-                    aria-describedby={fieldErrors.captcha ? "cb-login-captcha-error" : undefined}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/\D/g, "").slice(0, 4);
-                      setCaptchaAnswer(val);
-                      clearFieldAndBannerError("captcha");
-                    }}
-                    className={`cb-login-input ${
-                      fieldErrors.captcha ? "cb-login-input--error" : ""
-                    }`}
-                    style={{ paddingLeft: "14px", height: "42px", letterSpacing: "3px", fontWeight: "700" }}
-                    required
-                  />
-                </div>
-                {fieldErrors.captcha && (
-                  <p id="cb-login-captcha-error" role="alert" className="cb-login-field-error">
-                    {fieldErrors.captcha}
-                  </p>
-                )}
-              </div>
-
               {/* Remember Me Checkbox */}
               <div className="cb-login-remember-row">
                 <label htmlFor="cb-login-remember" className="cb-login-checkbox-label">
@@ -835,7 +946,7 @@ export default function LoginView({
                 {loading ? (
                   <>
                     <Loader2 size={18} className="cb-login-spinner" aria-hidden="true" />
-                    <span>Signing in...</span>
+                    <span>Sending OTP...</span>
                   </>
                 ) : lockoutSeconds > 0 ? (
                   <span>Locked ({formatCountdown(lockoutSeconds)})</span>
@@ -846,72 +957,14 @@ export default function LoginView({
                   </>
                 )}
               </button>
-            </form>
-          ) : (
-            <form method="post" onSubmit={handle2FASubmit} className="cb-login-form" noValidate>
-              <div role="status" className="cb-login-alert cb-login-alert-success">
-                <div className="cb-login-alert-row">
-                  <CheckCircle2 size={18} className="cb-login-alert-icon" aria-hidden="true" />
-                  <span>{twoFAMessage}</span>
-                </div>
+
+              {/* Dedicated Prominent Create Account Link Below Sign In */}
+              <div className="cb-login-create-account-wrap">
+                <span className="cb-login-create-account-text">New to CareBridge AI?</span>
+                <Link to="/register" className="cb-login-create-account-link">
+                  Create an account
+                </Link>
               </div>
-
-              <div className="cb-login-field">
-                <div className="cb-login-label-row">
-                  <label htmlFor="cb-login-otp" className="cb-login-label">
-                    6-Digit Verification Code
-                  </label>
-                </div>
-                <div className="cb-login-input-wrap">
-                  <span className="cb-login-input-icon" aria-hidden="true">
-                    <Lock size={18} />
-                  </span>
-                  <input
-                    id="cb-login-otp"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    placeholder="123456"
-                    value={otp}
-                    disabled={loading}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                    className="cb-login-input"
-                    required
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading || otp.length < 6}
-                className="cb-login-submit-btn"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 size={18} className="cb-login-spinner" aria-hidden="true" />
-                    <span>Verifying...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Verify &amp; Sign In</span>
-                    <ArrowRight size={18} aria-hidden="true" />
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => {
-                  setRequire2FA(false);
-                  setOtp("");
-                  setBannerError("");
-                }}
-                className="cb-login-secondary-btn"
-              >
-                Back to Sign In
-              </button>
             </form>
           )}
 

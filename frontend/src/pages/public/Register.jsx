@@ -22,15 +22,38 @@ import {
 } from "lucide-react";
 import authAPI from "../../services/auth";
 import { useAuth } from "../../context/AuthContext";
+import AuthRoleTabs from "../../components/auth/AuthRoleTabs";
+import StaffRegister from "../../components/auth/StaffRegister";
+import AdminRegister from "../../components/auth/AdminRegister";
+import IdentityVerification from "../../components/auth/IdentityVerification";
+import OTPInputScreen from "../../components/auth/OTPInputScreen";
 import "./Register.css";
 
 const Register = () => {
   const navigate = useNavigate();
   const { setUser } = useAuth();
 
+  // Dual OTP Verification State
+  const [otpState, setOtpState] = useState({
+    requiresOtp: false,
+    email: "",
+    phone: "",
+    role: "PATIENT",
+    userId: "",
+  });
+
   // Core Account Form State
   const [accountType, setAccountType] = useState("PATIENT"); // "PATIENT" | "DOCTOR"
   const [doctorSubmitted, setDoctorSubmitted] = useState(false);
+
+  // Doctor Identity Verification State
+  const [doctorVerification, setDoctorVerification] = useState({
+    isComplete: false,
+    selfieImage: null,
+    idCardImage: null,
+    disabledReason: "Identity verification required.",
+    attentionSummary: null,
+  });
 
   const [formData, setFormData] = useState({
     name: "",
@@ -78,6 +101,7 @@ const Register = () => {
     agreeTerms: useRef(null),
     license_number: useRef(null),
     specialty: useRef(null),
+    doctorVerification: useRef(null),
     age: useRef(null),
     heart_rate: useRef(null),
     systolic_bp: useRef(null),
@@ -199,6 +223,15 @@ const Register = () => {
       if (!formData.license_number.trim()) {
         errors.license_number = "Medical Council License / Registration # is required.";
       }
+      if (
+        !doctorVerification.isComplete ||
+        !doctorVerification.selfieImage ||
+        !doctorVerification.idCardImage
+      ) {
+        errors.doctorVerification =
+          doctorVerification.disabledReason ||
+          "Both your personal selfie and medical council ID card are required for identity verification.";
+      }
     } else {
       // 7. Optional Baseline Vitals validation (only validated if entered)
       if (formData.age) {
@@ -310,6 +343,9 @@ const Register = () => {
           hospital: formData.hospital.trim() || "CareBridge Network Hospital",
           experience_years: formData.experience_years ? parseInt(formData.experience_years, 10) : 5,
           consultation_fee: formData.consultation_fee ? parseInt(formData.consultation_fee, 10) : 800,
+          selfie_image: doctorVerification.selfieImage,
+          id_card_image: doctorVerification.idCardImage,
+          attention_verification: doctorVerification.attentionSummary,
         };
       } else {
         payload = {
@@ -347,6 +383,22 @@ const Register = () => {
 
       const res = await authAPI.register(payload, controller.signal);
       clearTimeout(timeoutId);
+
+      // Handle OTP verification requirement
+      if (res?.requires_otp || res?.otp_required) {
+        setOtpState({
+          requiresOtp: true,
+          email: res.email || formData.email.trim().toLowerCase(),
+          phone: res.phone || payload.phone,
+          maskedContact: res.masked_contact || res.email || formData.email.trim().toLowerCase(),
+          role: res.role || accountType,
+          userId: res.user_id || "",
+          cooldownSeconds: typeof res.cooldown_seconds === "number" ? res.cooldown_seconds : 30,
+          expiresInSeconds: typeof res.expires_in_seconds === "number" ? res.expires_in_seconds : 300,
+        });
+        setSuccessToast("Verification code dispatched! Enter the 6-digit OTP to activate your account.");
+        return;
+      }
 
       if (res?.requires_approval || res?.status === "pending_approval") {
         setDoctorSubmitted(true);
@@ -407,6 +459,53 @@ const Register = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleVerifyOTP = async (code) => {
+    const res = await authAPI.registerVerifyOTP({
+      email: otpState.email,
+      phone: otpState.phone,
+      user_id: otpState.userId,
+      otp: code,
+    });
+
+    if (res?.requires_approval || res?.status === "pending_approval") {
+      setDoctorSubmitted(true);
+      setOtpState({ requiresOtp: false, email: "", phone: "", maskedContact: "", role: "", userId: "" });
+      setSuccessToast("Doctor application submitted successfully! Pending hospital administrator verification.");
+      return;
+    }
+
+    if (res?.access_token && res?.user) {
+      localStorage.setItem("access_token", res.access_token);
+      localStorage.setItem("user", JSON.stringify(res.user));
+      if (setUser) {
+        setUser(res.user);
+      }
+      setSuccessToast("Account verified and activated! Redirecting to clinical dashboard...");
+      setTimeout(() => {
+        navigate("/patient/dashboard");
+      }, 1000);
+    } else {
+      setSuccessToast("Identity verified! Redirecting to login...");
+      setTimeout(() => {
+        navigate("/login", {
+          state: {
+            registeredEmail: otpState.email,
+            message: "Account verified successfully! Please sign in with your credentials.",
+          },
+        });
+      }, 1500);
+    }
+  };
+
+  const handleResendOTP = async () => {
+    return await authAPI.resendOTP({
+      email: otpState.email,
+      phone: otpState.phone,
+      user_id: otpState.userId,
+      purpose: "registration",
+    });
   };
 
   return (
@@ -522,20 +621,67 @@ const Register = () => {
           </div>
 
           <div className="cb-form-container">
-            {doctorSubmitted ? (
+            {otpState.requiresOtp ? (
+              <OTPInputScreen
+                email={otpState.email}
+                phone={otpState.phone}
+                maskedContact={otpState.maskedContact}
+                purpose="registration"
+                initialCooldown={otpState.cooldownSeconds || 30}
+                expiryMinutes={5}
+                submitLabel="Verify & Activate"
+                resendLabel="Resend OTP"
+                autoSubmit={false}
+                onVerify={handleVerifyOTP}
+                onResend={handleResendOTP}
+                onBack={() => setOtpState({ requiresOtp: false, email: "", phone: "", maskedContact: "", role: "", userId: "" })}
+              />
+            ) : (
+              <>
+                {/* 4-Tab Role Switcher (Patient, Doctor, Staff, Admin) */}
+                <AuthRoleTabs
+                  activeRole={accountType}
+                  onSelectRole={(r) => {
+                    setAccountType(r);
+                    setFieldErrors({});
+                    setGlobalError("");
+                  }}
+                />
+
+                {accountType === "STAFF" ? (
+                  <>
+                    <StaffRegister onSwitchToLogin={() => navigate("/login")} />
+                    <div className="cb-form-footer" style={{ marginTop: "20px" }}>
+                      <span>Already have an account?</span>{" "}
+                      <Link to="/login" className="cb-link-signin">
+                        Sign in
+                      </Link>
+                    </div>
+                  </>
+                ) : accountType === "ADMIN" ? (
+                  <>
+                    <AdminRegister onSwitchToLogin={() => navigate("/login")} />
+                    <div className="cb-form-footer" style={{ marginTop: "20px" }}>
+                      <span>Already have an account?</span>{" "}
+                      <Link to="/login" className="cb-link-signin">
+                        Sign in
+                      </Link>
+                    </div>
+                  </>
+                ) : doctorSubmitted ? (
               <div style={{ textAlign: "center", padding: "32px 16px" }}>
                 <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.4)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
                   <CheckCircle2 size={36} color="#10b981" />
                 </div>
-                <h2 style={{ fontSize: "22px", fontWeight: "700", color: "#f8fafc", marginBottom: "8px" }}>
+                <h2 style={{ fontSize: "22px", fontWeight: "700", color:"#2B2B2B", marginBottom: "8px" }}>
                   Doctor Application Submitted
                 </h2>
-                <p style={{ color: "#94a3b8", fontSize: "14px", lineHeight: "1.6", maxWidth: "440px", margin: "0 auto 24px" }}>
-                  Thank you, <strong>Dr. {formData.name}</strong>. Your professional credentials (License: <code style={{ color: "#38bdf8" }}>{formData.license_number}</code>) have been securely registered and submitted for administrator verification.
+                <p style={{ color:"#2B2B2B", fontSize: "14px", lineHeight: "1.6", maxWidth: "440px", margin: "0 auto 24px" }}>
+                  Thank you, <strong>Dr. {formData.name}</strong>. Your professional credentials (License: <code style={{ color: "#277C99" }}>{formData.license_number}</code>) have been securely registered and submitted for administrator verification.
                 </p>
                 <div style={{ background: "rgba(15, 23, 42, 0.7)", border: "1px solid rgba(51, 65, 85, 0.7)", borderRadius: "10px", padding: "16px", textAlign: "left", marginBottom: "24px", maxWidth: "440px", marginLeft: "auto", marginRight: "auto" }}>
-                  <p style={{ fontSize: "12px", fontWeight: "600", color: "#38bdf8", marginBottom: "8px" }}>Verification & Approval Process:</p>
-                  <ul style={{ fontSize: "12px", color: "#cbd5e1", paddingLeft: "18px", margin: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <p style={{ fontSize: "12px", fontWeight: "600", color: "#277C99", marginBottom: "8px" }}>Verification & Approval Process:</p>
+                  <ul style={{ fontSize: "12px", color:"#2B2B2B", paddingLeft: "18px", margin: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
                     <li>Hospital administrators verify state/national medical council registration.</li>
                     <li>Clinical specialty privileges and OPD consulting queues are assigned.</li>
                     <li>You will be able to log in to the doctor portal once approved.</li>
@@ -555,45 +701,6 @@ const Register = () => {
               <>
                 {/* Header with Account Type Toggle */}
                 <div className="cb-form-header">
-                  <div style={{ display: "flex", gap: "8px", background: "rgba(15, 23, 42, 0.6)", padding: "4px", borderRadius: "10px", border: "1px solid rgba(51, 65, 85, 0.6)", marginBottom: "16px" }}>
-                    <button
-                      type="button"
-                      onClick={() => { setAccountType("PATIENT"); setFieldErrors({}); setGlobalError(""); }}
-                      style={{
-                        flex: 1,
-                        padding: "8px 12px",
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        borderRadius: "8px",
-                        border: "none",
-                        cursor: "pointer",
-                        background: accountType === "PATIENT" ? "#0ea5e9" : "transparent",
-                        color: accountType === "PATIENT" ? "#020617" : "#94a3b8",
-                        transition: "all 0.2s"
-                      }}
-                    >
-                      Patient Account
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setAccountType("DOCTOR"); setFieldErrors({}); setGlobalError(""); }}
-                      style={{
-                        flex: 1,
-                        padding: "8px 12px",
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        borderRadius: "8px",
-                        border: "none",
-                        cursor: "pointer",
-                        background: accountType === "DOCTOR" ? "#0ea5e9" : "transparent",
-                        color: accountType === "DOCTOR" ? "#020617" : "#94a3b8",
-                        transition: "all 0.2s"
-                      }}
-                    >
-                      Doctor Application
-                    </button>
-                  </div>
-
                   <span className="cb-form-tag">
                     {accountType === "DOCTOR" ? "PHYSICIAN ONBOARDING" : "PATIENT REGISTRATION"}
                   </span>
@@ -802,8 +909,8 @@ const Register = () => {
               {accountType === "DOCTOR" ? (
                 <div className="cb-vitals-card" style={{ marginTop: "16px" }}>
                   <div style={{ padding: "14px 18px", borderBottom: "1px solid rgba(51, 65, 85, 0.4)", display: "flex", alignItems: "center", gap: "8px" }}>
-                    <ShieldCheck size={18} color="#38bdf8" />
-                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#f8fafc" }}>
+                    <ShieldCheck size={18} color="#277C99" />
+                    <span style={{ fontSize: "13px", fontWeight: "600", color:"#2B2B2B" }}>
                       Professional Clinical Credentials
                     </span>
                   </div>
@@ -818,7 +925,7 @@ const Register = () => {
                             value={formData.specialty}
                             onChange={(e) => updateField("specialty", e.target.value)}
                             className="cb-input"
-                            style={{ background: "#0f172a", color: "#f8fafc" }}
+                            style={{ background: "#FAF8F5", color:"#2B2B2B" }}
                           >
                             <option value="General Medicine">General Medicine</option>
                             <option value="Cardiology">Cardiology</option>
@@ -1090,6 +1197,35 @@ const Register = () => {
               </div>
               )}
 
+              {/* Doctor Identity Verification (Selfie & Medical Council ID) */}
+              {accountType === "DOCTOR" && (
+                <div ref={fieldRefs.doctorVerification} style={{ marginTop: "16px" }}>
+                  <IdentityVerification
+                    role="DOCTOR"
+                    idCardLabel="Doctor ID Card / Registration Certificate"
+                    onVerificationChange={(data) => {
+                      setDoctorVerification(data);
+                      if (data.isComplete && fieldErrors.doctorVerification) {
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.doctorVerification;
+                          return next;
+                        });
+                      }
+                    }}
+                  />
+                  {fieldErrors.doctorVerification && (
+                    <span
+                      className="cb-error-text"
+                      style={{ display: "block", marginTop: "-12px", marginBottom: "16px" }}
+                      role="alert"
+                    >
+                      {fieldErrors.doctorVerification}
+                    </span>
+                  )}
+                </div>
+              )}
+
               {/* DPDP Act Consent Checkbox */}
               <div className={`cb-consent-box ${fieldErrors.agreeTerms ? "has-error" : ""}`}>
                 <input
@@ -1163,6 +1299,8 @@ const Register = () => {
                 support@carebridge.ai
               </a>
             </div>
+              </>
+            )}
               </>
             )}
           </div>

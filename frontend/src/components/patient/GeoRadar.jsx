@@ -31,7 +31,7 @@ import {
   Maximize2,
   SlidersHorizontal,
 } from "lucide-react";
-import useNearbyPlaces, { HYDERABAD_COORDS } from "./useNearbyPlaces";
+import useNearbyPlaces, { HYDERABAD_COORDS, calculateDistance } from "./useNearbyPlaces";
 import { useAuth } from "../../context/AuthContext";
 import "./geoRadar.css";
 
@@ -42,7 +42,7 @@ const DEMO_MODE =
 
 // Helper function to create custom Leaflet divIcons
 function createCustomMarkerIcon(type, isHovered = false) {
-  let bgColor = "#2563eb"; // Blue for hospitals/clinics
+  let bgColor = "#277C99"; // Blue for hospitals/clinics
   let svgIcon = `
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 6v12m-6-6h12"/>
@@ -284,8 +284,8 @@ export default function GeoRadar() {
           [userLocation.lat, userLocation.lng],
           {
             radius: Math.min(userAccuracy, 500),
-            color: "#0284c7",
-            fillColor: "#0284c7",
+            color: "#277C99",
+            fillColor: "#277C99",
             fillOpacity: 0.12,
             weight: 1,
           }
@@ -348,7 +348,7 @@ export default function GeoRadar() {
               coord[0],
             ]);
             const polyline = L.polyline(coordinates, {
-              color: "#0284c7",
+              color: "#277C99",
               weight: 5,
               opacity: 0.9,
               dashArray: "1, 8",

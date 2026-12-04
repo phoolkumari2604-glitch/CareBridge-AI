@@ -79,8 +79,8 @@ function HighlightText({ text, highlight }) {
 const H = 3600e3;
 const METRICS = {
   hr:    { label: "Heart Rate",     unit: "bpm",   lo: 60,   hi: 100, get: r => r.hr,    color: "#ef4444" },
-  bp:    { label: "Blood Pressure", unit: "mmHg",  lo: 90,   hi: 120, get: r => r.sys,   color: "#3b82f6" },
-  spo2:  { label: "SpO₂ Oxygen",    unit: "%",     lo: 95,   hi: 100, get: r => r.spo2,  color: "#06b6d4" },
+  bp:    { label: "Blood Pressure", unit: "mmHg",  lo: 90,   hi: 120, get: r => r.sys,   color: "#277C99" },
+  spo2:  { label: "SpO₂ Oxygen",    unit: "%",     lo: 95,   hi: 100, get: r => r.spo2,  color: "#277C99" },
   temp:  { label: "Temperature",    unit: "°C",    lo: 36.1, hi: 37.2, get: r => r.temp,  color: "#f59e0b" },
   sugar: { label: "Blood Sugar",    unit: "mg/dL", lo: 70,   hi: 140, get: r => r.sugar, color: "#8b5cf6" },
 };
@@ -210,8 +210,8 @@ function Chart({ rows, mk, onLog }) {
         >
           <defs>
             <linearGradient id="hmg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0284c7" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#277C99" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#277C99" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -305,13 +305,13 @@ function Chart({ rows, mk, onLog }) {
             <path
               d={d}
               fill="none"
-              stroke="#0284c7"
+              stroke="#277C99"
               strokeWidth="2.8"
               strokeLinejoin="round"
               strokeLinecap="round"
             />
           ) : (
-            <circle cx={pts[0][0]} cy={pts[0][1]} r={6} fill="#0284c7" />
+            <circle cx={pts[0][0]} cy={pts[0][1]} r={6} fill="#277C99" />
           )}
 
           {/* Hover crosshair vertical guideline */}
@@ -337,7 +337,7 @@ function Chart({ rows, mk, onLog }) {
                   cx={q[0]}
                   cy={q[1]}
                   r={outOfRange ? (isHovered ? 7.5 : 5.5) : isHovered ? 5.5 : 3.5}
-                  fill={outOfRange ? "#ef4444" : "#0284c7"}
+                  fill={outOfRange ? "#ef4444" : "#277C99"}
                   stroke="#ffffff"
                   strokeWidth={outOfRange ? 2.2 : 1.5}
                 />

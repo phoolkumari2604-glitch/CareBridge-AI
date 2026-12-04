@@ -3,19 +3,19 @@
    Dark Navy / Cyan Palette
 ========================================================= */
 
-.appointments-page {
+.appointments-page  {
   width: 100%;
   min-height: 100%;
   padding: 30px;
   box-sizing: border-box;
-  background: #0B1426;
-  color: #FFFFFF;
+  background: #FAF8F5;
+  color: #2B2B2B;
 }
 
 /* =========================================================
    HEADER
 ========================================================= */
-.appointments-header {
+.appointments-header  {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -23,78 +23,78 @@
   margin-bottom: 24px;
 }
 
-.appointments-kicker {
+.appointments-kicker  {
   display: inline-block;
   margin-bottom: 8px;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.4px;
-  color: #38BDF8;
+  color: #277C99;
   text-transform: uppercase;
 }
 
-.appointments-header h1 {
+.appointments-header h1  {
   margin: 0;
   font-size: clamp(26px, 3vw, 34px);
   font-weight: 800;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.appointments-header p {
+.appointments-header p  {
   max-width: 680px;
   margin: 8px 0 0;
-  color: #94A3B8;
+  color: #2B2B2B;
   font-size: 14px;
   line-height: 1.6;
 }
 
-.appointments-header-actions {
+.appointments-header-actions  {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
 }
 
-.refresh-apts-btn {
+.refresh-apts-btn  {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #111D35;
-  border: 1px solid #1F2D4A;
-  color: #94A3B8;
+  background: #277C99;
+  border: 1px solid #E5E0D8;
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.refresh-apts-btn:hover {
-  color: #38BDF8;
-  border-color: #38BDF8;
+.refresh-apts-btn:hover  {
+  color: #FFFFFF;
+  border-color: #277C99;
 }
 
-.appointment-primary-btn {
+.appointment-primary-btn  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 12px 20px;
   border-radius: 12px;
-  background: #0284C7;
+  background: #277C99;
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
   transition: all 0.2s ease;
 }
 
-.appointment-primary-btn:hover {
-  background: #0369A1;
+.appointment-primary-btn:hover  {
+  background: #1F6880;
   transform: translateY(-1px);
 }
 
 /* Toast */
-.appointment-toast {
+.appointment-toast  {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -111,32 +111,32 @@
 /* =========================================================
    SUMMARY CARDS
 ========================================================= */
-.appointment-summary {
+.appointment-summary  {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
 
-.appointment-summary-card {
+.appointment-summary-card  {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 18px 20px;
-  background: #111D35;
-  border: 1px solid #1F2D4A;
+  background: #FFFFFF;
+  border: 1px solid #E5E0D8;
   border-radius: 16px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .appointment-summary-card:hover,
-.appointment-summary-card.active {
-  border-color: #38BDF8;
-  background: #16233F;
+.appointment-summary-card.active  {
+  border-color: #277C99;
+  background: #1F6880;
 }
 
-.appointment-summary-icon {
+.appointment-summary-icon  {
   width: 44px;
   height: 44px;
   border-radius: 12px;
@@ -145,42 +145,42 @@
   flex-shrink: 0;
 }
 
-.appointment-summary-icon.blue {
-  background: rgba(56, 189, 248, 0.1);
-  color: #38BDF8;
+.appointment-summary-icon.blue  {
+  background: rgba(39, 124, 153, 0.1);
+  color: #277C99;
 }
 
-.appointment-summary-icon.orange {
+.appointment-summary-icon.orange  {
   background: rgba(251, 191, 36, 0.12);
   color: #FBBF24;
 }
 
-.appointment-summary-icon.green {
+.appointment-summary-icon.green  {
   background: rgba(16, 185, 129, 0.12);
   color: #10B981;
 }
 
-.appointment-summary-card span {
+.appointment-summary-card span  {
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #94A3B8;
+  color: #2B2B2B;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-.appointment-summary-card strong {
+.appointment-summary-card strong  {
   display: block;
   font-size: 22px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #2B2B2B;
   margin-top: 2px;
 }
 
 /* =========================================================
    SECTION CONTROLS & TABS
 ========================================================= */
-.appointments-section-heading {
+.appointments-section-heading  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -189,23 +189,23 @@
   flex-wrap: wrap;
 }
 
-.tab-filters-row {
+.tab-filters-row  {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #111D35;
+  background: #FFFFFF;
   padding: 6px;
   border-radius: 12px;
-  border: 1px solid #1F2D4A;
+  border: 1px solid #E5E0D8;
   overflow-x: auto;
 }
 
-.tab-btn {
+.tab-btn  {
   padding: 8px 16px;
   border-radius: 8px;
   border: none;
   background: transparent;
-  color: #94A3B8;
+  color: #4B5563;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -213,31 +213,31 @@
   transition: all 0.2s ease;
 }
 
-.tab-btn:hover {
+.tab-btn:hover  {
   color: #FFFFFF;
 }
 
-.tab-btn.active {
-  background: #0284C7;
+.tab-btn.active  {
+  background: #277C99;
   color: #FFFFFF;
 }
 
-.appointment-search-wrap {
+.appointment-search-wrap  {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  background: #16233F;
-  border: 1px solid #1F2D4A;
+  background: #FAF8F5;
+  border: 1px solid #E5E0D8;
   border-radius: 10px;
-  color: #94A3B8;
+  color: #2B2B2B;
   min-width: 260px;
 }
 
-.appointment-search-wrap input {
+.appointment-search-wrap input  {
   background: transparent;
   border: none;
-  color: #FFFFFF;
+  color: #2B2B2B;
   font-size: 13px;
   outline: none;
   width: 100%;
@@ -246,67 +246,67 @@
 /* =========================================================
    APPOINTMENTS LIST & CARDS
 ========================================================= */
-.appointments-list {
+.appointments-list  {
   display: flex;
   flex-direction: column;
   gap: 14px;
   margin-bottom: 28px;
 }
 
-.appointment-card {
+.appointment-card  {
   display: grid;
   grid-template-columns: 140px 1.8fr 1.5fr 150px 140px;
   align-items: center;
   gap: 16px;
   padding: 18px 22px;
-  background: #111D35;
-  border: 1px solid #1F2D4A;
+  background: #FFFFFF;
+  border: 1px solid #E5E0D8;
   border-radius: 16px;
   transition: all 0.2s ease;
 }
 
-.appointment-card:hover {
-  border-color: rgba(56, 189, 248, 0.4);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+.appointment-card:hover  {
+  border-color: rgba(39, 124, 153, 0.4);
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
 }
 
-.appointment-date-box {
+.appointment-date-box  {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 10px 14px;
-  background: #16233F;
+  background: #FAF8F5;
   border-radius: 12px;
-  border: 1px solid #1F2D4A;
+  border: 1px solid #E5E0D8;
   text-align: center;
 }
 
-.appointment-date-box svg {
-  color: #38BDF8;
+.appointment-date-box svg  {
+  color: #277C99;
   margin: 0 auto 2px;
 }
 
-.appointment-date-box strong {
-  color: #FFFFFF;
+.appointment-date-box strong  {
+  color: #2B2B2B;
   font-size: 13px;
 }
 
-.appointment-date-box span {
-  color: #94A3B8;
+.appointment-date-box span  {
+  color: #2B2B2B;
   font-size: 11px;
 }
 
-.appointment-doctor {
+.appointment-doctor  {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.appointment-avatar {
+.appointment-avatar  {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #0284C7, #0369A1);
+  background: linear-gradient(135deg, #277C99 0%, #1F6880 100%);
   color: #FFFFFF;
   font-size: 16px;
   font-weight: 800;
@@ -315,53 +315,53 @@
   flex-shrink: 0;
 }
 
-.appointment-avatar.large {
+.appointment-avatar.large  {
   width: 52px;
   height: 52px;
   font-size: 20px;
 }
 
-.doctor-details-wrap h3 {
+.doctor-details-wrap h3  {
   margin: 0;
   font-size: 15px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.doc-spec {
+.doc-spec  {
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #38BDF8;
+  color: #277C99;
   margin-top: 1px;
 }
 
-.appointment-location {
+.appointment-location  {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: #94A3B8;
+  color: #2B2B2B;
   margin-top: 4px;
 }
 
-.appointment-reason-preview {
+.appointment-reason-preview  {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.reason-label {
+.reason-label  {
   font-size: 10px;
   font-weight: 700;
-  color: #64748B;
+  color: #2B2B2B;
   text-transform: uppercase;
 }
 
-.appointment-reason-preview p {
+.appointment-reason-preview p  {
   margin: 0;
   font-size: 12px;
-  color: #94A3B8;
+  color: #2B2B2B;
   line-height: 1.4;
   overflow: hidden;
   display: -webkit-box;
@@ -369,7 +369,7 @@
   -webkit-box-orient: vertical;
 }
 
-.status-badge-pill {
+.status-badge-pill  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -380,65 +380,65 @@
   width: fit-content;
 }
 
-.status-badge-pill.approved {
+.status-badge-pill.approved  {
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.4);
   color: #10B981;
 }
 
-.status-badge-pill.pending {
+.status-badge-pill.pending  {
   background: rgba(251, 191, 36, 0.12);
   border: 1px solid rgba(251, 191, 36, 0.4);
   color: #FBBF24;
 }
 
-.status-badge-pill.rejected {
+.status-badge-pill.rejected  {
   background: rgba(248, 113, 113, 0.12);
   border: 1px solid rgba(248, 113, 113, 0.4);
   color: #F87171;
 }
 
-.appointment-card-actions {
+.appointment-card-actions  {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
 }
 
-.apt-details-btn {
+.apt-details-btn  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: #277C99;
+  border: 1px solid rgba(39, 124, 153, 0.4);
   border-radius: 8px;
-  color: #38BDF8;
+  color: #FFFFFF;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.apt-details-btn:hover {
-  background: rgba(56, 189, 248, 0.2);
+.apt-details-btn:hover  {
+  background: #1F6880;
 }
 
-.apt-opd-link {
+.apt-opd-link  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  background: #0284C7;
+  background: #277C99;
   border-radius: 8px;
-  color: #FFFFFF;
+  color: #2B2B2B;
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 2px 8px rgba(39, 124, 153, 0.3);
 }
 
-.apt-cancel-btn {
+.apt-cancel-btn  {
   width: 34px;
   height: 34px;
   border-radius: 8px;
@@ -451,58 +451,58 @@
   transition: all 0.2s ease;
 }
 
-.apt-cancel-btn:hover {
-  background: rgba(248, 113, 113, 0.12);
+.apt-cancel-btn:hover  {
+  background: #1F6880;
 }
 
 /* =========================================================
    QUICK BOOKING BANNER
 ========================================================= */
-.appointment-book-card {
+.appointment-book-card  {
   display: flex;
   align-items: center;
   gap: 20px;
   padding: 24px;
-  background: #111D35;
-  border: 1px solid #1F2D4A;
+  background: #FFFFFF;
+  border: 1px solid #E5E0D8;
   border-radius: 18px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
 }
 
-.appointment-book-icon {
+.appointment-book-icon  {
   width: 54px;
   height: 54px;
   border-radius: 14px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #38BDF8;
+  background: rgba(39, 124, 153, 0.1);
+  border: 1px solid rgba(39, 124, 153, 0.4);
+  color: #277C99;
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
-.appointment-book-content {
+.appointment-book-content  {
   flex: 1;
 }
 
-.appointment-book-content h2 {
+.appointment-book-content h2  {
   margin: 0;
   font-size: 17px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.appointment-book-content p {
+.appointment-book-content p  {
   margin: 6px 0 0;
   font-size: 13px;
-  color: #94A3B8;
+  color: #2B2B2B;
   line-height: 1.5;
 }
 
-.appointment-secondary-btn {
+.appointment-secondary-btn  {
   padding: 12px 20px;
-  background: #16233F;
-  border: 1px solid #1F2D4A;
+  background: #277C99;
+  border: 1px solid #E5E0D8;
   border-radius: 10px;
   color: #FFFFFF;
   font-size: 13px;
@@ -512,85 +512,85 @@
   transition: all 0.2s ease;
 }
 
-.appointment-secondary-btn:hover {
-  background: rgba(56, 189, 248, 0.1);
-  border-color: #38BDF8;
-  color: #38BDF8;
+.appointment-secondary-btn:hover  {
+  background: #1F6880;
+  border-color: #277C99;
+  color: #FFFFFF;
 }
 
 /* =========================================================
    MODALS
 ========================================================= */
 .apt-modal,
-.cancel-confirm-modal {
+.cancel-confirm-modal  {
   max-width: 500px;
 }
 
-.modal-doctor-summary {
+.modal-doctor-summary  {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 14px;
-  background: #16233F;
+  background: #FAF8F5;
   border-radius: 14px;
-  border: 1px solid #1F2D4A;
+  border: 1px solid #E5E0D8;
 }
 
-.modal-doctor-summary h3 {
+.modal-doctor-summary h3  {
   margin: 0;
   font-size: 16px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.modal-doctor-summary p {
+.modal-doctor-summary p  {
   margin: 2px 0 0;
   font-size: 13px;
   font-weight: 700;
-  color: #38BDF8;
+  color: #277C99;
 }
 
-.modal-doctor-summary small {
+.modal-doctor-summary small  {
   font-size: 11px;
-  color: #94A3B8;
+  color: #2B2B2B;
 }
 
-.modal-info-grid {
+.modal-info-grid  {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  background: #16233F;
+  background: #FAF8F5;
   padding: 14px;
   border-radius: 12px;
-  border: 1px solid #1F2D4A;
+  border: 1px solid #E5E0D8;
 }
 
-.modal-info-item {
+.modal-info-item  {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.modal-info-item span {
+.modal-info-item span  {
   font-size: 11px;
   font-weight: 700;
-  color: #64748B;
+  color: #2B2B2B;
   text-transform: uppercase;
 }
 
-.modal-info-item strong {
+.modal-info-item strong  {
   font-size: 13px;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.modal-reason-text {
+.modal-reason-text  {
   margin: 0;
   font-size: 13px;
   line-height: 1.6;
-  color: #94A3B8;
+  color: #2B2B2B;
 }
 
-.modal-actions-row {
+.modal-actions-row  {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -598,10 +598,10 @@
   width: 100%;
 }
 
-.cancel-btn-outline {
+.cancel-btn-outline  {
   padding: 10px 16px;
-  background: #16233F;
-  border: 1px solid #1F2D4A;
+  background: #277C99;
+  border: 1px solid #E5E0D8;
   border-radius: 8px;
   color: #FFFFFF;
   font-size: 13px;
@@ -609,12 +609,12 @@
   cursor: pointer;
 }
 
-.opd-link-btn {
+.opd-link-btn  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  background: #0284C7;
+  background: #277C99;
   border-radius: 8px;
   color: #FFFFFF;
   font-size: 13px;
@@ -622,7 +622,7 @@
   text-decoration: none;
 }
 
-.danger-confirm-btn {
+.danger-confirm-btn  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -637,38 +637,38 @@
 }
 
 /* Empty State */
-.apt-empty-state {
+.apt-empty-state  {
   text-align: center;
   padding: 48px 24px;
-  background: #111D35;
-  border: 1px solid #1F2D4A;
+  background: #FFFFFF;
+  border: 1px solid #E5E0D8;
   border-radius: 18px;
-  color: #94A3B8;
+  color: #2B2B2B;
 }
 
-.apt-empty-state svg {
-  color: #64748B;
+.apt-empty-state svg  {
+  color: #2B2B2B;
   margin-bottom: 14px;
 }
 
-.apt-empty-state h3 {
+.apt-empty-state h3  {
   margin: 0;
   font-size: 18px;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.apt-empty-state p {
+.apt-empty-state p  {
   margin: 8px auto 18px;
   font-size: 13px;
   max-width: 440px;
 }
 
-.find-doctor-btn {
+.find-doctor-btn  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: #0284C7;
+  background: #277C99;
   border-radius: 10px;
   color: #FFFFFF;
   font-size: 13px;
@@ -680,29 +680,29 @@
    RESPONSIVE
 ========================================================= */
 @media (max-width: 1024px) {
-  .appointment-card {
+  .appointment-card  {
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
-  .appointment-reason-preview {
+  .appointment-reason-preview  {
     grid-column: span 2;
   }
 }
 
 @media (max-width: 768px) {
-  .appointments-page {
+  .appointments-page  {
     padding: 20px 16px;
   }
-  .appointment-summary {
+  .appointment-summary  {
     grid-template-columns: 1fr;
   }
-  .appointment-card {
+  .appointment-card  {
     grid-template-columns: 1fr;
   }
-  .appointment-reason-preview {
+  .appointment-reason-preview  {
     grid-column: span 1;
   }
-  .appointment-book-card {
+  .appointment-book-card  {
     flex-direction: column;
     align-items: flex-start;
   }

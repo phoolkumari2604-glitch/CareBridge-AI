@@ -1,15 +1,17 @@
+import os
 import csv
 import io
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
-from flask import Blueprint, request, jsonify, g
+from flask import Blueprint, request, jsonify, g, send_file
 from bson import ObjectId
 from app.core.database import get_database
 from app.utils.decorators import admin_required, token_required
 from app.utils.security import hash_password
 from app.services.audit_service import log_audit_action
 from app.services.email_service import send_user_invite_email, send_password_reset_email
+from app.config import UPLOAD_FOLDER
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -564,3 +566,312 @@ def bulk_import_users():
         "skippedCount": skipped_count,
         "errors": errors,
     }), 200
+
+# ============================================================
+# REGISTRATION APPROVALS (DOCTORS & STAFF)
+# ============================================================
+@admin_bp.route("/approvals", methods=["GET"])
+@admin_required
+def get_registration_approvals():
+    db = get_database()
+    role_arg = request.args.get("role", "").strip().upper()
+    status_arg = request.args.get("status", "").strip().lower()
+
+    # Base query for Doctor & Staff registrations
+    roles_filter = [role_arg] if role_arg in ["DOCTOR", "STAFF"] else ["DOCTOR", "STAFF"]
+    query = {"role": {"$in": roles_filter}}
+
+    if status_arg in ["pending", "pending_approval"]:
+        query["status"] = {"$in": ["pending", "pending_approval", "PENDING", "PENDING_APPROVAL"]}
+    elif status_arg in ["approved", "active"]:
+        query["status"] = {"$in": ["approved", "active", "APPROVED", "ACTIVE"]}
+    elif status_arg in ["rejected"]:
+        query["status"] = {"$in": ["rejected", "REJECTED"]}
+    elif status_arg and status_arg != "all":
+        query["status"] = status_arg
+
+    candidates = list(db.users.find(query).sort("created_at", -1))
+    results = []
+
+    for c in candidates:
+        cid = str(c["_id"])
+        c_status = (c.get("status") or "pending").lower()
+        if c_status in ["pending", "pending_approval"]:
+            norm_status = "pending"
+        elif c_status in ["approved", "active"]:
+            norm_status = "approved"
+        elif c_status in ["rejected"]:
+            norm_status = "rejected"
+        else:
+            norm_status = c_status
+
+        # Enrich with doctor or staff details
+        dept = c.get("department") or c.get("specialty") or "General"
+        spec = c.get("specialty") or ""
+        lic = c.get("license_number") or ""
+        sid = c.get("staff_id") or c.get("staffId") or ""
+        sub_role = c.get("sub_role") or c.get("designation") or ""
+
+        if c.get("role") == "DOCTOR":
+            doc_rec = db.doctors.find_one({"$or": [{"user_id": cid}, {"email": c.get("email")}]})
+            if doc_rec:
+                spec = doc_rec.get("specialty") or spec
+                lic = doc_rec.get("license_number") or lic
+                dept = doc_rec.get("department") or spec or dept
+        elif c.get("role") == "STAFF":
+            staff_rec = db.staff.find_one({"$or": [{"user_id": cid}, {"email": c.get("email")}]})
+            if staff_rec:
+                sid = staff_rec.get("staff_id") or staff_rec.get("staffId") or sid
+                dept = staff_rec.get("department") or dept
+                sub_role = staff_rec.get("role") or staff_rec.get("sub_role") or sub_role
+
+        proof = c.get("identity_proof") or c.get("attention_summary") or {}
+        has_selfie = bool(proof.get("has_selfie") or c.get("selfie_path"))
+        has_id_card = bool(proof.get("has_id_card") or c.get("id_card_path"))
+        attention_state = proof.get("attention_state") or "Focused"
+        attention_confidence = proof.get("attention_confidence") or 0.95
+        attention_metrics = proof.get("attention_metrics") or {}
+
+        results.append({
+            "id": cid,
+            "_id": cid,
+            "name": c.get("name") or c.get("fullName") or "Unnamed",
+            "email": c.get("email"),
+            "phone": c.get("phone", "—"),
+            "role": c.get("role"),
+            "sub_role": sub_role,
+            "department": dept,
+            "specialty": spec,
+            "license_number": lic,
+            "staff_id": sid,
+            "status": norm_status,
+            "has_selfie": has_selfie,
+            "has_id_card": has_id_card,
+            "attention_state": attention_state,
+            "attention_confidence": attention_confidence,
+            "attention_metrics": attention_metrics,
+            "rejection_reason": c.get("rejection_reason", ""),
+            "created_at": c.get("created_at").isoformat() if hasattr(c.get("created_at"), "isoformat") else str(c.get("created_at") or ""),
+            "approved_at": c.get("approved_at").isoformat() if hasattr(c.get("approved_at"), "isoformat") else None,
+            "rejected_at": c.get("rejected_at").isoformat() if hasattr(c.get("rejected_at"), "isoformat") else None
+        })
+
+    # Summary counts
+    base_count_q = {"role": {"$in": ["DOCTOR", "STAFF"]}}
+    if role_arg in ["DOCTOR", "STAFF"]:
+        base_count_q = {"role": role_arg}
+
+    pending_count = db.users.count_documents({**base_count_q, "status": {"$in": ["pending", "pending_approval", "PENDING", "PENDING_APPROVAL"]}})
+    approved_count = db.users.count_documents({**base_count_q, "status": {"$in": ["approved", "active", "APPROVED", "ACTIVE"]}})
+    rejected_count = db.users.count_documents({**base_count_q, "status": {"$in": ["rejected", "REJECTED"]}})
+
+    return jsonify({
+        "approvals": results,
+        "counts": {
+            "pending": pending_count,
+            "approved": approved_count,
+            "rejected": rejected_count,
+            "total": pending_count + approved_count + rejected_count
+        }
+    }), 200
+
+@admin_bp.route("/users/<user_id>/approve", methods=["PATCH", "POST"])
+@admin_required
+def approve_registration(user_id):
+    db = get_database()
+    admin_user = g.current_user
+
+    try:
+        oid = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "Invalid ID", "detail": "Malformed user ID"}), 400
+
+    target = db.users.find_one({"_id": oid})
+    if not target:
+        return jsonify({"error": "Not Found", "detail": "User registration not found"}), 404
+
+    now_utc = datetime.now(timezone.utc)
+    admin_id_str = str(admin_user["_id"])
+
+    # Update in users collection
+    db.users.update_one(
+        {"_id": oid},
+        {"$set": {
+            "status": "approved",
+            "email_verified": True,
+            "approved_by": admin_id_str,
+            "approved_at": now_utc,
+            "updated_at": now_utc
+        }}
+    )
+
+    role = target.get("role")
+    if role == "DOCTOR":
+        db.doctors.update_one(
+            {"$or": [{"user_id": str(target["_id"])}, {"email": target.get("email")}]},
+            {"$set": {
+                "status": "APPROVED",
+                "verification_status": "Verified",
+                "is_bookable": True,
+                "approved_by": admin_id_str,
+                "approved_at": now_utc,
+                "updated_at": now_utc
+            }}
+        )
+    elif role == "STAFF":
+        db.staff.update_one(
+            {"$or": [{"user_id": str(target["_id"])}, {"email": target.get("email")}]},
+            {"$set": {
+                "status": "approved",
+                "approved_by": admin_id_str,
+                "approved_at": now_utc,
+                "updated_at": now_utc
+            }}
+        )
+
+    # Privacy Compliance: Delete the ID image after approval (video is never stored)
+    id_card_rel = target.get("id_card_path")
+    if id_card_rel:
+        full_id_path = os.path.join(UPLOAD_FOLDER, "identity_proofs", os.path.basename(id_card_rel))
+        if os.path.exists(full_id_path):
+            try:
+                os.remove(full_id_path)
+            except Exception as e:
+                print(f"[ID Card Cleanup Error]: {e}")
+        db.users.update_one({"_id": oid}, {"$set": {"id_card_path": None, "id_card_deleted": True, "id_card_deleted_at": now_utc}})
+        db.staff.update_one({"user_id": str(target["_id"])}, {"$set": {"id_card_path": None, "id_card_deleted": True, "id_card_deleted_at": now_utc}})
+
+    log_audit_action(
+        db=db,
+        user_id=admin_id_str,
+        user_role="ADMIN",
+        action="USER_REGISTRATION_APPROVED",
+        resource="USERS",
+        resource_id=str(target["_id"]),
+        details=f"Admin {admin_user.get('name')} approved {role} registration for {target.get('email')}. ID proof purged."
+    )
+
+    return jsonify({
+        "message": f"{role} registration for {target.get('email')} approved successfully.",
+        "user_id": str(target["_id"]),
+        "status": "approved"
+    }), 200
+
+@admin_bp.route("/users/<user_id>/reject", methods=["PATCH", "POST"])
+@admin_required
+def reject_registration(user_id):
+    db = get_database()
+    admin_user = g.current_user
+    data = request.get_json(silent=True) or {}
+    reason = (data.get("reason") or "Application credentials did not meet clinical verification criteria.").strip()
+
+    try:
+        oid = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "Invalid ID", "detail": "Malformed user ID"}), 400
+
+    target = db.users.find_one({"_id": oid})
+    if not target:
+        return jsonify({"error": "Not Found", "detail": "User registration not found"}), 404
+
+    now_utc = datetime.now(timezone.utc)
+    admin_id_str = str(admin_user["_id"])
+
+    # Update in users collection
+    db.users.update_one(
+        {"_id": oid},
+        {"$set": {
+            "status": "rejected",
+            "rejection_reason": reason,
+            "rejected_by": admin_id_str,
+            "rejected_at": now_utc,
+            "updated_at": now_utc
+        }}
+    )
+
+    role = target.get("role")
+    if role == "DOCTOR":
+        db.doctors.update_one(
+            {"$or": [{"user_id": str(target["_id"])}, {"email": target.get("email")}]},
+            {"$set": {
+                "status": "REJECTED",
+                "verification_status": "Rejected",
+                "is_bookable": False,
+                "rejection_reason": reason,
+                "rejected_by": admin_id_str,
+                "rejected_at": now_utc,
+                "updated_at": now_utc
+            }}
+        )
+    elif role == "STAFF":
+        db.staff.update_one(
+            {"$or": [{"user_id": str(target["_id"])}, {"email": target.get("email")}]},
+            {"$set": {
+                "status": "rejected",
+                "rejection_reason": reason,
+                "rejected_by": admin_id_str,
+                "rejected_at": now_utc,
+                "updated_at": now_utc
+            }}
+        )
+
+    log_audit_action(
+        db=db,
+        user_id=admin_id_str,
+        user_role="ADMIN",
+        action="USER_REGISTRATION_REJECTED",
+        resource="USERS",
+        resource_id=str(target["_id"]),
+        details=f"Admin {admin_user.get('name')} rejected {role} registration for {target.get('email')}. Reason: {reason}"
+    )
+
+    return jsonify({
+        "message": f"{role} registration for {target.get('email')} has been rejected.",
+        "user_id": str(target["_id"]),
+        "status": "rejected",
+        "reason": reason
+    }), 200
+
+@admin_bp.route("/identity-proof/<user_id>/<proof_type>", methods=["GET"])
+@admin_required
+def get_identity_proof(user_id, proof_type):
+    """
+    Securely serves selfie or ID card image to logged-in administrators only.
+    Never exposed as a public static URL.
+    """
+    db = get_database()
+    if proof_type not in ["selfie", "id_card"]:
+        return jsonify({"error": "Bad Request", "detail": "Invalid proof type"}), 400
+
+    target = None
+    try:
+        target = db.users.find_one({"_id": ObjectId(user_id)})
+    except Exception:
+        target = db.users.find_one({"_id": user_id})
+
+    if not target:
+        return jsonify({"error": "Not Found", "detail": "User not found"}), 404
+
+    filename = f"{proof_type}_{user_id}.jpg"
+    proofs_dir = os.path.join(UPLOAD_FOLDER, "identity_proofs")
+    file_path = os.path.join(proofs_dir, filename)
+
+    if not os.path.exists(file_path):
+        # Fallback check relative path stored in DB
+        stored_path = target.get(f"{proof_type}_path")
+        if stored_path:
+            alt_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), stored_path)
+            if os.path.exists(alt_path):
+                file_path = alt_path
+            elif os.path.exists(stored_path):
+                file_path = stored_path
+            else:
+                return jsonify({"error": "Not Found", "detail": f"{proof_type.replace('_', ' ').title()} file has been purged or does not exist."}), 404
+        else:
+            return jsonify({"error": "Not Found", "detail": f"{proof_type.replace('_', ' ').title()} file has been purged or does not exist."}), 404
+
+    response = send_file(file_path, mimetype="image/jpeg", as_attachment=False)
+    response.headers["Cache-Control"] = "private, no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    return response
+

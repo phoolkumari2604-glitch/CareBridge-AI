@@ -392,8 +392,7 @@ function Settings() {
                               style={{
                                 backgroundColor:
                                   bar <= newPasswordStrength.score
-                                    ? newPasswordStrength.color
-                                    : "#e2e8f0",
+                                    ? newPasswordStrength.color:"#2B2B2B",
                               }}
                               className={bar <= newPasswordStrength.score ? "active" : ""}
                             />

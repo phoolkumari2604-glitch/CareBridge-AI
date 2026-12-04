@@ -46,8 +46,8 @@ function CircularStat({ percentage, displayValue, label, subtext }) {
         <svg className="cb-circle-svg" width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
           <defs>
             <linearGradient id="cbTealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#0284C7" />
-              <stop offset="100%" stopColor="#38BDF8" />
+              <stop offset="0%" stopColor="#277C99" />
+              <stop offset="100%" stopColor="#277C99" />
             </linearGradient>
           </defs>
           <circle
@@ -1160,7 +1160,7 @@ const Landing = () => {
                         Live Telemetry Stream
                       </strong>
                     </div>
-                    <span style={{ fontSize: "0.78rem", color: "#2dd4bf", fontWeight: 700, letterSpacing: "0.04em" }}>
+                    <span style={{ fontSize: "0.78rem", color: "#277C99", fontWeight: 700, letterSpacing: "0.04em" }}>
                       STATUS: NORMAL
                     </span>
                   </div>

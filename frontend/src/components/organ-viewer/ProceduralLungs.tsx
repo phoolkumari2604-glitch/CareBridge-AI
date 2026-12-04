@@ -52,13 +52,13 @@ export const ProceduralLungs: React.FC<ProceduralLungsProps> = ({
     lGeo.computeVertexNormals();
 
     const tMat = new THREE.MeshStandardMaterial({
-      color: "#94a3b8",
+      color:"#2B2B2B",
       roughness: 0.35,
       metalness: 0.1,
     });
 
     const bMat = new THREE.MeshStandardMaterial({
-      color: "#64748b",
+      color:"#2B2B2B",
       roughness: 0.45,
     });
 
@@ -71,7 +71,7 @@ export const ProceduralLungs: React.FC<ProceduralLungsProps> = ({
     });
 
     const vesselsMat = new THREE.MeshStandardMaterial({
-      color: "#0284c7",
+      color: "#277C99",
       roughness: 0.3,
       metalness: 0.2,
       wireframe: true,
@@ -144,7 +144,7 @@ export const ProceduralLungs: React.FC<ProceduralLungsProps> = ({
         {[-0.35, -0.15, 0.05, 0.25].map((y, idx) => (
           <mesh key={idx} position={[0, y, 0]} rotation={[0, 0, 0]}>
             <torusGeometry args={[0.165, 0.018, 12, 32]} />
-            <meshStandardMaterial color="#cbd5e1" roughness={0.3} />
+            <meshStandardMaterial color="#2B2B2B" roughness={0.3} />
           </mesh>
         ))}
       </group>

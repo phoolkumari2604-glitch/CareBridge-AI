@@ -270,7 +270,7 @@ export default function PatientDocumentsModal({
               return (
                 <div key={docId} className="patient-doc-item">
                   <div className="doc-icon-col">
-                    {isImage ? <ImageIcon size={20} color="#0284c7" /> : <File size={20} color="#10b981" />}
+                    {isImage ? <ImageIcon size={20} color="#277C99" /> : <File size={20} color="#10b981" />}
                   </div>
 
                   <div className="doc-info-col">

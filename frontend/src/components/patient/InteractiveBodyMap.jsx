@@ -500,7 +500,7 @@ function InteractiveBodyMap({ vitals: propVitals, healthProfile, alerts = [] }) 
                       className={`organ-select-chip ${isSelected ? "active" : ""}`}
                       style={{
                         borderColor: isSelected ? color : "rgba(148, 163, 184, 0.2)",
-                        color: isSelected ? color : "#cbd5e1",
+                        color: isSelected ? color:"#2B2B2B",
                       }}
                       onClick={() => setSelectedOrgan(org.id)}
                     >

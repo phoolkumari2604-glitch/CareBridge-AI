@@ -176,7 +176,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       {/* Soft Fill Light */}
       <directionalLight position={[-4, -2, -3]} intensity={0.4} />
       {/* Cyan/Blue Anatomical Rim Light */}
-      <directionalLight position={[0, -4, 4]} intensity={0.5} color="#38bdf8" />
+      <directionalLight position={[0, -4, 4]} intensity={0.5} color="#277C99" />
       {/* Warm Subsurface Accent */}
       <pointLight position={[0, 0, 0]} intensity={0.3} color="#f43f5e" />
 

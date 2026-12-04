@@ -30,7 +30,7 @@ import api from "../../services/api";
 import "./StaffDashboard.css";
 
 // Sparkline SVG helper
-const Sparkline = ({ data, color = "#2563eb", height = 28 }) => {
+const Sparkline = ({ data, color = "#277C99", height = 28 }) => {
   if (!data || data.length < 2) return null;
   const max = Math.max(...data, 1);
   const min = Math.min(...data, 0);
@@ -352,7 +352,7 @@ function StaffDashboard() {
       change: "+12% vs last week",
       trendUp: true,
       sparklineData: [12, 14, 16, 18, 19, 21, stats.patientsCount || 24],
-      color: "#2563eb",
+      color: "#277C99",
       type: "blue",
       icon: Users,
       path: "/staff/patients?status=all",
@@ -751,7 +751,7 @@ function StaffDashboard() {
               <div className="queue-donut-container">
                 <svg viewBox="0 0 100 100" className="queue-donut-svg">
                   {/* Background Circle */}
-                  <circle cx="50" cy="50" r="40" fill="transparent" stroke="#f1f5f9" strokeWidth="12" />
+                  <circle cx="50" cy="50" r="40" fill="transparent" stroke="#2B2B2B" strokeWidth="12" />
 
                   {/* Completed Segment (Green) */}
                   <circle

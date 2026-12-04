@@ -1,9 +1,11 @@
 import os
+import base64
 import random
 import re
 import secrets
+import traceback
 from datetime import datetime, timedelta, timezone
-from flask import Blueprint, request, jsonify, g, session
+from flask import Blueprint, request, jsonify, g, session, current_app
 from bson import ObjectId
 from app.core.database import get_database
 from app.utils.security import hash_password, verify_password, create_access_token
@@ -15,18 +17,35 @@ from app.services.email_service import (
     send_admin_2fa_otp,
     send_patient_verification_email,
     send_password_reset_email,
+    send_otp_email,
 )
-from app.config import ADMIN_EMAIL, ADMIN_NAME
+from app.services.sms_service import (
+    send_otp_sms,
+    normalize_indian_phone,
+)
+from app.services.otp_service import (
+    issue_login_otp,
+    issue_registration_otp,
+    issue_password_reset_otp,
+    verify_login_otp,
+    verify_otp_record,
+    resend_otp_record,
+    mask_contact,
+)
+from app.services.rate_limiter import check_auth_rate_limits
+from app.config import (
+    ADMIN_EMAIL,
+    ADMIN_NAME,
+    ADMIN_INVITE_CODE,
+    UPLOAD_FOLDER,
+)
 from app.services.login_security import (
     ensure_utc,
     log_dev_auth_event,
-    generate_login_challenge,
-    verify_login_challenge,
     check_ip_and_account_lockout,
     record_failed_login,
     reset_login_counters,
     attach_session_cookie,
-    CAPTCHA_THRESHOLD,
     get_client_ip,
 )
 
@@ -110,49 +129,290 @@ def validate_strong_password(password: str):
     return True, None
 
 # ============================================================
-# REGISTER (PATIENT ONLY)
+# REGISTER (PATIENT, DOCTOR, STAFF, ADMIN) WITH DUAL OTP
 # ============================================================
 @auth_bp.route("/register", methods=["POST"])
 def register():
     db = get_database()
     bootstrap_admin_if_needed(db)
-    data = request.get_json() or {}
-    
+    data = request.get_json(silent=True) or {}
+
     name = data.get("name", "").strip()
     email = data.get("email", "").strip().lower()
     password = data.get("password", "")
-    phone = data.get("phone", "").strip()
-    
-    # Support PATIENT registration and DOCTOR credential application
-    requested_role = (data.get("role") or data.get("account_type") or "PATIENT").strip().upper()
-    if requested_role in ["ADMIN", "STAFF"]:
-        return jsonify({
-            "error": "Forbidden",
-            "detail": "Staff and administrator accounts cannot be registered publicly. They must be provisioned or invited by hospital administration."
-        }), 403
+    confirm_password = data.get("confirm_password") or data.get("confirmPassword") or password
+    raw_phone = data.get("phone", "").strip()
 
-    role = "DOCTOR" if requested_role == "DOCTOR" else "PATIENT"
-    
+    # Rate limiting by IP and email/phone
+    rate_identifier = email or raw_phone or "anonymous"
+    rate_limited, rate_resp = check_auth_rate_limits(request, identifier=rate_identifier)
+    if rate_limited:
+        return rate_resp
+
+    # Support PATIENT, DOCTOR, STAFF and ADMIN registration
+    requested_role = (data.get("role") or data.get("account_type") or "PATIENT").strip().upper()
+    role = requested_role if requested_role in ["DOCTOR", "STAFF", "ADMIN"] else "PATIENT"
+
     if not name or not email or not password:
         return jsonify({"error": "Validation Error", "detail": "Name, email, and password are required"}), 400
-        
+
     # Email format validation
     if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
         return jsonify({"error": "Validation Error", "detail": "Please provide a valid email address"}), 400
-        
+
+    # Phone normalization & validation (default +91 India domestic)
+    norm_phone = normalize_indian_phone(raw_phone)
+    if not norm_phone:
+        return jsonify({
+            "error": "Validation Error",
+            "detail": "Please provide a valid 10-digit phone number (starts with 6-9) or include country code (+91)."
+        }), 400
+
+    # Password confirmation validation
+    if confirm_password and confirm_password != password:
+        return jsonify({"error": "Validation Error", "detail": "Passwords do not match."}), 400
+
     # Strong password validation
     is_valid_pw, pw_err = validate_strong_password(password)
     if not is_valid_pw:
         return jsonify({"error": "Validation Error", "detail": pw_err}), 400
-    
-    existing_user = db.users.find_one({"email": email})
-    if existing_user:
-        return jsonify({"error": "Conflict", "detail": "An account with this email already exists"}), 409
-    
-    verification_token = secrets.token_urlsafe(32)
-    verification_expires = datetime.now(timezone.utc) + timedelta(hours=24)
-    
+
+    # Check for duplicate email and phone among active / verified users
+    existing_by_email = db.users.find_one({"email": email})
+    if existing_by_email:
+        status_val = existing_by_email.get("status")
+        if existing_by_email.get("email_verified") or status_val in ["active", "pending", "pending_approval"]:
+            return jsonify({"error": "Conflict", "detail": "An account with this email address already exists"}), 409
+        # If previous registration was unverified, delete old unverified doc to allow re-registration
+        db.users.delete_one({"_id": existing_by_email["_id"]})
+
+    existing_by_phone = db.users.find_one({
+        "$or": [{"phone": norm_phone}, {"phone": raw_phone}]
+    })
+    if existing_by_phone:
+        status_val = existing_by_phone.get("status")
+        if existing_by_phone.get("phone_verified") or status_val in ["active", "pending", "pending_approval"]:
+            return jsonify({"error": "Conflict", "detail": "An account with this phone number already exists"}), 409
+        # Delete unverified doc if present
+        db.users.delete_one({"_id": existing_by_phone["_id"]})
+
     password_hash = hash_password(password)
+
+    # ----------------------------------------------------
+    # ADMIN REGISTRATION WORKFLOW (Requires Valid Invite Code)
+    # ----------------------------------------------------
+    if role == "ADMIN":
+        invite_code = (data.get("admin_invite_code") or data.get("invite_code") or data.get("inviteCode") or "").strip()
+        if not invite_code or invite_code != ADMIN_INVITE_CODE:
+            return jsonify({
+                "error": "Validation Error",
+                "detail": "Invalid admin invite code. Administrator registration requires a verified invite code."
+            }), 400
+
+        user_data = create_user_document(
+            name=name,
+            email=email,
+            password_hash=password_hash,
+            role="ADMIN",
+            phone=norm_phone,
+            status="unverified"
+        )
+        user_data["is_verified"] = False
+        user_data["email_verified"] = False
+        user_data["phone_verified"] = False
+        user_data["token_version"] = 0
+        result = db.users.insert_one(user_data)
+        user_id = str(result.inserted_id)
+        user_data["_id"] = result.inserted_id
+
+        admin_doc = {
+            "user_id": user_id,
+            "name": name,
+            "email": email,
+            "phone": norm_phone,
+            "status": "unverified",
+            "created_at": datetime.now(timezone.utc),
+            "updated_at": datetime.now(timezone.utc)
+        }
+        db.admins.insert_one(admin_doc)
+
+        otp_info = issue_registration_otp(db=db, user=user_data)
+        log_audit_action(
+            db=db,
+            user_id=user_id,
+            user_role="ADMIN",
+            action="OTP_SENT",
+            event="otp_sent",
+            resource="AUTH",
+            resource_id=user_id,
+            details="Registration verification OTP sent for admin account",
+        )
+
+        return jsonify({
+            "message": "Administrator account registered! A 6-digit verification code has been dispatched.",
+            "requires_otp": True,
+            "otp_required": True,
+            "is_verified": False,
+            "status": "unverified",
+            "user_id": user_id,
+            "masked_contact": otp_info["masked_contact"],
+            "email": email,
+            "phone": norm_phone,
+            "role": "ADMIN",
+            "expires_in_seconds": otp_info["expires_in_seconds"],
+            "cooldown_seconds": otp_info["cooldown_seconds"],
+        }), 201
+
+    # ----------------------------------------------------
+    # STAFF REGISTRATION WORKFLOW (Pending Verification & Approval)
+    # ----------------------------------------------------
+    if role == "STAFF":
+        staff_id = (data.get("staff_id") or data.get("staffId") or "").strip()
+        department = (data.get("department") or "Clinical Operations").strip()
+        sub_role = (data.get("staff_role") or data.get("sub_role") or data.get("role_type") or "Nurse").strip()
+        dpdp_consent = bool(data.get("dpdp_consent") or data.get("consent"))
+
+        if not staff_id:
+            return jsonify({
+                "error": "Validation Error",
+                "detail": "Staff ID is required for official staff verification."
+            }), 400
+
+        if not dpdp_consent:
+            return jsonify({
+                "error": "Validation Error",
+                "detail": "DPDP consent is required to process your staff account."
+            }), 400
+
+        user_data = create_user_document(
+            name=name,
+            email=email,
+            password_hash=password_hash,
+            role="STAFF",
+            phone=norm_phone,
+            status="unverified"
+        )
+        user_data["staff_id"] = staff_id
+        user_data["staffId"] = staff_id
+        user_data["department"] = department
+        user_data["sub_role"] = sub_role
+        user_data["designation"] = sub_role
+        user_data["dpdp_consent"] = True
+        user_data["dpdp_consent_at"] = datetime.now(timezone.utc)
+        user_data["is_verified"] = False
+        user_data["email_verified"] = False
+        user_data["phone_verified"] = False
+        user_data["token_version"] = 0
+
+        result = db.users.insert_one(user_data)
+        user_id = str(result.inserted_id)
+        user_data["_id"] = result.inserted_id
+
+        # Store identity proof files securely
+        selfie_b64 = data.get("selfie_image") or data.get("selfie")
+        id_card_b64 = data.get("id_card_image") or data.get("id_card") or data.get("idCard")
+        attention_summary = data.get("attention_verification") or data.get("attention") or {}
+
+        proofs_dir = os.path.join(UPLOAD_FOLDER, "identity_proofs")
+        os.makedirs(proofs_dir, exist_ok=True)
+
+        selfie_path = None
+        if selfie_b64 and isinstance(selfie_b64, str):
+            try:
+                raw_b64 = selfie_b64.split(",", 1)[1] if "," in selfie_b64 else selfie_b64
+                s_bytes = base64.b64decode(raw_b64)
+                s_fname = f"selfie_{user_id}.jpg"
+                s_full = os.path.join(proofs_dir, s_fname)
+                with open(s_full, "wb") as f:
+                    f.write(s_bytes)
+                selfie_path = os.path.join("uploads", "identity_proofs", s_fname)
+            except Exception as e:
+                print(f"[Selfie Save Error]: {e}")
+
+        id_card_path = None
+        if id_card_b64 and isinstance(id_card_b64, str):
+            try:
+                ext = ".pdf" if "application/pdf" in id_card_b64 else ".jpg"
+                raw_b64 = id_card_b64.split(",", 1)[1] if "," in id_card_b64 else id_card_b64
+                id_bytes = base64.b64decode(raw_b64)
+                id_fname = f"id_card_{user_id}{ext}"
+                id_full = os.path.join(proofs_dir, id_fname)
+                with open(id_full, "wb") as f:
+                    f.write(id_bytes)
+                id_card_path = os.path.join("uploads", "identity_proofs", id_fname)
+            except Exception as e:
+                print(f"[ID Card Save Error]: {e}")
+
+        proof_metadata = {
+            "selfie_path": selfie_path,
+            "id_card_path": id_card_path,
+            "has_selfie": selfie_path is not None,
+            "has_id_card": id_card_path is not None,
+            "attention_state": attention_summary.get("state", "Focused"),
+            "attention_confidence": attention_summary.get("confidence", 0.95),
+            "attention_metrics": attention_summary.get("metrics", {}),
+            "verified_at": datetime.now(timezone.utc).isoformat()
+        }
+
+        db.users.update_one(
+            {"_id": result.inserted_id},
+            {"$set": {
+                "identity_proof": proof_metadata,
+                "selfie_path": selfie_path,
+                "id_card_path": id_card_path,
+                "attention_summary": proof_metadata
+            }}
+        )
+
+        staff_doc = {
+            "user_id": user_id,
+            "name": name,
+            "email": email,
+            "phone": norm_phone,
+            "staff_id": staff_id,
+            "staffId": staff_id,
+            "department": department,
+            "role": sub_role,
+            "sub_role": sub_role,
+            "designation": sub_role,
+            "status": "pending",
+            "dpdp_consent": True,
+            "dpdp_consent_at": datetime.now(timezone.utc),
+            "identity_proof": proof_metadata,
+            "selfie_path": selfie_path,
+            "id_card_path": id_card_path,
+            "attention_summary": proof_metadata,
+            "created_at": datetime.now(timezone.utc),
+            "updated_at": datetime.now(timezone.utc)
+        }
+        db.staff.insert_one(staff_doc)
+
+        otp_info = issue_registration_otp(db=db, user=user_data)
+        log_audit_action(
+            db=db,
+            user_id=user_id,
+            user_role="STAFF",
+            action="OTP_SENT",
+            event="otp_sent",
+            resource="AUTH",
+            resource_id=user_id,
+            details="Registration verification OTP sent for staff account",
+        )
+
+        return jsonify({
+            "message": "Staff registration submitted! A 6-digit verification code has been dispatched.",
+            "requires_otp": True,
+            "otp_required": True,
+            "is_verified": False,
+            "status": "unverified",
+            "user_id": user_id,
+            "masked_contact": otp_info["masked_contact"],
+            "email": email,
+            "phone": norm_phone,
+            "role": "STAFF",
+            "expires_in_seconds": otp_info["expires_in_seconds"],
+            "cooldown_seconds": otp_info["cooldown_seconds"],
+        }), 201
 
     # ----------------------------------------------------
     # DOCTOR REGISTRATION & APPLICATION WORKFLOW
@@ -176,24 +436,82 @@ def register():
             email=email,
             password_hash=password_hash,
             role="DOCTOR",
-            phone=phone
+            phone=norm_phone
         )
-        user_data["status"] = "pending_approval"
+        user_data["status"] = "unverified"
+        user_data["is_verified"] = False
         user_data["email_verified"] = False
-        user_data["verification_token"] = verification_token
-        user_data["verification_expires"] = verification_expires
+        user_data["phone_verified"] = False
+        user_data["token_version"] = 0
         user_data["specialty"] = specialty
         user_data["department"] = department
         user_data["license_number"] = license_number
 
         result = db.users.insert_one(user_data)
         user_id = str(result.inserted_id)
+        user_data["_id"] = result.inserted_id
+
+        # Store identity proof files securely
+        selfie_b64 = data.get("selfie_image") or data.get("selfie")
+        id_card_b64 = data.get("id_card_image") or data.get("id_card") or data.get("idCard")
+        attention_summary = data.get("attention_verification") or data.get("attention") or {}
+
+        proofs_dir = os.path.join(UPLOAD_FOLDER, "identity_proofs")
+        os.makedirs(proofs_dir, exist_ok=True)
+
+        selfie_path = None
+        if selfie_b64 and isinstance(selfie_b64, str):
+            try:
+                raw_b64 = selfie_b64.split(",", 1)[1] if "," in selfie_b64 else selfie_b64
+                s_bytes = base64.b64decode(raw_b64)
+                s_fname = f"selfie_{user_id}.jpg"
+                s_full = os.path.join(proofs_dir, s_fname)
+                with open(s_full, "wb") as f:
+                    f.write(s_bytes)
+                selfie_path = os.path.join("uploads", "identity_proofs", s_fname)
+            except Exception as e:
+                print(f"[Doctor Selfie Save Error]: {e}")
+
+        id_card_path = None
+        if id_card_b64 and isinstance(id_card_b64, str):
+            try:
+                ext = ".pdf" if "application/pdf" in id_card_b64 else ".jpg"
+                raw_b64 = id_card_b64.split(",", 1)[1] if "," in id_card_b64 else id_card_b64
+                id_bytes = base64.b64decode(raw_b64)
+                id_fname = f"id_card_{user_id}{ext}"
+                id_full = os.path.join(proofs_dir, id_fname)
+                with open(id_full, "wb") as f:
+                    f.write(id_bytes)
+                id_card_path = os.path.join("uploads", "identity_proofs", id_fname)
+            except Exception as e:
+                print(f"[Doctor ID Card Save Error]: {e}")
+
+        proof_metadata = {
+            "selfie_path": selfie_path,
+            "id_card_path": id_card_path,
+            "has_selfie": selfie_path is not None,
+            "has_id_card": id_card_path is not None,
+            "attention_state": attention_summary.get("state", "Focused"),
+            "attention_confidence": attention_summary.get("confidence", 0.95),
+            "attention_metrics": attention_summary.get("metrics", {}),
+            "verified_at": datetime.now(timezone.utc).isoformat()
+        }
+
+        db.users.update_one(
+            {"_id": result.inserted_id},
+            {"$set": {
+                "identity_proof": proof_metadata,
+                "selfie_path": selfie_path,
+                "id_card_path": id_card_path,
+                "attention_summary": proof_metadata
+            }}
+        )
 
         doctor_doc = {
             "user_id": user_id,
             "name": f"Dr. {name}" if not name.lower().startswith("dr.") else name,
             "email": email,
-            "phone": phone,
+            "phone": norm_phone,
             "specialty": specialty,
             "department": department,
             "hospital": hospital_name,
@@ -207,6 +525,10 @@ def register():
             "city": data.get("city", "New Delhi"),
             "country": data.get("country", "India"),
             "category": "Practicing Clinician",
+            "identity_proof": proof_metadata,
+            "selfie_path": selfie_path,
+            "id_card_path": id_card_path,
+            "attention_summary": proof_metadata,
             "created_at": datetime.now(timezone.utc),
             "updated_at": datetime.now(timezone.utc)
         }
@@ -214,50 +536,61 @@ def register():
         doctor_id = str(doc_res.inserted_id)
         db.users.update_one({"_id": result.inserted_id}, {"$set": {"doctor_id": doctor_id}})
 
-        send_patient_verification_email(email, name, verification_token)
-
+        otp_info = issue_registration_otp(db=db, user=user_data)
         log_audit_action(
             db=db,
             user_id=user_id,
             user_role="DOCTOR",
-            action="DOCTOR_APPLICATION_SUBMITTED",
+            action="OTP_SENT",
+            event="otp_sent",
             resource="AUTH",
             resource_id=user_id,
-            details=f"Doctor application submitted for {email} (License: {license_number}, Specialty: {specialty}). Pending admin approval."
+            details="Registration verification OTP sent for doctor application",
         )
 
         return jsonify({
-            "message": "Doctor application submitted successfully! Your credentials have been received and are pending administrator verification and approval.",
-            "requires_approval": True,
-            "status": "pending_approval",
+            "message": "Doctor application submitted! A 6-digit verification code has been dispatched.",
+            "requires_otp": True,
+            "otp_required": True,
+            "is_verified": False,
+            "status": "unverified",
             "user_id": user_id,
             "doctor_id": doctor_id,
+            "masked_contact": otp_info["masked_contact"],
             "email": email,
-            "role": "DOCTOR"
+            "phone": norm_phone,
+            "role": "DOCTOR",
+            "expires_in_seconds": otp_info["expires_in_seconds"],
+            "cooldown_seconds": otp_info["cooldown_seconds"],
         }), 201
 
+    # ----------------------------------------------------
+    # PATIENT REGISTRATION WORKFLOW (OTP Verification Required)
+    # ----------------------------------------------------
     user_data = create_user_document(
         name=name,
         email=email,
         password_hash=password_hash,
-        role=role,
-        phone=phone
+        role="PATIENT",
+        phone=norm_phone
     )
+    user_data["is_verified"] = False
     user_data["email_verified"] = False
-    user_data["verification_token"] = verification_token
-    user_data["verification_expires"] = verification_expires
-    user_data["status"] = "active"
-    
+    user_data["phone_verified"] = False
+    user_data["status"] = "unverified"
+    user_data["token_version"] = 0
+
     result = db.users.insert_one(user_data)
     user_id = str(result.inserted_id)
-    
-    # Create associated patient record
+    user_data["_id"] = result.inserted_id
+
+    # Store patient clinical profile
     age = data.get("age")
     patient_doc = {
         "user_id": user_id,
         "name": name,
         "email": email,
-        "phone": phone,
+        "phone": norm_phone,
         "age": int(age) if age is not None and str(age).isdigit() else None,
         "gender": data.get("gender", "Other"),
         "blood_group": data.get("blood_group", "O+"),
@@ -268,404 +601,139 @@ def register():
     }
     patient_res = db.patients.insert_one(patient_doc)
     patient_id = str(patient_res.inserted_id)
-    
-    # Send email verification
-    send_patient_verification_email(email, name, verification_token)
-    
+    db.users.update_one({"_id": result.inserted_id}, {"$set": {"patient_id": patient_id}})
+
+    otp_info = issue_registration_otp(db=db, user=user_data)
+
     log_audit_action(
         db=db,
         user_id=user_id,
         user_role="PATIENT",
-        action="PATIENT_REGISTERED",
+        action="OTP_SENT",
+        event="otp_sent",
         resource="AUTH",
         resource_id=user_id,
-        details=f"New patient account registered for {email}. Verification email dispatched."
+        details=f"Registration verification OTP sent to {otp_info['masked_contact']}",
     )
 
-    # Issue access token for instant automatic sign-in
-    token_data = {
-        "sub": user_id,
-        "email": email,
-        "role": role
-    }
-    access_token = create_access_token(data=token_data, expires_delta=timedelta(days=7))
-    now_time = datetime.now(timezone.utc)
-        
     return jsonify({
-        "message": "Account created successfully! Welcome to CareBridge AI.",
-        "access_token": access_token,
-        "token_type": "bearer",
+        "message": f"Account created! We sent a 6-digit verification code to {otp_info['masked_contact']}.",
+        "requires_otp": True,
+        "otp_required": True,
+        "is_verified": False,
+        "status": "unverified",
         "user_id": user_id,
+        "masked_contact": otp_info["masked_contact"],
         "email": email,
+        "phone": norm_phone,
         "role": "PATIENT",
-        "email_verified": False,
-        "user": {
-            "id": user_id,
-            "_id": user_id,
-            "name": name,
-            "fullName": name,
-            "email": email,
-            "role": "PATIENT",
-            "phone": phone,
-            "patient_id": patient_id,
-            "doctor_id": None,
-            "staffId": None,
-            "staff_id": None,
-            "faceVerified": False,
-            "fingerprintVerified": False,
-            "emailVerified": False,
-            "lastLogin": now_time.isoformat(),
-            "createdAt": now_time.isoformat()
-        }
+        "expires_in_seconds": otp_info["expires_in_seconds"],
+        "cooldown_seconds": otp_info["cooldown_seconds"],
     }), 201
 
-# ============================================================
-# CAPTCHA CHALLENGE (SERVER-SIDE 4-DIGIT NUMERIC CAPTCHA)
-# ============================================================
-@auth_bp.route("/captcha", methods=["GET"])
-def get_captcha():
+
+def _find_user_by_identifier(db, raw_identifier: str, role: str = ""):
     """
-    Generate 4-digit numeric security challenge, store expected answer in session,
-    and return the 4-digit code and signed challenge token to the client.
+    Find a user in db.users by email (case-insensitive) OR phone number
+    (matching normalized E.164, raw string, spaced Indian formats like '+91 98201 44521', or 10-digit suffix).
+    When a role is provided and searching by phone, prefers a user matching that role.
+    Returns: (user_doc_or_none, is_email, normalized_lookup_id)
     """
-    code = str(secrets.randbelow(9000) + 1000)
-    session["captcha_expected"] = code
-    challenge = generate_login_challenge(code)
-    print(f"[Auth][Captcha] Generated 4-digit challenge: {code}")
-    return jsonify({
-        "captcha": code,
-        "code": code,
-        "question": code,
-        "captcha_token": challenge["token"],
-        "token": challenge["token"],
-        "status": "ok"
-    }), 200
+    ident = (raw_identifier or "").strip()
+    if not ident:
+        return None, False, ""
 
+    is_email = "@" in ident
+    if is_email:
+        clean_email = ident.lower()
+        user = db.users.find_one({"email": clean_email})
+        if not user:
+            user = db.users.find_one({"email": {"$regex": f"^{re.escape(clean_email)}$", "$options": "i"}})
+            if user and user.get("email") != clean_email:
+                db.users.update_one({"_id": user["_id"]}, {"$set": {"email": clean_email}})
+                user["email"] = clean_email
+        return user, True, clean_email
 
-# ============================================================
-# LOGIN & 2FA
-# ============================================================
-@auth_bp.route("/login", methods=["POST"])
-def login():
-    db = get_database()
-    bootstrap_admin_if_needed(db)
-    data = request.get_json(silent=True) or {}
-    
-    # 9. Normalize emails (strip + lowercase) on login
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
-    role = (data.get("role") or "").strip().upper()
-    remember_me = bool(data.get("remember") if "remember" in data else (data.get("remember_me") or data.get("rememberMe")))
-    captcha_answer = data.get("captcha_answer")
-    if captcha_answer is not None:
-        captcha_answer = str(captcha_answer).strip()
+    norm_phone = normalize_indian_phone(ident)
+    digits = re.sub(r"\D", "", ident)
+    last10 = digits[-10:] if len(digits) >= 10 else digits
 
-    client_ip = get_client_ip()
-    # 14. Temporary server logs (never log passwords)
-    print(f"[Auth][Login] Incoming request: email='{email}' ip='{client_ip}' role='{role or '<unspecified>'}'")
-    
-    if not email or not password:
-        log_dev_auth_event("MISSING_CREDENTIALS", email or "<empty>", "Email or password missing in request")
-        return jsonify({
-            "error": "Validation Error",
-            "code": "VALIDATION_ERROR",
-            "detail": "Email and password are required"
-        }), 400
+    phone_queries = [{"phone": ident}]
+    if norm_phone:
+        phone_queries.append({"phone": norm_phone})
+    if last10 and len(last10) == 10:
+        phone_queries.extend([
+            {"phone": last10},
+            {"phone": f"+91 {last10}"},
+            {"phone": f"+91{last10}"},
+            {"phone": f"+91 {last10[:5]} {last10[5:]}"},
+            {"phone": {"$regex": r"[\s\-]*".join(list(last10)) + r"$"}},
+        ])
 
-    if len(password) < 8:
-        log_dev_auth_event("INVALID_PASSWORD_LENGTH", email, "Password must be at least 8 characters")
-        return jsonify({
-            "error": "Validation Error",
-            "code": "VALIDATION_ERROR",
-            "detail": "Password must be at least 8 characters"
-        }), 400
-
-    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
-        log_dev_auth_event("INVALID_EMAIL_FORMAT", email, "Email format failed validation")
-        return jsonify({
-            "error": "Validation Error",
-            "code": "INVALID_EMAIL",
-            "detail": "Please enter a valid email address"
-        }), 400
-
-    # 11. Validate the 4-digit CAPTCHA server-side.
-    if captcha_answer is None or captcha_answer == "":
-        log_dev_auth_event("CAPTCHA_MISSING", email, "Missing or empty captcha answer")
-        print("[Auth][Login] Captcha result: FAILED (missing/empty answer) -> 400 Bad Request, no attempt penalty")
-        return jsonify({
-            "error": "Validation Error",
-            "code": "CAPTCHA_REQUIRED",
-            "detail": "Please enter the 4-digit security code"
-        }), 400
-
-    captcha_str = str(captcha_answer).strip()
-    session_expected = session.get("captcha_expected")
-    captcha_token = (data.get("captcha_token") or data.get("token") or "").strip()
-
-    captcha_valid = False
-    if session_expected is not None and captcha_str == str(session_expected):
-        captcha_valid = True
-        session.pop("captcha_expected", None)
-    elif captcha_token and verify_login_challenge(captcha_token, captcha_str):
-        captcha_valid = True
-
-    if not captcha_valid:
-        log_dev_auth_event("CAPTCHA_MISMATCH", email, f"Expected {session_expected}, got {captcha_str}")
-        print(f"[Auth][Login] Captcha result: FAILED (mismatch: got '{captcha_str}')")
-        new_code = str(secrets.randbelow(9000) + 1000)
-        session["captcha_expected"] = new_code
-        new_ch = generate_login_challenge(new_code)
-        return jsonify({
-            "error": "Validation Error",
-            "code": "CAPTCHA_INVALID",
-            "detail": "Incorrect security check answer. Please try again.",
-            "captcha": {
-                "captcha": new_code,
-                "code": new_code,
-                "question": new_code,
-                "token": new_ch["token"],
-                "captcha_token": new_ch["token"]
-            }
-        }), 400
-
-    print(f"[Auth][Login] Captcha result: PASSED (answer provided: {captcha_str})")
-        
-    user = db.users.find_one({"email": email})
+    user = None
+    clean_role = (role or "").strip().upper()
+    if clean_role and clean_role not in ("ANY", "ALL", "UNIVERSAL"):
+        user = db.users.find_one({"$and": [{"$or": phone_queries}, {"role": clean_role}]})
     if not user:
-        # Case-insensitive fallback if legacy record was stored with uppercase characters
-        user = db.users.find_one({"email": {"$regex": f"^{re.escape(email)}$", "$options": "i"}})
-        if user and user.get("email") != email:
-            db.users.update_one({"_id": user["_id"]}, {"$set": {"email": email}})
-            user["email"] = email
+        user = db.users.find_one({"$or": phone_queries})
+    return user, False, norm_phone or ident
 
-    now = datetime.now(timezone.utc)
-    
-    # 1. Check IP and Account lockout first
-    is_locked, rem_seconds, prior_failures = check_ip_and_account_lockout(db, email, user, now)
-    if is_locked:
-        minutes_left = max(1, (rem_seconds + 59) // 60)
-        log_dev_auth_event("ACCOUNT_LOCKED", email, f"Locked for {rem_seconds}s")
-        print(f"[Auth][Login] Account/IP is LOCKED: {rem_seconds}s remaining ({minutes_left}m)")
-        return jsonify({
-            "error": "Too Many Requests",
-            "code": "ACCOUNT_LOCKED",
-            "locked": True,
-            "lockout_seconds": rem_seconds,
-            "remaining_attempts": 0,
-            "detail": f"Account temporarily locked due to 5 failed sign-in attempts. Please wait {minutes_left} minute(s) or reset your password."
-        }), 429
 
-    # 14. Server log: User found or not
-    if not user:
-        print(f"[Auth][Login] User found: NO (email='{email}')")
-        fail_info = record_failed_login(db, email, None, now)
-        print(f"[Auth][Login] Password check result: NOT PERFORMED (user not found)")
-        log_dev_auth_event("USER_NOT_FOUND", email, "No matching user document in db.users")
-        log_audit_action(
-            db=db,
-            user_id="SYSTEM",
-            user_role="SYSTEM",
-            action="LOGIN_FAILED",
-            resource="AUTH",
-            resource_id=email,
-            details=f"Failed login attempt for non-existent user {email}"
-        )
-        return jsonify({
-            "error": "Too Many Requests" if fail_info["locked"] else "Unauthorized",
-            **fail_info
-        }), fail_info["status_code"]
-
-    user_role = (user.get("role") or "PATIENT").strip().upper()
-    print(f"[Auth][Login] User found: YES (id={user['_id']}, role={user_role})")
-
-    # 10. Filter by the role that matches the portal being used. If the role doesn't match, return generic error.
-    role_matched = True
-    effective_role = user_role
-    if role and role not in ["", "ANY", "ALL", "UNIVERSAL"]:
-        if user_role == "ADMIN":
-            # Admin accounts can access all clinical portals (Doctor, Patient, Staff, Admin)
-            role_matched = True
-            effective_role = role
-        elif role == "STAFF":
-            # Staff portal accepts STAFF or ADMIN
-            role_matched = user_role in ["STAFF", "ADMIN"]
-            effective_role = "STAFF"
-        elif role == "DOCTOR":
-            role_matched = (user_role == "DOCTOR")
-            effective_role = "DOCTOR"
-        elif role == "PATIENT":
-            role_matched = (user_role == "PATIENT")
-            effective_role = "PATIENT"
-        elif role == "ADMIN":
-            role_matched = (user_role == "ADMIN")
-            effective_role = "ADMIN"
-        else:
-            role_matched = (user_role == role)
-            effective_role = user_role
-    else:
-        # Universal login: preserve the user's registered role
-        effective_role = user_role
-
-    # 14. Server log: Role matched or not
-    print(f"[Auth][Login] Role matched: {'YES' if role_matched else 'NO'} (portal_role='{role}', actual_role='{user_role}', effective_role='{effective_role}')")
-    if not role_matched:
-        fail_info = record_failed_login(db, email, user, now)
-        log_dev_auth_event("ROLE_MISMATCH", email, f"User role {user_role} does not match requested portal role {role}")
-        print(f"[Auth][Login] Role check failed for {email}: returning generic 401/429")
-        return jsonify({
-            "error": "Too Many Requests" if fail_info["locked"] else "Unauthorized",
-            **fail_info
-        }), fail_info["status_code"]
-
-    # 8. Password verification using check_password_hash / bcrypt.checkpw
-    stored_hash = user.get("password_hash") or user.get("password")
-    pw_matched = verify_password(password, stored_hash)
-    # 14. Server log: Password check result
-    print(f"[Auth][Login] Password check result: {'PASS' if pw_matched else 'FAIL'}")
-
-    if not pw_matched:
-        fail_info = record_failed_login(db, email, user, now)
-        log_dev_auth_event(
-            "ACCOUNT_LOCKED" if fail_info["locked"] else "PASSWORD_MISMATCH",
-            email,
-            f"Password check failed (locked={fail_info['locked']})"
-        )
-        log_audit_action(
-            db=db,
-            user_id=str(user["_id"]),
-            user_role=user_role,
-            action="ACCOUNT_LOCKED" if fail_info["locked"] else "LOGIN_FAILED",
-            resource="AUTH",
-            resource_id=str(user["_id"]),
-            details=f"Failed login attempt for {email}"
-        )
-        return jsonify({
-            "error": "Too Many Requests" if fail_info["locked"] else "Unauthorized",
-            **fail_info
-        }), fail_info["status_code"]
-        
-    # Check account status after verifying password so we don't leak account state to attackers
-    account_status = (user.get("status") or "active").lower()
-    if account_status in ("pending_approval", "pending"):
-        log_dev_auth_event("ACCOUNT_PENDING_APPROVAL", email, "Account is pending administrator approval")
-        return jsonify({
-            "error": "Forbidden",
-            "code": "ACCOUNT_PENDING_APPROVAL",
-            "detail": "Your doctor credentials have been submitted and are currently under review by hospital administration. You will be able to sign in once approved."
-        }), 403
-
-    if account_status == "invited":
-        log_dev_auth_event("ACCOUNT_INVITED", email, "Account has an invitation pending")
-        return jsonify({
-            "error": "Forbidden",
-            "code": "ACCOUNT_INVITED",
-            "detail": "This account was invited by administration. Please use the invitation link sent to your email to configure your credentials."
-        }), 403
-
-    if account_status in ("inactive", "suspended"):
-        log_dev_auth_event("ACCOUNT_SUSPENDED", email, f"Account status is {account_status}")
-        return jsonify({
-            "error": "Forbidden",
-            "code": "ACCOUNT_SUSPENDED",
-            "detail": "This account has been suspended or deactivated. Please contact support@carebridge.ai."
-        }), 403
-
-    if account_status == "unverified" or user.get("require_email_verification") is True:
-        log_dev_auth_event("EMAIL_NOT_VERIFIED", email, "Account requires email verification")
-        return jsonify({
-            "error": "Forbidden",
-            "code": "EMAIL_NOT_VERIFIED",
-            "unverified_email": email,
-            "detail": "Your email address has not been verified yet. Please check your inbox or resend the verification email."
-        }), 403
-        
+def _issue_auth_token_response(db, user: dict, effective_role: str, remember_me: bool = False):
+    """
+    Create the JWT access token, update last_login, self-heal patient/doctor profile links,
+    log LOGIN_SUCCESS, attach httpOnly session cookie, and return (Response, 200).
+    """
     user_id = str(user["_id"])
-    role = effective_role
-    
-    # Reset failed attempts for both user and IP upon valid authentication
-    reset_login_counters(db, user, now)
-    
-    # ----------------------------------------------------
-    # ADMIN 2FA OTP REQUIREMENT
-    # ----------------------------------------------------
-    if role == "ADMIN" and bool(user.get("two_factor_enabled") or user.get("twoFactorEnabled")):
-        otp_code = f"{secrets.randbelow(900000) + 100000}"
-        temp_token = secrets.token_urlsafe(32)
-        otp_expires = now + timedelta(minutes=10)
-        
-        db.users.update_one(
-            {"_id": user["_id"]},
-            {"$set": {
-                "temp_2fa_token": temp_token,
-                "admin_2fa_otp": otp_code,
-                "admin_2fa_expires": otp_expires,
-                "remember_me_pref": remember_me
-            }}
-        )
-        
-        send_admin_2fa_otp(user["email"], user.get("name", "Admin"), otp_code)
-        
-        log_audit_action(
-            db=db,
-            user_id=user_id,
-            user_role="ADMIN",
-            action="2FA_OTP_DISPATCHED",
-            resource="AUTH",
-            resource_id=user_id,
-            details=f"2FA verification code dispatched to admin email {email}"
-        )
-        
-        return jsonify({
-            "require_2fa": True,
-            "temp_token": temp_token,
-            "email": user["email"],
-            "message": f"A 6-digit verification code has been sent to {user['email']}. Please enter it to complete sign in."
-        }), 200
+    role = (effective_role or user.get("role") or "PATIENT").strip().upper()
+    email = (user.get("email") or "").strip().lower()
 
-    # ----------------------------------------------------
-    # REGULAR USER TOKEN ISSUANCE & PROFILE SELF-HEALING
-    # ----------------------------------------------------
-    staff_id = get_or_create_staff_id(db, user) if role in ["STAFF", "DOCTOR"] else None
-    
+    staff_id = get_or_create_staff_id(db, user) if role in ["STAFF", "DOCTOR", "ADMIN"] else None
+
     now_time = datetime.now(timezone.utc)
-    db.users.update_one(
-        {"_id": user["_id"]},
-        {"$set": {"last_login": now_time, "lastLogin": now_time.isoformat(), "role": role}}
-    )
-    
+    # Preserve original role for ADMIN users logging into another portal, otherwise keep user role consistent
+    update_doc = {"last_login": now_time, "lastLogin": now_time.isoformat()}
+    if (user.get("role") or "").strip().upper() != "ADMIN":
+        update_doc["role"] = role
+    db.users.update_one({"_id": user["_id"]}, {"$set": update_doc})
+
     token_ttl = timedelta(days=30) if remember_me else timedelta(hours=12)
     token_data = {
         "sub": user_id,
-        "email": user["email"],
-        "role": role
+        "email": email,
+        "role": role,
+        "tv": int(user.get("token_version") or 0),
     }
-    
     access_token = create_access_token(data=token_data, expires_delta=token_ttl)
-    
+
     log_audit_action(
         db=db,
         user_id=user_id,
         user_role=role,
         action="LOGIN_SUCCESS",
+        event="login_success",
         resource="AUTH",
         resource_id=user_id,
-        details=f"User {email} logged in successfully as {role}"
+        details=f"User {email or user.get('phone')} verified OTP and logged in successfully as {role}",
     )
-    
+
     patient_id = None
     doctor_id = None
     if role == "PATIENT":
         pat = db.patients.find_one({"$or": [{"user_id": user_id}, {"email": email}]})
         if not pat and user.get("name"):
-            # Fallback match by name if seeded under an alias email, or create linked patient profile
             pat = db.patients.find_one({"name": user.get("name")})
         if pat:
             patient_id = str(pat["_id"])
-            if pat.get("user_id") != user_id or pat.get("email") != email:
+            if pat.get("user_id") != user_id or (email and pat.get("email") != email):
                 db.patients.update_one(
                     {"_id": pat["_id"]},
-                    {"$set": {"user_id": user_id, "email": email}}
+                    {"$set": {"user_id": user_id, "email": email}},
                 )
+            db.users.update_one(
+                {"_id": user["_id"]},
+                {"$set": {"patient_id": patient_id, "patient_code": pat.get("patient_code") or pat.get("patientId")}},
+            )
         else:
             patient_code = user.get("patient_code") or user.get("patientId") or f"{secrets.randbelow(900000) + 100000}"
             new_pat = {
@@ -683,6 +751,10 @@ def login():
             }
             ins = db.patients.insert_one(new_pat)
             patient_id = str(ins.inserted_id)
+            db.users.update_one(
+                {"_id": user["_id"]},
+                {"$set": {"patient_id": patient_id, "patient_code": patient_code}},
+            )
     elif role == "DOCTOR":
         doc = db.doctors.find_one({"$or": [{"user_id": user_id}, {"email": email}]})
         if not doc and user.get("name"):
@@ -693,13 +765,15 @@ def login():
             doctor_id = str(doc["_id"])
             if doc.get("user_id") != user_id:
                 db.doctors.update_one({"_id": doc["_id"]}, {"$set": {"user_id": user_id}})
-            
+
     created_raw = user.get("created_at") or user.get("createdAt") or now_time
     created_iso = created_raw.isoformat() if hasattr(created_raw, "isoformat") else str(created_raw)
 
     resp = jsonify({
         "access_token": access_token,
+        "token": access_token,
         "token_type": "bearer",
+        "role": role,
         "expires_in": int(token_ttl.total_seconds()),
         "remember_me": remember_me,
         "user": {
@@ -707,7 +781,7 @@ def login():
             "_id": user_id,
             "name": user.get("name"),
             "fullName": user.get("name") or user.get("fullName"),
-            "email": user["email"],
+            "email": email,
             "role": role,
             "phone": user.get("phone"),
             "staffId": staff_id,
@@ -715,13 +789,641 @@ def login():
             "faceVerified": bool(user.get("face_verified") or user.get("faceVerified")),
             "fingerprintVerified": bool(user.get("fingerprint_verified") or user.get("fingerprintVerified")),
             "emailVerified": bool(user.get("email_verified", True)),
+            "is_primary_admin": bool(user.get("is_primary_admin", False)),
             "lastLogin": now_time.isoformat(),
             "createdAt": created_iso,
             "patient_id": patient_id,
-            "doctor_id": doctor_id
-        }
+            "doctor_id": doctor_id,
+        },
     })
+    print(f"[Auth][VerifyOTP] Authentication SUCCESS: user='{email or user.get('phone')}', role='{role}', id='{user_id}'")
     return attach_session_cookie(resp, access_token, remember_me=remember_me), 200
+
+
+def _complete_registration_otp_verification(db, user: dict, candidate_otp: str):
+    """Shared registration OTP verification logic for /register-verify-otp and /verify-otp."""
+    user_id_str = str(user["_id"])
+    role = (user.get("role") or "PATIENT").strip().upper()
+
+    success, err_code, err_msg, _, remaining = verify_otp_record(
+        db, user["_id"], candidate_otp, purpose="registration"
+    )
+    if not success:
+        audit_evt = "otp_lockout" if err_code == "OTP_MAX_ATTEMPTS" else "otp_failed"
+        log_audit_action(
+            db=db,
+            user_id=user_id_str,
+            user_role=role,
+            action=audit_evt.upper(),
+            event=audit_evt,
+            resource="AUTH",
+            resource_id=user_id_str,
+            details=f"Registration OTP verification failed ({err_code})",
+        )
+        return jsonify({
+            "error": err_msg,
+            "detail": err_msg,
+            "code": err_code,
+            "remaining_attempts": remaining,
+        }), 400
+
+    now_time = datetime.now(timezone.utc)
+    db.users.update_one(
+        {"_id": user["_id"]},
+        {"$set": {
+            "is_verified": True,
+            "email_verified": True,
+            "phone_verified": True,
+            "updated_at": now_time,
+        }},
+    )
+    user["is_verified"] = True
+    user["email_verified"] = True
+    user["phone_verified"] = True
+
+    if role == "DOCTOR":
+        db.users.update_one({"_id": user["_id"]}, {"$set": {"status": "pending_approval"}})
+        db.doctors.update_one(
+            {"user_id": user_id_str},
+            {"$set": {"verification_status": "Pending Approval", "status": "PENDING_APPROVAL"}},
+        )
+        log_audit_action(
+            db=db,
+            user_id=user_id_str,
+            user_role=role,
+            action="REGISTRATION_OTP_VERIFIED",
+            event="registration_verified",
+            resource="AUTH",
+            resource_id=user_id_str,
+            details="Doctor registration OTP verified; awaiting admin approval",
+        )
+        return jsonify({
+            "message": "Identity verified! Your application has been received and is pending administrator verification.",
+            "requires_approval": True,
+            "is_verified": True,
+            "status": "pending_approval",
+            "role": "DOCTOR",
+            "user_id": user_id_str,
+            "email": user.get("email"),
+        }), 200
+
+    if role == "STAFF":
+        db.users.update_one({"_id": user["_id"]}, {"$set": {"status": "pending"}})
+        db.staff.update_one(
+            {"user_id": user_id_str},
+            {"$set": {"status": "pending"}},
+        )
+        log_audit_action(
+            db=db,
+            user_id=user_id_str,
+            user_role=role,
+            action="REGISTRATION_OTP_VERIFIED",
+            event="registration_verified",
+            resource="AUTH",
+            resource_id=user_id_str,
+            details="Staff registration OTP verified; awaiting admin approval",
+        )
+        return jsonify({
+            "message": "Identity verified! Your staff registration has been submitted and is pending administrator approval.",
+            "requires_approval": True,
+            "is_verified": True,
+            "status": "pending",
+            "role": "STAFF",
+            "user_id": user_id_str,
+            "email": user.get("email"),
+        }), 200
+
+    db.users.update_one(
+        {"_id": user["_id"]},
+        {"$set": {"status": "active", "updated_at": now_time}},
+    )
+    user["status"] = "active"
+    return _issue_auth_token_response(db, user, effective_role=role, remember_me=False)
+
+
+# ============================================================
+# REGISTER VERIFY OTP (SIGNUP ACCOUNT ACTIVATION)
+# ============================================================
+@auth_bp.route("/register-verify-otp", methods=["POST"])
+def register_verify_otp():
+    """
+    Verifies the 6-digit OTP sent during registration and activates the user account
+    (sets is_verified=True).
+    """
+    try:
+        db = get_database()
+        data = request.get_json(silent=True) or {}
+
+        email = (data.get("email") or "").strip().lower()
+        raw_phone = (data.get("phone") or "").strip()
+        user_id = str(data.get("user_id") or "").strip()
+        candidate_otp = str(data.get("otp") or "").strip()
+
+        rate_identifier = user_id or email or raw_phone or "anonymous"
+        rate_limited, rate_resp = check_auth_rate_limits(
+            request, identifier=rate_identifier, endpoint="register_verify_otp"
+        )
+        if rate_limited:
+            return rate_resp
+
+        if not candidate_otp or not re.match(r"^\d{6}$", candidate_otp):
+            return jsonify({
+                "error": "Verification code must be exactly 6 digits",
+                "detail": "Verification code must be exactly 6 digits",
+                "code": "VALIDATION_ERROR",
+            }), 400
+
+        user = None
+        if user_id and ObjectId.is_valid(user_id):
+            user = db.users.find_one({"_id": ObjectId(user_id)})
+        if not user and email:
+            user, _, _ = _find_user_by_identifier(db, email)
+        if not user and raw_phone:
+            user, _, _ = _find_user_by_identifier(db, raw_phone)
+
+        if not user:
+            return jsonify({
+                "error": "No matching user account found. Please register again.",
+                "detail": "No matching user account found. Please register again.",
+                "code": "USER_NOT_FOUND",
+            }), 404
+
+        return _complete_registration_otp_verification(db, user, candidate_otp)
+    except Exception as exc:
+        traceback.print_exc()
+        current_app.logger.exception("Unhandled error in /api/auth/register-verify-otp: %s", exc)
+        return jsonify({
+            "error": "Unable to verify registration OTP due to a server error. Please try again.",
+            "detail": "Unable to verify registration OTP due to a server error. Please try again.",
+            "code": "SERVER_ERROR",
+        }), 500
+
+
+# ============================================================
+# VERIFY OTP (LOGIN OTP VIA db.otps & REGISTRATION FALLBACK)
+# ============================================================
+@auth_bp.route("/verify-otp", methods=["POST"])
+def verify_otp():
+    """
+    Accepts 6-digit OTP code along with user_id (or email/phone).
+    For login OTPs stored in db.otps:
+      - Rejects if expired (5m) or attempts >= 5
+      - Increments attempts on wrong OTP
+      - Deletes OTP on success and returns JWT + user + role
+    For unverified registration accounts: completes registration verification.
+    """
+    try:
+        db = get_database()
+        data = request.get_json(silent=True) or {}
+
+        email = (data.get("email") or "").strip().lower()
+        raw_phone = (data.get("phone") or "").strip()
+        norm_phone = normalize_indian_phone(raw_phone) if raw_phone else None
+        user_id = str(data.get("user_id") or "").strip()
+        candidate_otp = str(data.get("otp") or "").strip()
+
+        rate_identifier = user_id or email or norm_phone or "anonymous"
+        rate_limited, rate_resp = check_auth_rate_limits(request, identifier=rate_identifier, endpoint="verify_otp")
+        if rate_limited:
+            return rate_resp
+
+        if not candidate_otp:
+            return jsonify({"error": "6-digit verification code is required", "detail": "6-digit verification code is required", "code": "VALIDATION_ERROR"}), 400
+
+        if not re.match(r"^\d{6}$", candidate_otp):
+            return jsonify({"error": "Verification code must be exactly 6 digits", "detail": "Verification code must be exactly 6 digits", "code": "VALIDATION_ERROR"}), 400
+
+        user = None
+        if user_id and ObjectId.is_valid(user_id):
+            user = db.users.find_one({"_id": ObjectId(user_id)})
+        if not user and email:
+            user, _, _ = _find_user_by_identifier(db, email)
+        if not user and raw_phone:
+            user, _, _ = _find_user_by_identifier(db, raw_phone)
+
+        if not user:
+            return jsonify({
+                "error": "No matching user account found. Please sign in again.",
+                "detail": "No matching user account found. Please sign in again.",
+                "code": "USER_NOT_FOUND",
+            }), 404
+
+        is_unverified_reg = (
+            user.get("is_verified") is False
+            or (user.get("status") or "").lower() == "unverified"
+        )
+        existing_login_otp = db.otps.find_one({"user_id": user["_id"], "purpose": "login"})
+
+        if is_unverified_reg and not existing_login_otp:
+            return _complete_registration_otp_verification(db, user, candidate_otp)
+
+        success, err_code, err_msg, otp_rec, remaining = verify_login_otp(db, user["_id"], candidate_otp)
+        if not success:
+            audit_evt = "otp_lockout" if err_code == "OTP_MAX_ATTEMPTS" else "otp_failed"
+            log_audit_action(
+                db=db,
+                user_id=str(user["_id"]),
+                user_role=(user.get("role") or "PATIENT").strip().upper(),
+                action=audit_evt.upper(),
+                event=audit_evt,
+                resource="AUTH",
+                resource_id=str(user["_id"]),
+                details=f"Login OTP verification failed ({err_code})",
+            )
+            return jsonify({
+                "error": err_msg,
+                "detail": err_msg,
+                "code": err_code,
+                "remaining_attempts": remaining,
+            }), 400
+
+        effective_role = (otp_rec.get("role") if otp_rec else None) or (user.get("role") or "PATIENT").strip().upper()
+        remember_me = bool(otp_rec.get("remember_me")) if otp_rec else False
+        reset_login_counters(db, user, datetime.now(timezone.utc))
+        return _issue_auth_token_response(db, user, effective_role=effective_role, remember_me=remember_me)
+    except Exception as exc:
+        traceback.print_exc()
+        current_app.logger.exception("Unhandled error in /api/auth/verify-otp: %s", exc)
+        return jsonify({
+            "error": "Unable to verify OTP due to a server error. Please try again.",
+            "detail": "Unable to verify OTP due to a server error. Please try again.",
+            "code": "SERVER_ERROR",
+        }), 500
+
+
+# ============================================================
+# RESEND OTP (30s COOLDOWN & MAX 3 RESENDS PER 15 MINUTES)
+# ============================================================
+@auth_bp.route("/resend-otp", methods=["POST"])
+def resend_otp():
+    """
+    Resends a fresh 6-digit OTP code.
+    Enforces a 30-second cooldown and max 3 resends per 15 minutes.
+    """
+    try:
+        db = get_database()
+        data = request.get_json(silent=True) or {}
+
+        email = (data.get("email") or "").strip().lower()
+        raw_phone = (data.get("phone") or "").strip()
+        norm_phone = normalize_indian_phone(raw_phone) if raw_phone else None
+        user_id = str(data.get("user_id") or "").strip()
+        requested_purpose = (data.get("purpose") or "").strip().lower()
+
+        rate_identifier = user_id or email or norm_phone or "anonymous"
+        rate_limited, rate_resp = check_auth_rate_limits(request, identifier=rate_identifier, endpoint="resend_otp")
+        if rate_limited:
+            return rate_resp
+
+        user = None
+        if user_id and ObjectId.is_valid(user_id):
+            user = db.users.find_one({"_id": ObjectId(user_id)})
+        if not user and email:
+            user, _, _ = _find_user_by_identifier(db, email)
+        if not user and raw_phone:
+            user, _, _ = _find_user_by_identifier(db, raw_phone)
+
+        if not user:
+            return jsonify({
+                "error": "No matching user account found",
+                "detail": "No matching user account found",
+                "code": "USER_NOT_FOUND",
+            }), 404
+
+        is_unverified_reg = (
+            user.get("is_verified") is False
+            or (user.get("status") or "").lower() == "unverified"
+        )
+        if requested_purpose in ("login", "registration", "password_reset"):
+            purpose = requested_purpose
+        elif is_unverified_reg:
+            purpose = "registration"
+        else:
+            purpose = "login"
+
+        ok, status_code, err_code, msg, payload = resend_otp_record(db, user, purpose=purpose)
+        if not ok:
+            return jsonify({
+                "error": msg,
+                "detail": msg,
+                "code": err_code,
+                **payload,
+            }), status_code
+
+        log_audit_action(
+            db=db,
+            user_id=str(user["_id"]),
+            user_role=(user.get("role") or "PATIENT").strip().upper(),
+            action="OTP_SENT",
+            event="otp_sent",
+            resource="AUTH",
+            resource_id=str(user["_id"]),
+            details=f"Resent {purpose} OTP to {payload.get('masked_contact')}",
+        )
+        return jsonify(payload), 200
+    except Exception as exc:
+        traceback.print_exc()
+        current_app.logger.exception("Unhandled error in /api/auth/resend-otp: %s", exc)
+        return jsonify({
+            "error": "Unable to resend OTP due to a server error. Please try again.",
+            "detail": "Unable to resend OTP due to a server error. Please try again.",
+            "code": "SERVER_ERROR",
+        }), 500
+
+
+# ============================================================
+# LOGIN (STEP 1: VERIFY CREDENTIALS + ROLE -> ISSUE 6-DIGIT OTP)
+# ============================================================
+@auth_bp.route("/login", methods=["POST"])
+def login():
+    try:
+        db = get_database()
+        bootstrap_admin_if_needed(db)
+        data = request.get_json(silent=True) or {}
+
+        # Accept email OR phone number in identifier
+        raw_identifier = (
+            data.get("identifier")
+            or data.get("email")
+            or data.get("phone")
+            or data.get("username")
+            or ""
+        ).strip()
+        password = data.get("password") or ""
+        role = (data.get("role") or "").strip().upper()
+        remember_me = bool(
+            data.get("remember")
+            if "remember" in data
+            else (data.get("remember_me") or data.get("rememberMe"))
+        )
+
+        client_ip = get_client_ip()
+        print(f"[Auth][Login] Incoming request: identifier='{raw_identifier}' ip='{client_ip}' role='{role or '<unspecified>'}'")
+
+        # Rate limiting per IP and identifier
+        rate_identifier = raw_identifier or "anonymous"
+        rate_limited, rate_resp = check_auth_rate_limits(request, identifier=rate_identifier, endpoint="login")
+        if rate_limited:
+            return rate_resp
+
+        if not raw_identifier or not password:
+            log_dev_auth_event("MISSING_CREDENTIALS", raw_identifier or "<empty>", "Identifier or password missing in request")
+            return jsonify({
+                "error": "Email or phone number and password are required",
+                "code": "VALIDATION_ERROR",
+                "detail": "Email or phone number and password are required",
+            }), 400
+
+        if len(password) < 8:
+            log_dev_auth_event("INVALID_PASSWORD_LENGTH", raw_identifier, "Password must be at least 8 characters")
+            return jsonify({
+                "error": "Password must be at least 8 characters",
+                "code": "VALIDATION_ERROR",
+                "detail": "Password must be at least 8 characters",
+            }), 400
+
+        is_email = "@" in raw_identifier
+        clean_email = raw_identifier.lower() if is_email else None
+        digits = re.sub(r"\D", "", raw_identifier) if not is_email else ""
+        norm_phone = normalize_indian_phone(raw_identifier) if (not is_email and len(digits) >= 10) else None
+
+        if is_email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", clean_email):
+            log_dev_auth_event("INVALID_EMAIL_FORMAT", raw_identifier, "Email format failed validation")
+            return jsonify({
+                "error": "Please enter a valid email address",
+                "code": "INVALID_EMAIL",
+                "detail": "Please enter a valid email address",
+            }), 400
+
+        if not is_email and not norm_phone:
+            return jsonify({
+                "error": "Please enter a valid email address or 10-digit mobile number",
+                "code": "INVALID_PHONE",
+                "detail": "Please enter a valid email address or 10-digit mobile number",
+            }), 400
+
+        user, is_email_lookup, lookup_id = _find_user_by_identifier(db, raw_identifier, role=role)
+        now = datetime.now(timezone.utc)
+
+        # 1. Check IP and Account lockout first
+        is_locked, rem_seconds, _ = check_ip_and_account_lockout(db, lookup_id, user, now)
+        if is_locked:
+            minutes_left = max(1, (rem_seconds + 59) // 60)
+            log_dev_auth_event("ACCOUNT_LOCKED", lookup_id, f"Locked for {rem_seconds}s")
+            print(f"[Auth][Login] Account/IP is LOCKED: {rem_seconds}s remaining ({minutes_left}m)")
+            return jsonify({
+                "error": "Too Many Requests",
+                "code": "ACCOUNT_LOCKED",
+                "locked": True,
+                "lockout_seconds": rem_seconds,
+                "remaining_attempts": 0,
+                "detail": f"Account temporarily locked due to failed sign-in attempts. Please wait {minutes_left} minute(s) or reset your password.",
+            }), 429
+
+        # 2. Check user existence
+        if not user:
+            print(f"[Auth][Login] User found: NO (identifier='{lookup_id}')")
+            fail_info = record_failed_login(db, lookup_id, None, now)
+            log_dev_auth_event("USER_NOT_FOUND", lookup_id, "No matching user document in db.users")
+            log_audit_action(
+                db=db,
+                user_id="SYSTEM",
+                user_role="SYSTEM",
+                action="LOGIN_FAILED",
+                event="login_failure",
+                resource="AUTH",
+                resource_id=lookup_id,
+                details=f"Failed login attempt for non-existent user {lookup_id}",
+            )
+            return jsonify({
+                "error": fail_info["detail"] if not fail_info["locked"] else "Too Many Requests",
+                **fail_info,
+            }), fail_info["status_code"]
+
+        user_role = (user.get("role") or "PATIENT").strip().upper()
+        print(f"[Auth][Login] User found: YES (id={user['_id']}, role={user_role})")
+
+        # 3. Verify role matches requested portal (patient / doctor / staff / admin)
+        role_matched = True
+        effective_role = user_role
+        if role and role not in ["", "ANY", "ALL", "UNIVERSAL"]:
+            if user_role == "ADMIN":
+                role_matched = True
+                effective_role = role
+            elif role == "STAFF":
+                role_matched = user_role in ["STAFF", "ADMIN"]
+                effective_role = "STAFF"
+            elif role == "DOCTOR":
+                role_matched = (user_role == "DOCTOR")
+                effective_role = "DOCTOR"
+            elif role == "PATIENT":
+                role_matched = (user_role == "PATIENT")
+                effective_role = "PATIENT"
+            elif role == "ADMIN":
+                role_matched = (user_role == "ADMIN")
+                effective_role = "ADMIN"
+            else:
+                role_matched = (user_role == role)
+                effective_role = user_role
+        else:
+            effective_role = user_role
+
+        print(f"[Auth][Login] Role matched: {'YES' if role_matched else 'NO'} (portal_role='{role}', actual_role='{user_role}', effective_role='{effective_role}')")
+        if not role_matched:
+            fail_info = record_failed_login(db, lookup_id, user, now)
+            log_dev_auth_event("ROLE_MISMATCH", lookup_id, f"User role {user_role} does not match requested portal role {role}")
+            log_audit_action(
+                db=db,
+                user_id=str(user["_id"]),
+                user_role=user_role,
+                action="LOGIN_FAILED",
+                event="login_failure",
+                resource="AUTH",
+                resource_id=str(user["_id"]),
+                details=f"Role mismatch on login attempt for portal {role}",
+            )
+            return jsonify({
+                "error": fail_info["detail"] if not fail_info["locked"] else "Too Many Requests",
+                **fail_info,
+            }), fail_info["status_code"]
+
+        # 4. Verify password hash
+        stored_hash = user.get("password_hash") or user.get("password")
+        pw_matched = verify_password(password, stored_hash)
+        print(f"[Auth][Login] Password check result: {'PASS' if pw_matched else 'FAIL'}")
+
+        if not pw_matched:
+            fail_info = record_failed_login(db, lookup_id, user, now)
+            log_dev_auth_event(
+                "ACCOUNT_LOCKED" if fail_info["locked"] else "PASSWORD_MISMATCH",
+                lookup_id,
+                f"Password check failed (locked={fail_info['locked']})",
+            )
+            log_audit_action(
+                db=db,
+                user_id=str(user["_id"]),
+                user_role=user_role,
+                action="ACCOUNT_LOCKED" if fail_info["locked"] else "LOGIN_FAILED",
+                event="login_failure",
+                resource="AUTH",
+                resource_id=str(user["_id"]),
+                details=f"Failed login attempt for {lookup_id}",
+            )
+            return jsonify({
+                "error": fail_info["detail"] if not fail_info["locked"] else "Too Many Requests",
+                **fail_info,
+            }), fail_info["status_code"]
+
+        # 5. Check account status after verifying password
+        account_status = (user.get("status") or "active").lower()
+        email = (user.get("email") or "").strip().lower()
+
+        is_account_unverified = (
+            user.get("is_verified") is False
+            or account_status == "unverified"
+            or not user.get("email_verified", True)
+        )
+        if is_account_unverified:
+            if user_role != "ADMIN":
+                log_dev_auth_event("ACCOUNT_NOT_VERIFIED", email, "Account is unverified; blocking login")
+                log_audit_action(
+                    db=db,
+                    user_id=str(user["_id"]),
+                    user_role=user_role,
+                    action="LOGIN_BLOCKED_UNVERIFIED",
+                    event="login_failure",
+                    resource="AUTH",
+                    resource_id=str(user["_id"]),
+                    details="Blocked login attempt for unverified account",
+                )
+                masked = mask_contact(email, user.get("phone") or "", prefer_phone=not is_email_lookup)
+                return jsonify({
+                    "error": "Your account is not verified yet. Please verify your email or phone with the OTP before signing in.",
+                    "code": "ACCOUNT_NOT_VERIFIED",
+                    "unverified": True,
+                    "can_resend_verification_otp": True,
+                    "masked_contact": masked,
+                    "email": email,
+                    "phone": user.get("phone"),
+                    "role": user_role,
+                    "user_id": str(user["_id"]),
+                    "detail": "Your account is not verified yet. Please verify your email or phone before signing in, or resend the verification OTP.",
+                }), 403
+
+        if account_status in ("pending_approval", "pending"):
+            log_dev_auth_event("ACCOUNT_PENDING_APPROVAL", lookup_id, "Account is pending administrator approval")
+            role_label = "doctor" if user_role == "DOCTOR" else ("staff" if user_role == "STAFF" else "account")
+            return jsonify({
+                "error": "Forbidden",
+                "code": "ACCOUNT_PENDING_APPROVAL",
+                "detail": f"Your {role_label} registration has been submitted and is currently pending approval by hospital administration. You will be able to sign in once approved.",
+            }), 403
+
+        if account_status == "rejected":
+            log_dev_auth_event("ACCOUNT_REJECTED", lookup_id, "Account registration has been rejected")
+            return jsonify({
+                "error": "Forbidden",
+                "code": "ACCOUNT_REJECTED",
+                "detail": "Your registration was reviewed and rejected by hospital administration. Please contact support@carebridge.ai for assistance.",
+            }), 403
+
+        if account_status == "invited":
+            log_dev_auth_event("ACCOUNT_INVITED", lookup_id, "Account has an invitation pending")
+            return jsonify({
+                "error": "Forbidden",
+                "code": "ACCOUNT_INVITED",
+                "detail": "This account was invited by administration. Please use the invitation link sent to your email to configure your credentials.",
+            }), 403
+
+        if account_status in ("inactive", "suspended"):
+            log_dev_auth_event("ACCOUNT_SUSPENDED", lookup_id, f"Account status is {account_status}")
+            return jsonify({
+                "error": "Forbidden",
+                "code": "ACCOUNT_SUSPENDED",
+                "detail": "This account has been suspended or deactivated. Please contact support@carebridge.ai.",
+            }), 403
+
+        if user.get("require_email_verification") is True:
+            log_dev_auth_event("EMAIL_NOT_VERIFIED", email, "Account requires email verification")
+            return jsonify({
+                "error": "Forbidden",
+                "code": "EMAIL_NOT_VERIFIED",
+                "unverified_email": email,
+                "detail": "Your email address has not been verified yet. Please check your inbox or resend the verification email.",
+            }), 403
+
+        # 6. Credentials & role verified! Reset failed counters, issue 6-digit OTP (do NOT return JWT yet)
+        reset_login_counters(db, user, now)
+
+        otp_payload = issue_login_otp(
+            db=db,
+            user=user,
+            effective_role=effective_role,
+            remember_me=remember_me,
+            login_via="email" if is_email_lookup else "phone",
+        )
+
+        log_audit_action(
+            db=db,
+            user_id=str(user["_id"]),
+            user_role=effective_role,
+            action="OTP_SENT",
+            event="otp_sent",
+            resource="AUTH",
+            resource_id=str(user["_id"]),
+            details=f"6-digit login OTP dispatched to {otp_payload['masked_contact']} for role {effective_role}",
+        )
+
+        print(f"[Auth][Login] Credentials valid -> OTP dispatched to {otp_payload['masked_contact']} (user_id={otp_payload['user_id']}, role={effective_role})")
+        return jsonify(otp_payload), 200
+    except Exception as exc:
+        traceback.print_exc()
+        current_app.logger.exception("Unhandled error in /api/auth/login: %s", exc)
+        return jsonify({
+            "error": "Unable to complete sign-in due to a server error. Please try again.",
+            "detail": "Unable to complete sign-in due to a server error. Please try again.",
+            "code": "SERVER_ERROR",
+        }), 500
 
 # ============================================================
 # 2FA VERIFICATION (ADMIN)
@@ -816,95 +1518,256 @@ def verify_admin_2fa():
     return attach_session_cookie(resp, access_token, remember_me=remember_me), 200
 
 # ============================================================
-# FORGOT & RESET PASSWORD
+# FORGOT & RESET PASSWORD (OTP VIA db.otps, NON-ENUMERATING)
 # ============================================================
 @auth_bp.route("/forgot-password", methods=["POST"])
 def forgot_password():
-    db = get_database()
-    data = request.get_json() or {}
-    email = data.get("email", "").strip().lower()
-    
-    if not email:
-        return jsonify({"error": "Validation Error", "detail": "Email is required"}), 400
-        
-    user = db.users.find_one({"email": email})
-    if user:
+    try:
+        db = get_database()
+        data = request.get_json(silent=True) or {}
+        raw_identifier = (data.get("identifier") or data.get("email") or data.get("phone") or "").strip()
+
+        rate_limited, rate_resp = check_auth_rate_limits(
+            request, identifier=raw_identifier or "anonymous", endpoint="forgot_password"
+        )
+        if rate_limited:
+            return rate_resp
+
+        if not raw_identifier:
+            return jsonify({
+                "error": "Email or phone number is required",
+                "detail": "Email or phone number is required",
+                "code": "VALIDATION_ERROR",
+            }), 400
+
+        user, is_email_lookup, _ = _find_user_by_identifier(db, raw_identifier)
+
+        if user:
+            otp_info = issue_password_reset_otp(
+                db=db,
+                user=user,
+                login_via="email" if is_email_lookup else "phone",
+            )
+            log_audit_action(
+                db=db,
+                user_id=str(user["_id"]),
+                user_role=(user.get("role") or "PATIENT").strip().upper(),
+                action="OTP_SENT",
+                event="otp_sent",
+                resource="AUTH",
+                resource_id=str(user["_id"]),
+                details=f"Password reset OTP dispatched to {otp_info['masked_contact']}",
+            )
+
+        # Uniform non-enumerating response: never reveal whether the account exists
+        return jsonify({
+            "message": "If this account exists, a 6-digit verification code was sent.",
+            "otp_required": True,
+            "requires_otp": True,
+            "cooldown_seconds": 30,
+            "expires_in_seconds": 300,
+        }), 200
+    except Exception as exc:
+        traceback.print_exc()
+        current_app.logger.exception("Unhandled error in /api/auth/forgot-password: %s", exc)
+        return jsonify({
+            "error": "Unable to process password reset request right now. Please try again.",
+            "detail": "Unable to process password reset request right now. Please try again.",
+            "code": "SERVER_ERROR",
+        }), 500
+
+
+@auth_bp.route("/verify-reset-otp", methods=["POST"])
+def verify_reset_otp():
+    """Verifies a 6-digit password reset OTP from db.otps and returns a temporary reset token."""
+    try:
+        db = get_database()
+        data = request.get_json(silent=True) or {}
+
+        raw_identifier = (data.get("identifier") or data.get("email") or data.get("phone") or "").strip()
+        candidate_otp = str(data.get("otp") or "").strip()
+
+        rate_limited, rate_resp = check_auth_rate_limits(
+            request, identifier=raw_identifier or "anonymous", endpoint="verify_reset_otp"
+        )
+        if rate_limited:
+            return rate_resp
+
+        if not raw_identifier:
+            return jsonify({
+                "error": "Email or phone number is required",
+                "detail": "Email or phone number is required",
+                "code": "VALIDATION_ERROR",
+            }), 400
+
+        if not candidate_otp or not re.match(r"^\d{6}$", candidate_otp):
+            return jsonify({
+                "error": "6-digit verification code is required",
+                "detail": "6-digit verification code is required",
+                "code": "VALIDATION_ERROR",
+            }), 400
+
+        user, _, _ = _find_user_by_identifier(db, raw_identifier)
+        if not user:
+            return jsonify({
+                "error": "Invalid or expired verification code.",
+                "detail": "Invalid or expired verification code.",
+                "code": "OTP_INVALID",
+            }), 400
+
+        success, err_code, err_msg, _, remaining = verify_otp_record(
+            db, user["_id"], candidate_otp, purpose="password_reset"
+        )
+        if not success:
+            audit_evt = "otp_lockout" if err_code == "OTP_MAX_ATTEMPTS" else "otp_failed"
+            log_audit_action(
+                db=db,
+                user_id=str(user["_id"]),
+                user_role=(user.get("role") or "PATIENT").strip().upper(),
+                action=audit_evt.upper(),
+                event=audit_evt,
+                resource="AUTH",
+                resource_id=str(user["_id"]),
+                details=f"Password reset OTP verification failed ({err_code})",
+            )
+            return jsonify({
+                "error": err_msg,
+                "detail": err_msg,
+                "code": err_code,
+                "remaining_attempts": remaining,
+            }), 400
+
         reset_token = secrets.token_urlsafe(32)
-        reset_expires = datetime.now(timezone.utc) + timedelta(hours=1)
-        
+        reset_expires = datetime.now(timezone.utc) + timedelta(minutes=15)
         db.users.update_one(
             {"_id": user["_id"]},
             {"$set": {
                 "reset_password_token": reset_token,
-                "reset_password_expires": reset_expires
-            }}
+                "reset_password_expires": reset_expires,
+            }},
         )
-        
-        send_password_reset_email(email, user.get("name", "User"), reset_token)
-        
-        log_audit_action(
-            db=db,
-            user_id=str(user["_id"]),
-            user_role=user.get("role", "PATIENT"),
-            action="PASSWORD_RESET_REQUESTED",
-            resource="AUTH",
-            resource_id=str(user["_id"]),
-            details=f"Password reset link generated and sent to {email}"
-        )
-        
-    # Prevent user enumeration by returning uniform success message
-    return jsonify({
-        "message": "If an account exists with that email address, password reset instructions have been sent."
-    }), 200
+
+        return jsonify({
+            "valid": True,
+            "reset_token": reset_token,
+            "token": reset_token,
+            "message": "Verification code confirmed! You can now set your new password.",
+        }), 200
+    except Exception as exc:
+        traceback.print_exc()
+        current_app.logger.exception("Unhandled error in /api/auth/verify-reset-otp: %s", exc)
+        return jsonify({
+            "error": "Unable to verify reset code due to a server error. Please try again.",
+            "detail": "Unable to verify reset code due to a server error. Please try again.",
+            "code": "SERVER_ERROR",
+        }), 500
+
 
 @auth_bp.route("/reset-password", methods=["POST"])
 def reset_password():
-    db = get_database()
-    data = request.get_json() or {}
-    
-    token = data.get("token", "").strip()
-    new_password = data.get("password", "")
-    
-    if not token or not new_password:
-        return jsonify({"error": "Validation Error", "detail": "Reset token and new password are required"}), 400
-        
-    is_valid_pw, pw_err = validate_strong_password(new_password)
-    if not is_valid_pw:
-        return jsonify({"error": "Validation Error", "detail": pw_err}), 400
-        
-    now = datetime.now(timezone.utc)
-    user = db.users.find_one({
-        "reset_password_token": token,
-        "reset_password_expires": {"$gt": now}
-    })
-    
-    if not user:
-        return jsonify({"error": "Bad Request", "detail": "Invalid or expired password reset link. Please request a new one."}), 400
-        
-    new_hash = hash_password(new_password)
-    db.users.update_one(
-        {"_id": user["_id"]},
-        {"$set": {
-            "password_hash": new_hash,
-            "reset_password_token": None,
-            "reset_password_expires": None,
-            "failed_login_attempts": 0,
-            "locked_until": None,
-            "updated_at": now
-        }}
-    )
-    
-    log_audit_action(
-        db=db,
-        user_id=str(user["_id"]),
-        user_role=user.get("role", "PATIENT"),
-        action="PASSWORD_RESET_COMPLETED",
-        resource="AUTH",
-        resource_id=str(user["_id"]),
-        details=f"User {user.get('email')} successfully reset their account password"
-    )
-    
-    return jsonify({"message": "Password reset successfully. You can now log in with your new password."}), 200
+    try:
+        db = get_database()
+        data = request.get_json(silent=True) or {}
+
+        token = (data.get("token") or data.get("reset_token") or "").strip()
+        otp = str(data.get("otp") or "").strip()
+        raw_identifier = (data.get("identifier") or data.get("email") or data.get("phone") or "").strip()
+        new_password = data.get("password") or ""
+
+        if not new_password:
+            return jsonify({
+                "error": "New password is required",
+                "detail": "New password is required",
+                "code": "VALIDATION_ERROR",
+            }), 400
+
+        if not token and not (otp and raw_identifier):
+            return jsonify({
+                "error": "Reset token or valid verification code is required",
+                "detail": "Reset token or valid verification code is required",
+                "code": "VALIDATION_ERROR",
+            }), 400
+
+        is_valid_pw, pw_err = validate_strong_password(new_password)
+        if not is_valid_pw:
+            return jsonify({
+                "error": pw_err,
+                "detail": pw_err,
+                "code": "WEAK_PASSWORD",
+            }), 400
+
+        now = datetime.now(timezone.utc)
+        user = None
+
+        if token:
+            user = db.users.find_one({
+                "reset_password_token": token,
+                "reset_password_expires": {"$gt": now},
+            })
+
+        if not user and otp and raw_identifier:
+            candidate_user, _, _ = _find_user_by_identifier(db, raw_identifier)
+            if candidate_user:
+                valid_otp, _, _, _, _ = verify_otp_record(
+                    db, candidate_user["_id"], otp, purpose="password_reset"
+                )
+                if valid_otp:
+                    user = candidate_user
+
+        if not user:
+            return jsonify({
+                "error": "Invalid or expired password reset credentials. Please request a new code.",
+                "detail": "Invalid or expired password reset credentials. Please request a new code.",
+                "code": "RESET_TOKEN_INVALID",
+            }), 400
+
+        new_hash = hash_password(new_password)
+        # Invalidate all existing JWT sessions by incrementing token_version and deleting all OTPs
+        db.users.update_one(
+            {"_id": user["_id"]},
+            {
+                "$set": {
+                    "password_hash": new_hash,
+                    "reset_password_token": None,
+                    "reset_password_expires": None,
+                    "otp_hash": None,
+                    "otp_salt": None,
+                    "otp_expires": None,
+                    "failed_login_attempts": 0,
+                    "locked_until": None,
+                    "password_changed_at": now,
+                    "updated_at": now,
+                },
+                "$inc": {"token_version": 1},
+            },
+        )
+        db.otps.delete_many({"user_id": user["_id"]})
+
+        log_audit_action(
+            db=db,
+            user_id=str(user["_id"]),
+            user_role=(user.get("role") or "PATIENT").strip().upper(),
+            action="PASSWORD_RESET",
+            event="password_reset",
+            resource="AUTH",
+            resource_id=str(user["_id"]),
+            details="Password successfully reset via OTP; prior sessions and OTPs invalidated",
+        )
+
+        resp = jsonify({
+            "message": "Password reset successfully. You can now sign in with your new password.",
+            "sessions_invalidated": True,
+        })
+        resp.delete_cookie("cb_access_token", path="/")
+        return resp, 200
+    except Exception as exc:
+        traceback.print_exc()
+        current_app.logger.exception("Unhandled error in /api/auth/reset-password: %s", exc)
+        return jsonify({
+            "error": "Unable to reset password due to a server error. Please try again.",
+            "detail": "Unable to reset password due to a server error. Please try again.",
+            "code": "SERVER_ERROR",
+        }), 500
 
 # ============================================================
 # EMAIL VERIFICATION

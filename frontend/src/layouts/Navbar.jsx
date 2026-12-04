@@ -205,11 +205,51 @@ function Navbar({ onMenuClick }) {
         } finally {
           setNotificationsLoading(false);
         }
+      } else if (user) {
+        // Patient role notifications
+        try {
+          setNotificationsLoading(true);
+          const patientId = user?.patient_id || user?.id;
+          const res = await api.get(`/notifications/?patient_id=${patientId}&limit=20`);
+          const items = Array.isArray(res.data) ? res.data : (res.data?.notifications || []);
+          const cleanItems = items.filter(isRealNotification);
+          setNotificationsList(cleanItems);
+          const unread = cleanItems.filter((n) => !n.is_read).length;
+          setUnreadCount(unread);
+        } catch {
+          setNotificationsList((prev) => prev.filter(isRealNotification));
+        } finally {
+          setNotificationsLoading(false);
+        }
       }
     } catch (err) {
       console.warn("Navbar background alert check:", err?.message);
     }
-  }, [isDoctor, isStaff]);
+  }, [isDoctor, isStaff, user]);
+
+  useEffect(() => {
+    // Listen for real-time critical alert events dispatched by live SSE
+    const handleCriticalAlertEvent = (e) => {
+      const detail = e.detail;
+      if (detail) {
+        const notifItem = {
+          id: `crit_${Date.now()}`,
+          _id: `crit_${Date.now()}`,
+          title: detail.title || "Critical Safety Threshold Breach",
+          message: detail.message || "A critical physiological parameter exceeded safe limits.",
+          notification_type: "CRITICAL_ALERT",
+          type: "CRITICAL_ALERT",
+          is_read: false,
+          created_at: detail.time || new Date().toISOString(),
+        };
+        setNotificationsList((prev) => [notifItem, ...prev]);
+        setUnreadCount((prev) => prev + 1);
+      }
+    };
+
+    window.addEventListener("carebridge:critical_alert", handleCriticalAlertEvent);
+    return () => window.removeEventListener("carebridge:critical_alert", handleCriticalAlertEvent);
+  }, []);
 
   useEffect(() => {
     loadAlertsAndNotifications();
@@ -483,7 +523,7 @@ function Navbar({ onMenuClick }) {
                   <div className="dropdown-empty-state">
                     <Sparkles size={24} className="text-muted" style={{ margin: "0 auto 8px" }} />
                     <p>You're all caught up!</p>
-                    <span style={{ fontSize: "11px", color: "#94a3b8" }}>No active unread clinical notifications.</span>
+                    <span style={{ fontSize: "11px", color:"#2B2B2B" }}>No active unread clinical notifications.</span>
                   </div>
                 )}
               </div>

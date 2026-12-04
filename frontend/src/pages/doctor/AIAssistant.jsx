@@ -1484,21 +1484,21 @@ export default function DoctorAIAssistant() {
               {kbActiveTab === "review_queue" && (
                 <div className="kb-review-queue-list">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-                    <p style={{ margin: 0, fontSize: "13px", color: "#94a3b8" }}>
+                    <p style={{ margin: 0, fontSize: "13px", color:"#2B2B2B" }}>
                       Entries awaiting senior physician sign-off before official deployment.
                     </p>
                     <button
                       type="button"
                       className="refresh-btn"
                       onClick={loadKbData}
-                      style={{ padding: "4px 10px", fontSize: "12px", background: "rgba(56, 189, 248, 0.1)", border: "1px solid rgba(56, 189, 248, 0.3)", color: "#38bdf8", borderRadius: "6px", cursor: "pointer" }}
+                      style={{ padding: "4px 10px", fontSize: "12px", background: "rgba(56, 189, 248, 0.1)", border: "1px solid rgba(56, 189, 248, 0.3)", color: "#277C99", borderRadius: "6px", cursor: "pointer" }}
                     >
                       <RefreshCw size={12} /> Refresh Queue
                     </button>
                   </div>
 
                   {reviewQueue.length === 0 ? (
-                    <div style={{ textAlign: "center", padding: "30px", color: "#64748b" }}>
+                    <div style={{ textAlign: "center", padding: "30px", color:"#2B2B2B" }}>
                       <CheckCircle2 size={32} style={{ color: "#34d399", marginBottom: "8px" }} />
                       <p>All knowledge base entries are peer-reviewed and approved!</p>
                     </div>
@@ -1509,24 +1509,24 @@ export default function DoctorAIAssistant() {
                           <div className="kb-cond-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                             <div>
                               <strong>{item.topic}</strong>
-                              <span className="kb-slug" style={{ marginLeft: "8px", fontSize: "11px", color: "#64748b" }}>ID: {item.id}</span>
-                              <span style={{ fontSize: "11px", color: "#38bdf8", marginLeft: "8px" }}>[{item.category}]</span>
+                              <span className="kb-slug" style={{ marginLeft: "8px", fontSize: "11px", color:"#2B2B2B" }}>ID: {item.id}</span>
+                              <span style={{ fontSize: "11px", color: "#277C99", marginLeft: "8px" }}>[{item.category}]</span>
                             </div>
                             <span className="kb-status-badge draft" style={{ background: "rgba(245, 158, 11, 0.15)", color: "#fbbf24", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "700" }}>
                               DRAFT
                             </span>
                           </div>
 
-                          <div style={{ marginTop: "8px", fontSize: "13px", color: "#cbd5e1" }}>
+                          <div style={{ marginTop: "8px", fontSize: "13px", color:"#2B2B2B" }}>
                             <strong>Clinical Assessment / Guidance:</strong>
-                            <p style={{ margin: "4px 0", color: "#94a3b8" }}>
+                            <p style={{ margin: "4px 0", color:"#2B2B2B" }}>
                               {item.doctor_answer?.assessment || item.summary || (Array.isArray(item.patient_answer) ? item.patient_answer[0] : item.patient_answer)}
                             </p>
                           </div>
 
-                          <div className="kb-aliases-tags" style={{ marginTop: "6px", fontSize: "12px", color: "#64748b" }}>
+                          <div className="kb-aliases-tags" style={{ marginTop: "6px", fontSize: "12px", color:"#2B2B2B" }}>
                             <span>Source: </span>
-                            <span style={{ color: "#93c5fd" }}>{item.source}</span>
+                            <span style={{ color: "#277C99" }}>{item.source}</span>
                           </div>
 
                           <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "10px" }}>

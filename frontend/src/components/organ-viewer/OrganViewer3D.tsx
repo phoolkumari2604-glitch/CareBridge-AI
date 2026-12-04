@@ -58,7 +58,7 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
         minHeight: "480px",
         height: "520px",
         maxHeight: "680px",
-        backgroundColor: "#030712",
+        backgroundColor: "#FFFFFF",
         borderRadius: "16px",
         border: "1px solid rgba(148, 163, 184, 0.14)",
         boxShadow: "0 12px 36px rgba(0, 0, 0, 0.5)",
@@ -145,7 +145,7 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
               borderRadius: "9999px",
               fontSize: "0.75rem",
               fontWeight: 600,
-              color: "#f8fafc",
+              color:"#2B2B2B",
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.4)",
             }}
           >
@@ -154,15 +154,15 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
                 width: "8px",
                 height: "8px",
                 borderRadius: "50%",
-                backgroundColor: "#38bdf8",
-                boxShadow: "0 0 8px #38bdf8",
+                backgroundColor: "#277C99",
+                boxShadow: "0 0 8px #277C99",
               }}
             />
             <span style={{ fontWeight: 700 }}>
               {organ === "lungs" ? "Lungs" : "Heart"}
             </span>
             <span style={{ color: "rgba(148, 163, 184, 0.4)" }}>·</span>
-            <span style={{ color: "#94a3b8", fontSize: "0.74rem" }}>
+            <span style={{ color:"#2B2B2B", fontSize: "0.74rem" }}>
               {organ === "lungs" ? "Respiratory Vitality" : "Cardiovascular Vitality"}
             </span>
           </div>
@@ -180,11 +180,11 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
               borderRadius: "9999px",
               fontSize: "0.72rem",
               fontWeight: 700,
-              color: "#38bdf8",
+              color: "#277C99",
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.4)",
             }}
           >
-            <Wind size={12} style={{ color: "#38bdf8" }} />
+            <Wind size={12} style={{ color: "#277C99" }} />
             <span>Breathing {respRate}/min</span>
           </div>
         </div>
@@ -211,7 +211,7 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
             style={{
               background: "transparent",
               border: "none",
-              color: "#94a3b8",
+              color:"#2B2B2B",
               cursor: "pointer",
               padding: "4px",
               display: "flex",
@@ -227,7 +227,7 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
             style={{
               fontSize: "0.74rem",
               fontWeight: 700,
-              color: "#38bdf8",
+              color: "#277C99",
               display: "inline-flex",
               alignItems: "center",
               padding: "0 4px",
@@ -247,7 +247,7 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
             style={{
               background: "transparent",
               border: "none",
-              color: "#94a3b8",
+              color:"#2B2B2B",
               cursor: "pointer",
               padding: "4px",
               display: "flex",
@@ -270,7 +270,7 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
               gap: "4px",
               background: "rgba(56, 189, 248, 0.12)",
               border: "1px solid rgba(56, 189, 248, 0.25)",
-              color: "#38bdf8",
+              color: "#277C99",
               cursor: "pointer",
               padding: "3px 8px",
               borderRadius: "9999px",
@@ -306,7 +306,7 @@ export const OrganViewer3D: React.FC<OrganViewer3DProps> = ({
             padding: "4px 10px",
             borderRadius: "6px",
             border: "1px solid rgba(148, 163, 184, 0.12)",
-            color: "#94a3b8",
+            color:"#2B2B2B",
             fontSize: "0.72rem",
             pointerEvents: "auto",
           }}

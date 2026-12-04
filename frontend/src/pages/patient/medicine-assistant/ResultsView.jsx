@@ -51,7 +51,7 @@ export default function ResultsView({
     if (r.includes("pregnancy") || r.includes("trimester") || r.includes("fetal")) return { layer: "Pregnancy / Nursing", icon: "pregnancy", color: "#ec4899" };
     if (r.includes("banned") || r.includes("cdsco") || r.includes("prohibited")) return { layer: "CDSCO Ban", icon: "banned", color: "#ef4444" };
     if (r.includes("ulcer") || r.includes("kidney") || r.includes("liver") || r.includes("contraindicat")) return { layer: "Chronic Condition", icon: "condition", color: "#eab308" };
-    return { layer: "Safety Guardrail", icon: "general", color: "#94a3b8" };
+    return { layer: "Safety Guardrail", icon: "general", color:"#2B2B2B" };
   };
 
   // Generate & Download PDF Report

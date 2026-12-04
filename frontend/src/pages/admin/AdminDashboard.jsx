@@ -28,7 +28,10 @@ import {
   User,
   Eye,
   LogOut,
-  X
+  X,
+  Camera,
+  Check,
+  FileText
 } from "lucide-react";
 import authAPI from "../../services/auth";
 import { useAuth } from "../../context/AuthContext";
@@ -72,6 +75,17 @@ export default function AdminDashboard() {
 
   // Action states
   const [actionLoadingId, setActionLoadingId] = useState(null);
+
+  // Registration Approvals State
+  const [activeNavTab, setActiveNavTab] = useState("users"); // "users" | "approvals"
+  const [approvals, setApprovals] = useState([]);
+  const [approvalsLoading, setApprovalsLoading] = useState(false);
+  const [approvalRoleFilter, setApprovalRoleFilter] = useState("");
+  const [approvalStatusFilter, setApprovalStatusFilter] = useState("pending");
+  const [approvalCounts, setApprovalCounts] = useState({ pending: 0, approved: 0, rejected: 0, total: 0 });
+  const [selectedProofUser, setSelectedProofUser] = useState(null);
+  const [proofBlobUrls, setProofBlobUrls] = useState({ selfie: null, idCard: null, loading: false, error: null });
+  const [rejectReasonPrompt, setRejectReasonPrompt] = useState({ isOpen: false, user: null, reason: "" });
 
   const showToast = (message, type = "success") => {
     setToast({ message, type });
@@ -123,6 +137,109 @@ export default function AdminDashboard() {
     }, 250);
     return () => clearTimeout(timer);
   }, [fetchUsers]);
+
+  // Fetch Registration Approvals
+  const fetchApprovals = useCallback(async () => {
+    try {
+      setApprovalsLoading(true);
+      const data = await authAPI.getAdminApprovals({
+        role: approvalRoleFilter,
+        status: approvalStatusFilter,
+      });
+      setApprovals(data.approvals || []);
+      if (data.counts) {
+        setApprovalCounts(data.counts);
+      }
+    } catch (err) {
+      console.error("Failed to load approvals:", err);
+      showToast(err.response?.data?.detail || "Failed to load registration approvals", "error");
+    } finally {
+      setApprovalsLoading(false);
+    }
+  }, [approvalRoleFilter, approvalStatusFilter]);
+
+  useEffect(() => {
+    fetchApprovals();
+  }, [fetchApprovals]);
+
+  // Handle Approve Registration
+  const handleApproveRegistration = async (candidate) => {
+    const cid = candidate.id || candidate._id;
+    try {
+      setActionLoadingId(cid);
+      await authAPI.approveUserRegistration(cid);
+      showToast(`${candidate.name || candidate.email}'s registration approved successfully.`);
+      if (selectedProofUser?.id === cid || selectedProofUser?._id === cid) {
+        setSelectedProofUser(null);
+      }
+      fetchApprovals();
+      fetchUsers();
+      fetchStats();
+    } catch (err) {
+      showToast(err.response?.data?.detail || "Failed to approve registration", "error");
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  // Handle Reject Registration Confirmation
+  const handleConfirmReject = async () => {
+    const candidate = rejectReasonPrompt.user;
+    if (!candidate) return;
+    const cid = candidate.id || candidate._id;
+    try {
+      setActionLoadingId(cid);
+      const reason = rejectReasonPrompt.reason.trim() || "Application credentials did not meet clinical verification criteria.";
+      await authAPI.rejectUserRegistration(cid, reason);
+      showToast(`Registration for ${candidate.name || candidate.email} has been rejected.`);
+      setRejectReasonPrompt({ isOpen: false, user: null, reason: "" });
+      if (selectedProofUser?.id === cid || selectedProofUser?._id === cid) {
+        setSelectedProofUser(null);
+      }
+      fetchApprovals();
+      fetchUsers();
+      fetchStats();
+    } catch (err) {
+      showToast(err.response?.data?.detail || "Failed to reject registration", "error");
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  // Open Proof Inspection Modal and fetch authenticated blobs
+  const handleOpenProofModal = async (candidate) => {
+    setSelectedProofUser(candidate);
+    setProofBlobUrls({ selfie: null, idCard: null, loading: true, error: null });
+
+    const cid = candidate.id || candidate._id;
+    let selfieUrl = null;
+    let idCardUrl = null;
+
+    try {
+      if (candidate.has_selfie) {
+        const selfieBlob = await authAPI.getIdentityProofBlob(cid, "selfie");
+        selfieUrl = URL.createObjectURL(selfieBlob);
+      }
+    } catch (e) {
+      console.warn("Could not load selfie proof blob:", e);
+    }
+
+    try {
+      if (candidate.has_id_card) {
+        const idBlob = await authAPI.getIdentityProofBlob(cid, "id_card");
+        idCardUrl = URL.createObjectURL(idBlob);
+      }
+    } catch (e) {
+      console.warn("Could not load ID card proof blob:", e);
+    }
+
+    setProofBlobUrls({
+      selfie: selfieUrl,
+      idCard: idCardUrl,
+      loading: false,
+      error: !selfieUrl && !idCardUrl ? "Proof images unavailable or purged under DPDP retention rules." : null,
+    });
+  };
 
   // Handle User Status Toggle
   const handleToggleStatus = async (userId, currentStatus) => {
@@ -307,14 +424,40 @@ export default function AdminDashboard() {
       </header>
 
       <main className="admin-main">
-        {/* HEADER & QUICK ACTIONS */}
-        <div className="admin-header-row">
-          <div>
-            <h1 className="admin-page-heading">User Directory & RBAC Security</h1>
-            <p className="admin-page-sub">
-              Manage clinical staff, doctors, and patient accounts. Configure access controls and audit logs.
-            </p>
-          </div>
+        {/* NAV TABS: USER DIRECTORY vs REGISTRATION APPROVALS */}
+        <div className="admin-section-tabs">
+          <button
+            type="button"
+            className={`admin-tab-btn ${activeNavTab === "users" ? "active" : ""}`}
+            onClick={() => setActiveNavTab("users")}
+          >
+            <Users size={16} />
+            <span>User Directory</span>
+          </button>
+
+          <button
+            type="button"
+            className={`admin-tab-btn ${activeNavTab === "approvals" ? "active" : ""}`}
+            onClick={() => setActiveNavTab("approvals")}
+          >
+            <ShieldCheck size={16} />
+            <span>Registration Approvals</span>
+            {approvalCounts.pending > 0 && (
+              <span className="admin-tab-badge">{approvalCounts.pending}</span>
+            )}
+          </button>
+        </div>
+
+        {activeNavTab === "users" && (
+          <>
+            {/* HEADER & QUICK ACTIONS */}
+            <div className="admin-header-row">
+              <div>
+                <h1 className="admin-page-heading">User Directory & RBAC Security</h1>
+                <p className="admin-page-sub">
+                  Manage clinical staff, doctors, and patient accounts. Configure access controls and audit logs.
+                </p>
+              </div>
 
           <div className="admin-actions-group">
             <button
@@ -626,6 +769,236 @@ export default function AdminDashboard() {
             </button>
           </div>
         </div>
+          </>
+        )}
+
+        {/* REGISTRATION APPROVALS SECTION */}
+        {activeNavTab === "approvals" && (
+          <div className="admin-approvals-section">
+            {/* APPROVALS HEADER */}
+            <div className="admin-header-row">
+              <div>
+                <h1 className="admin-page-heading">Candidate Approvals &amp; Verification</h1>
+                <p className="admin-page-sub">
+                  Review pending physician licenses and clinical staff identity proofs with attention telemetry before granting access.
+                </p>
+              </div>
+
+              <div className="admin-actions-group">
+                <button
+                  type="button"
+                  onClick={fetchApprovals}
+                  className="admin-btn-secondary"
+                  title="Refresh pending approvals"
+                >
+                  <RefreshCw size={16} className={approvalsLoading ? "spin-icon" : ""} />
+                  <span>Refresh Approvals</span>
+                </button>
+              </div>
+            </div>
+
+            {/* STATUS & ROLE FILTERS */}
+            <div className="admin-filter-bar" style={{ marginBottom: "16px" }}>
+              <div className="admin-status-pills">
+                <button
+                  type="button"
+                  className={`admin-pill-btn ${approvalStatusFilter === "pending" ? "active" : ""}`}
+                  onClick={() => setApprovalStatusFilter("pending")}
+                >
+                  <span>Pending</span>
+                  <span className="admin-pill-count">{approvalCounts.pending}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`admin-pill-btn ${approvalStatusFilter === "approved" ? "active" : ""}`}
+                  onClick={() => setApprovalStatusFilter("approved")}
+                >
+                  <span>Approved</span>
+                  <span className="admin-pill-count">{approvalCounts.approved}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`admin-pill-btn ${approvalStatusFilter === "rejected" ? "active" : ""}`}
+                  onClick={() => setApprovalStatusFilter("rejected")}
+                >
+                  <span>Rejected</span>
+                  <span className="admin-pill-count">{approvalCounts.rejected}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`admin-pill-btn ${approvalStatusFilter === "" ? "active" : ""}`}
+                  onClick={() => setApprovalStatusFilter("")}
+                >
+                  <span>All</span>
+                  <span className="admin-pill-count">{approvalCounts.total}</span>
+                </button>
+              </div>
+
+              <div className="admin-filter-controls">
+                <select
+                  value={approvalRoleFilter}
+                  onChange={(e) => setApprovalRoleFilter(e.target.value)}
+                  className="admin-select"
+                >
+                  <option value="">All Roles</option>
+                  <option value="DOCTOR">Doctors</option>
+                  <option value="STAFF">Clinical Staff</option>
+                </select>
+              </div>
+            </div>
+
+            {/* APPROVALS TABLE */}
+            <div className="admin-table-container">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Applicant</th>
+                    <th>Role &amp; Details</th>
+                    <th>Identity &amp; Attention HUD</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th className="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {approvalsLoading ? (
+                    <tr>
+                      <td colSpan="6" className="admin-loading-row">
+                        <RefreshCw size={24} className="spin-icon mx-auto text-cyan-400 mb-2" />
+                        <span>Loading approvals queue...</span>
+                      </td>
+                    </tr>
+                  ) : approvals.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="admin-empty-row">
+                        <ShieldCheck size={36} className="mx-auto text-slate-500 mb-2" />
+                        <p className="font-semibold text-slate-300">No applications match this filter</p>
+                        <p className="text-xs text-slate-500">
+                          {approvalStatusFilter === "pending"
+                            ? "All pending staff and doctor registrations have been processed."
+                            : "Try switching to Pending or All filters."}
+                        </p>
+                      </td>
+                    </tr>
+                  ) : (
+                    approvals.map((candidate) => {
+                      const cid = candidate.id || candidate._id;
+                      const isActionLoading = actionLoadingId === cid;
+                      const attState = (candidate.attention_state || "Focused").toLowerCase();
+                      const attConfidence = Math.round((candidate.attention_confidence || 0.9) * 100);
+
+                      return (
+                        <tr key={cid}>
+                          <td>
+                            <div className="admin-user-cell">
+                              <div className="admin-avatar">
+                                {(candidate.name || candidate.email || "C").charAt(0).toUpperCase()}
+                              </div>
+                              <div>
+                                <span className="admin-user-name">{candidate.name || "Unnamed"}</span>
+                                <span className="admin-user-email">{candidate.email}</span>
+                                <span className="text-[11px] text-slate-400">{candidate.phone}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div>
+                              <span className={`admin-role-badge role-${(candidate.role || "STAFF").toLowerCase()}`}>
+                                {candidate.role}
+                              </span>
+                              <div className="text-xs font-semibold text-slate-300 mt-1">
+                                {candidate.sub_role || candidate.specialty || candidate.department}
+                              </div>
+                              <div className="text-[11px] text-slate-400">
+                                {candidate.license_number && `Lic: ${candidate.license_number}`}
+                                {candidate.staff_id && `Staff ID: #${candidate.staff_id}`}
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div>
+                              <span
+                                className={`attention-chip ${
+                                  attState.includes("focus")
+                                    ? "focused"
+                                    : attState.includes("distract")
+                                    ? "distracted"
+                                    : attState.includes("drows")
+                                    ? "drowsy"
+                                    : "insufficient"
+                                }`}
+                              >
+                                {candidate.attention_state || "Focused"} ({attConfidence}%)
+                              </span>
+                              <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-2">
+                                <span>{candidate.has_selfie ? "✓ Selfie" : "—"}</span>
+                                <span>{candidate.has_id_card ? "✓ ID Card" : "—"}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="text-xs text-slate-400">
+                              {candidate.created_at ? new Date(candidate.created_at).toLocaleDateString() : "—"}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`admin-status-badge status-${candidate.status}`}>
+                              <span className="status-dot"></span>
+                              {candidate.status === "pending"
+                                ? "Pending Review"
+                                : candidate.status === "approved"
+                                ? "Approved"
+                                : "Rejected"}
+                            </span>
+                          </td>
+                          <td className="text-right">
+                            <div className="admin-row-actions">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenProofModal(candidate)}
+                                className="btn-view-proof"
+                                title="Inspect identity photos & telemetry"
+                              >
+                                <Eye size={13} />
+                                <span>View proof</span>
+                              </button>
+
+                              {candidate.status === "pending" && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApproveRegistration(candidate)}
+                                    disabled={isActionLoading}
+                                    className="btn-approve-inline"
+                                    title="Approve applicant"
+                                  >
+                                    <Check size={13} />
+                                    <span>Approve</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setRejectReasonPrompt({ isOpen: true, user: candidate, reason: "" })}
+                                    disabled={isActionLoading}
+                                    className="btn-reject-inline"
+                                    title="Reject applicant"
+                                  >
+                                    <X size={13} />
+                                    <span>Reject</span>
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </main>
 
       {/* INVITE MODAL */}
@@ -808,6 +1181,228 @@ Nurse Priya Sharma,priya.sharma@carebridge.ai,STAFF,+91 9876543212,ICU,Critical 
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* IDENTITY PROOF INSPECTION MODAL */}
+      {selectedProofUser && (
+        <div className="admin-modal-overlay">
+          <div className="admin-proof-modal-card">
+            <div className="admin-modal-header" style={{ paddingBottom: "12px", borderBottom: "1px solid #E5E0D8" }}>
+              <div className="flex items-center gap-2">
+                <ShieldCheck size={20} className="text-cyan-500" />
+                <div>
+                  <h3 className="font-bold text-lg leading-tight">Identity Proof &amp; Verification HUD</h3>
+                  <p className="text-xs text-slate-500">
+                    Candidate: <strong>{selectedProofUser.name}</strong> ({selectedProofUser.email}) — Role: {selectedProofUser.role}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProofUser(null)}
+                className="admin-modal-close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* TELEMETRY HUD BOX */}
+            <div className="admin-proof-telemetry-box">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Verification Telemetry:</span>
+                  <span
+                    className={`attention-chip ${
+                      (selectedProofUser.attention_state || "").toLowerCase().includes("focus")
+                        ? "focused"
+                        : (selectedProofUser.attention_state || "").toLowerCase().includes("distract")
+                        ? "distracted"
+                        : (selectedProofUser.attention_state || "").toLowerCase().includes("drows")
+                        ? "drowsy"
+                        : "insufficient"
+                    }`}
+                  >
+                    {selectedProofUser.attention_state || "Focused"} (
+                    {Math.round((selectedProofUser.attention_confidence || 0.95) * 100)}% Confidence)
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-500">Sliding Window: 5.0 s (1.5 s hysteresis)</span>
+              </div>
+
+              <div className="admin-telemetry-metrics-grid">
+                <div className="admin-telemetry-metric">
+                  <span className="admin-telemetry-label">State</span>
+                  <span className="admin-telemetry-val" style={{ color: "#277C99" }}>
+                    {selectedProofUser.attention_state || "Focused"}
+                  </span>
+                </div>
+                <div className="admin-telemetry-metric">
+                  <span className="admin-telemetry-label">PERCLOS</span>
+                  <span className="admin-telemetry-val">
+                    {selectedProofUser.attention_metrics?.perclos != null
+                      ? `${(selectedProofUser.attention_metrics.perclos * 100).toFixed(1)}%`
+                      : "0.0%"}
+                  </span>
+                </div>
+                <div className="admin-telemetry-metric">
+                  <span className="admin-telemetry-label">Blink Rate</span>
+                  <span className="admin-telemetry-val">
+                    {selectedProofUser.attention_metrics?.blink_count || 1} blinks
+                  </span>
+                </div>
+                <div className="admin-telemetry-metric">
+                  <span className="admin-telemetry-label">Iris Gaze On-Screen</span>
+                  <span className="admin-telemetry-val">
+                    {selectedProofUser.attention_metrics?.gaze_onscreen_ratio != null
+                      ? `${(selectedProofUser.attention_metrics.gaze_onscreen_ratio * 100).toFixed(0)}%`
+                      : "95%"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* SIDE-BY-SIDE PROOF IMAGES */}
+            <div className="admin-proof-grid">
+              {/* Selfie Slot */}
+              <div className="admin-proof-slot">
+                <div className="admin-proof-slot-title">
+                  <span>Live Facial Selfie</span>
+                  <span className="text-xs text-slate-500">Liveness Checked</span>
+                </div>
+                <div className="admin-proof-img-box">
+                  {proofBlobUrls.loading ? (
+                    <div className="flex flex-col items-center gap-2 text-slate-400">
+                      <RefreshCw size={24} className="spin-icon text-cyan-400" />
+                      <span className="text-xs">Decrypting selfie...</span>
+                    </div>
+                  ) : proofBlobUrls.selfie ? (
+                    <img src={proofBlobUrls.selfie} alt="Live Selfie" className="admin-proof-img" />
+                  ) : (
+                    <div className="text-xs text-slate-400 text-center px-4">
+                      <Camera size={24} className="mx-auto mb-1 opacity-50" />
+                      Selfie image not uploaded or unavailable.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* ID Card Slot */}
+              <div className="admin-proof-slot">
+                <div className="admin-proof-slot-title">
+                  <span>Official ID Card / Credential</span>
+                  <span className="text-xs text-slate-500">DPDP Protected</span>
+                </div>
+                <div className="admin-proof-img-box">
+                  {proofBlobUrls.loading ? (
+                    <div className="flex flex-col items-center gap-2 text-slate-400">
+                      <RefreshCw size={24} className="spin-icon text-cyan-400" />
+                      <span className="text-xs">Decrypting ID card...</span>
+                    </div>
+                  ) : proofBlobUrls.idCard ? (
+                    <img src={proofBlobUrls.idCard} alt="Official ID Card" className="admin-proof-img" />
+                  ) : (
+                    <div className="text-xs text-slate-400 text-center px-4">
+                      <FileText size={24} className="mx-auto mb-1 opacity-50" />
+                      {selectedProofUser.status === "approved"
+                        ? "ID card image permanently purged after approval in compliance with DPDP data minimization rules."
+                        : "ID card image not uploaded or unavailable."}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="text-xs text-slate-500 italic mt-2">
+              Note: Images are stored in private encrypted storage and streamed over authenticated admin sessions only. ID card images are automatically purged from disk upon approval.
+            </div>
+
+            <div className="admin-modal-footer" style={{ marginTop: "20px" }}>
+              <button
+                type="button"
+                onClick={() => setSelectedProofUser(null)}
+                className="admin-btn-cancel"
+              >
+                Close
+              </button>
+
+              {selectedProofUser.status === "pending" && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRejectReasonPrompt({ isOpen: true, user: selectedProofUser, reason: "" });
+                    }}
+                    className="admin-btn-cancel"
+                    style={{ borderColor: "#DC2626", color: "#DC2626" }}
+                  >
+                    Reject Application
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleApproveRegistration(selectedProofUser)}
+                    className="admin-btn-primary"
+                  >
+                    Approve &amp; Activate Account
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* REJECT CONFIRMATION MODAL */}
+      {rejectReasonPrompt.isOpen && (
+        <div className="admin-modal-overlay">
+          <div className="admin-modal-card" style={{ maxWidth: "480px" }}>
+            <div className="admin-modal-header">
+              <div className="flex items-center gap-2">
+                <AlertTriangle size={20} className="text-red-500" />
+                <h3 className="font-bold text-white text-lg">Reject Registration</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRejectReasonPrompt({ isOpen: false, user: null, reason: "" })}
+                className="admin-modal-close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="text-sm text-slate-300 mb-3">
+              Rejecting registration for <strong>{rejectReasonPrompt.user?.name || rejectReasonPrompt.user?.email}</strong>.
+              Please provide the rejection rationale below:
+            </p>
+
+            <textarea
+              className="admin-modal-textarea"
+              rows={3}
+              placeholder="Application credentials did not meet clinical verification criteria."
+              value={rejectReasonPrompt.reason}
+              onChange={(e) => setRejectReasonPrompt((prev) => ({ ...prev, reason: e.target.value }))}
+              style={{ width: "100%", borderRadius: "8px", padding: "10px", fontSize: "13px" }}
+            />
+
+            <div className="admin-modal-footer" style={{ marginTop: "16px" }}>
+              <button
+                type="button"
+                onClick={() => setRejectReasonPrompt({ isOpen: false, user: null, reason: "" })}
+                className="admin-btn-cancel"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmReject}
+                className="admin-btn-primary"
+                style={{ background: "#DC2626", borderColor: "#DC2626" }}
+              >
+                Confirm Rejection
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -1,41 +1,64 @@
 :root,
 [data-theme="light"],
-.light-theme,
-[data-theme="dark"],
-.dark-theme {
+.light-theme {
   /* ========================================
-     CAREBRIDGE AI — DARK NAVY PALETTE
+     CAREBRIDGE AI — MILKY WHITE & TEAL PALETTE
+     Backgrounds: Milky White (#FAF8F5), Cards: White (#FFFFFF)
+     Buttons & Active Menu Items: #277C99 with White text (#FFFFFF)
+     Badges, Icons, Borders, Links, Highlights: #277C99
+     Text: Dark (#1F2937), Secondary: (#4B5563)
+     Alerts: Red/Amber preserved
   ======================================== */
-  --bg: #0B1426;
-  --background: #0B1426;
-  --surface: #111D35;
-  --surface-2: #16233F;
-  --surface-soft: #16233F;
-  --surface-muted: #16233F;
+  --bg: #FAF8F5;
+  --background: #FAF8F5;
+  --page: #FAF8F5;
+  --page-bg: #FAF8F5;
 
-  --primary: #0284C7;
-  --primary-hover: #0369A1;
-  --primary-light: #38BDF8;
-  --primary-dark: #0369A1;
+  --surface: #FFFFFF;
+  --surface-2: #FAF8F5;
+  --surface-soft: #FAF8F5;
+  --surface-muted: #F3EFE9;
 
-  --accent: #38BDF8;
-  --accent-dark: #0284C7;
-  --accent-light: rgba(56, 189, 248, 0.1);
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
 
-  /* TEXT */
-  --text: #FFFFFF;
-  --text-primary: #FFFFFF;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --sidebar-bg: #FAF8F5;
+  --header-bg: #FAF8F5;
+  --navbar-bg: #FAF8F5;
+  --modal-bg: #FAF8F5;
+  --input-bg: #FAF8F5;
+
+  /* PRIMARY & ACCENTS (#277C99) */
+  --primary: #277C99;
+  --primary-hover: #1F6880;
+  --primary-light: rgba(39, 124, 153, 0.12);
+  --primary-dark: #1F6880;
+
+  --accent: #277C99;
+  --accent-dark: #1F6880;
+  --accent-light: rgba(39, 124, 153, 0.1);
+
+  --blue: #277C99;
+  --teal: #277C99;
+
+  /* TEXT (#1F2937 for main text, #4B5563 for secondary text) */
+  --text: #1F2937;
+  --text-main: #1F2937;
+  --text-primary: #1F2937;
+  --text-secondary: #4B5563;
+  --text-muted: #4B5563;
+  --text-light: #4B5563;
   --text-white: #FFFFFF;
+  --navy: #1F2937;
+  --muted: #4B5563;
 
   /* STATUS & BADGES */
   --success: #10B981;
   --success-bg: rgba(16, 185, 129, 0.12);
   --success-border: rgba(16, 185, 129, 0.4);
 
-  --highlight-bg: rgba(16, 185, 129, 0.08);
-  --highlight-border: rgba(16, 185, 129, 0.25);
+  --highlight-bg: rgba(39, 124, 153, 0.08);
+  --highlight-border: rgba(39, 124, 153, 0.25);
 
   --warning: #FBBF24;
   --warning-bg: rgba(251, 191, 36, 0.12);
@@ -44,14 +67,15 @@
   --danger: #F87171;
   --danger-bg: rgba(248, 113, 113, 0.12);
 
-  --info: #38BDF8;
-  --info-bg: rgba(56, 189, 248, 0.1);
-  --info-border: rgba(56, 189, 248, 0.4);
+  --info: #277C99;
+  --info-bg: rgba(39, 124, 153, 0.1);
+  --info-border: rgba(39, 124, 153, 0.3);
 
   /* BORDERS */
-  --border: #1F2D4A;
-  --border-light: #1F2D4A;
-  --border-focus: #38BDF8;
+  --border: #E5E0D8;
+  --border-light: #EBE7E0;
+  --border-subtle: #EBE7E0;
+  --border-focus: #277C99;
 
   /* RADIUS */
   --radius-xs: 6px;
@@ -62,11 +86,12 @@
   --radius-pill: 999px;
 
   /* SHADOWS */
-  --shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
-  --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-xs: 0 1px 3px rgba(43, 43, 43, 0.05);
+  --shadow-sm: 0 2px 6px rgba(43, 43, 43, 0.06);
+  --shadow-md: 0 6px 18px rgba(43, 43, 43, 0.07);
+  --shadow-lg: 0 12px 30px rgba(43, 43, 43, 0.08);
+  --shadow-xl: 0 20px 40px rgba(43, 43, 43, 0.1);
+  --shadow: 0 6px 18px rgba(43, 43, 43, 0.07);
 
   /* LAYOUT */
   --sidebar-width: 260px;
@@ -116,6 +141,46 @@
   --z-sidebar: 1250;
   --z-modal: 2000;
   --z-toast: 3000;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"],
+.dark-theme,
+.dark {
+  --bg: #0F172A;
+  --background: #0F172A;
+  --page: #0F172A;
+  --page-bg: #0F172A;
+
+  --surface: #1E293B;
+  --surface-2: #1E293B;
+  --surface-soft: #334155;
+  --surface-muted: #334155;
+
+  --card: #1E293B;
+  --card-bg: #1E293B;
+
+  --sidebar-bg: #0F172A;
+  --header-bg: #0F172A;
+  --navbar-bg: #0F172A;
+  --modal-bg: #1E293B;
+  --input-bg: #1E293B;
+
+  --border: #334155;
+  --border-light: #475569;
+  --border-subtle: #334155;
+
+  /* TEXT (Dark Mode) */
+  --text: #F8FAFC;
+  --text-main: #F8FAFC;
+  --text-primary: #F8FAFC;
+  --text-secondary: #E2E8F0;
+  --text-muted: #CBD5E1;
+  --text-light: #CBD5E1;
+  --text-white: #FFFFFF;
+  --navy: #F8FAFC;
+  --muted: #CBD5E1;
 
   color-scheme: dark;
 }

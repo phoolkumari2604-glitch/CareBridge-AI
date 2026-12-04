@@ -461,7 +461,7 @@ function DoctorDashboard() {
   const focusedStatus = focusedPid ? getPatientClinicalStatus(focusedPid) : { status: "stable", label: "Stable", reason: "Baseline" };
 
   // Generate SVG Sparkline helper
-  const renderSparkline = (dataPoints, color = "#0284c7") => {
+  const renderSparkline = (dataPoints, color = "#277C99") => {
     if (!dataPoints || dataPoints.length < 2) {
       // Gentle mock curve placeholder based on single point
       return (
@@ -1017,7 +1017,7 @@ function DoctorDashboard() {
                         <div className="vital-sparkline-wrap">
                           {renderSparkline(
                             focusedVitalsHistory.map((v) => v.systolic_bp).filter(Boolean),
-                            "#0284c7"
+                            "#277C99"
                           )}
                         </div>
 
@@ -1060,7 +1060,7 @@ function DoctorDashboard() {
                         <div className="vital-sparkline-wrap">
                           {renderSparkline(
                             focusedVitalsHistory.map((v) => v.spo2).filter(Boolean),
-                            "#0d9488"
+                            "#277C99"
                           )}
                         </div>
 

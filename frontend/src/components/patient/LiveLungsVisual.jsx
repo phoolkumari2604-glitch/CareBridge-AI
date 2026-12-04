@@ -652,7 +652,7 @@ export function LiveLungsVisual({ vitals, alerts = [], patientId = null }) {
         <div className="modal-backdrop-custom" style={{ zIndex: 9999 }}>
           <div className="modal-card-custom" style={{ maxWidth: "480px" }}>
             <div className="modal-card-header">
-              <h4 style={{ margin: 0, color: "#f8fafc", fontSize: "1.05rem" }}>
+              <h4 style={{ margin: 0, color:"#2B2B2B", fontSize: "1.05rem" }}>
                 {pinModal.mode === "add" ? "Place New Pulmonary Marker" : "Edit Pulmonary Marker"}
               </h4>
               <button
@@ -669,12 +669,12 @@ export function LiveLungsVisual({ vitals, alerts = [], patientId = null }) {
               onSubmit={handleSavePin}
               style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "14px" }}
             >
-              <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>
+              <div style={{ fontSize: "0.78rem", color:"#2B2B2B" }}>
                 Coordinates: <strong>X: {pinModal.x}%, Y: {pinModal.y}%</strong>
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "#cbd5e1", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", color:"#2B2B2B", marginBottom: "4px" }}>
                   Finding Label *
                 </label>
                 <input
@@ -686,17 +686,17 @@ export function LiveLungsVisual({ vitals, alerts = [], patientId = null }) {
                   style={{
                     width: "100%",
                     padding: "8px 12px",
-                    background: "#0f172a",
+                    background: "#FAF8F5",
                     border: "1px solid rgba(148, 163, 184, 0.25)",
                     borderRadius: "6px",
-                    color: "#f8fafc",
+                    color:"#2B2B2B",
                     fontSize: "0.88rem",
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "#cbd5e1", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", color:"#2B2B2B", marginBottom: "4px" }}>
                   Clinical Severity *
                 </label>
                 <select
@@ -705,10 +705,10 @@ export function LiveLungsVisual({ vitals, alerts = [], patientId = null }) {
                   style={{
                     width: "100%",
                     padding: "8px 12px",
-                    background: "#0f172a",
+                    background: "#FAF8F5",
                     border: "1px solid rgba(148, 163, 184, 0.25)",
                     borderRadius: "6px",
-                    color: "#f8fafc",
+                    color:"#2B2B2B",
                     fontSize: "0.88rem",
                   }}
                 >
@@ -719,7 +719,7 @@ export function LiveLungsVisual({ vitals, alerts = [], patientId = null }) {
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "#cbd5e1", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", color:"#2B2B2B", marginBottom: "4px" }}>
                   Clinical Note & Observations
                 </label>
                 <textarea
@@ -730,10 +730,10 @@ export function LiveLungsVisual({ vitals, alerts = [], patientId = null }) {
                   style={{
                     width: "100%",
                     padding: "8px 12px",
-                    background: "#0f172a",
+                    background: "#FAF8F5",
                     border: "1px solid rgba(148, 163, 184, 0.25)",
                     borderRadius: "6px",
-                    color: "#f8fafc",
+                    color:"#2B2B2B",
                     fontSize: "0.85rem",
                     resize: "vertical",
                   }}

@@ -1598,7 +1598,7 @@ function Profile() {
                 {isDoctor && (
                   <>
                     {formData.qualification && (
-                      <span className="blood-group-tag" style={{ background: "rgba(14, 165, 168, 0.15)", color: "#0ea5a8", borderColor: "#0ea5a8" }}>
+                      <span className="blood-group-tag" style={{ background: "rgba(14, 165, 168, 0.15)", color: "#277C99", borderColor: "#277C99" }}>
                         <Award size={12} /> {formData.qualification}
                       </span>
                     )}

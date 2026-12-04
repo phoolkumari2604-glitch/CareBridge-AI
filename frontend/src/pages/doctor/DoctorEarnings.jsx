@@ -914,10 +914,11 @@ export default function DoctorEarnings() {
             ) : (
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chartSeries} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="label" stroke="#94a3b8" fontSize={11} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E0D8" />
+                  <XAxis dataKey="label" stroke="#4B5563" tick={{ fill: "#4B5563" }} fontSize={11} tickLine={false} />
                   <YAxis
-                    stroke="#94a3b8"
+                    stroke="#4B5563"
+                    tick={{ fill: "#4B5563" }}
                     fontSize={11}
                     tickLine={false}
                     tickFormatter={(val) => `₹${val}`}
@@ -925,14 +926,15 @@ export default function DoctorEarnings() {
                   <Tooltip
                     formatter={(val) => [`₹${Number(val).toLocaleString("en-IN")}`, "Revenue"]}
                     contentStyle={{
-                      backgroundColor: "#0f172a",
-                      color: "#ffffff",
+                      backgroundColor: "#FFFFFF",
+                      color: "#1F2937",
                       borderRadius: "8px",
-                      border: "none",
+                      border: "1px solid #E5E0D8",
                       fontSize: "12px"
                     }}
+                    itemStyle={{ color: "#1F2937" }}
                   />
-                  <Bar dataKey="revenue" fill="#0284c7" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="revenue" fill="#277C99" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -966,8 +968,8 @@ export default function DoctorEarnings() {
                     return (
                       <Cell
                         key={`cell-${idx}`}
-                        fill={entry.color || "#0284c7"}
-                        stroke={isSelected ? "#0f172a" : "#ffffff"}
+                        fill={entry.color || "#277C99"}
+                        stroke={isSelected ? "#277C99" : "#ffffff"}
                         strokeWidth={isSelected ? 3 : 1}
                       />
                     );
@@ -976,12 +978,13 @@ export default function DoctorEarnings() {
                 <Tooltip
                   formatter={(val) => [`₹${Number(val).toLocaleString("en-IN")}`, "Total"]}
                   contentStyle={{
-                    backgroundColor: "#0f172a",
-                    color: "#ffffff",
+                    backgroundColor: "#FFFFFF",
+                    color: "#1F2937",
                     borderRadius: "8px",
-                    border: "none",
+                    border: "1px solid #E5E0D8",
                     fontSize: "12px"
                   }}
+                  itemStyle={{ color: "#1F2937" }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -1281,7 +1284,7 @@ export default function DoctorEarnings() {
               Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong> ({filteredInvoices.length} total)
             </span>
             <div className="rows-per-page-wrap">
-              <label htmlFor="rows-select" style={{ fontSize: "12px", color: "#64748b" }}>Rows:</label>
+              <label htmlFor="rows-select" style={{ fontSize: "12px", color:"#2B2B2B" }}>Rows:</label>
               <select
                 id="rows-select"
                 className="rows-per-page-select"
@@ -1545,7 +1548,7 @@ export default function DoctorEarnings() {
             </div>
 
             <div className="modal-body">
-              <p style={{ margin: "0 0 14px", fontSize: "13.5px", color: "#334155" }}>
+              <p style={{ margin: "0 0 14px", fontSize: "13.5px", color:"#2B2B2B" }}>
                 Invoice <strong>{refundModalInvoice.invoice_no}</strong> · Patient:{" "}
                 <strong>{refundModalInvoice.patient_name}</strong> · Paid:{" "}
                 <strong>{formatINR((refundModalInvoice.amount_paise || 0) / 100)}</strong>
@@ -1587,7 +1590,7 @@ export default function DoctorEarnings() {
                       onChange={(e) => setRefundAmount(e.target.value)}
                     />
                   </div>
-                  <small style={{ color: "#64748b", fontSize: "11px" }}>
+                  <small style={{ color:"#2B2B2B", fontSize: "11px" }}>
                     Max refundable: {formatINR((refundModalInvoice.amount_paise || 0) / 100)}
                   </small>
                 </div>
@@ -1648,7 +1651,7 @@ export default function DoctorEarnings() {
             </div>
 
             <div className="modal-body">
-              <p style={{ margin: "0 0 14px", fontSize: "13.5px", color: "#334155" }}>
+              <p style={{ margin: "0 0 14px", fontSize: "13.5px", color:"#2B2B2B" }}>
                 Confirm settling payout into the registered hospital/doctor bank account:
               </p>
 

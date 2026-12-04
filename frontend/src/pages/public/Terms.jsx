@@ -4,7 +4,7 @@ import { Shield, ArrowLeft, Lock, FileText, CheckCircle2 } from "lucide-react";
 
 export default function Terms() {
   return (
-    <div className="min-h-screen bg-[#07111f] text-slate-200 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FAF8F5] text-slate-200 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
         <div className="flex items-center justify-between pb-6 border-b border-slate-800 mb-8">
           <Link to="/" className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 text-sm font-semibold transition">

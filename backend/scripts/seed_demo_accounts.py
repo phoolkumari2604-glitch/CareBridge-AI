@@ -53,6 +53,7 @@ def seed_demo_accounts(db=None):
                 "name": acct["name"],
                 "role": acct["role"],
                 "password_hash": pw_hash,
+                "is_verified": True,
                 "email_verified": True,
                 "require_email_verification": False,
                 "status": "active",
@@ -73,6 +74,7 @@ def seed_demo_accounts(db=None):
                 role=acct["role"],
                 phone=acct["phone"],
             )
+            doc["is_verified"] = True
             doc["email_verified"] = True
             doc["require_email_verification"] = False
             doc["status"] = "active"

@@ -194,7 +194,7 @@ const SinglePin: React.FC<SinglePinProps> = ({
           aria-label={`Finding: ${marker.title || marker.label}, Severity: ${severity}`}
           style={{
             background: isSelected ? "#ffffff" : color,
-            color: isSelected ? "#0f172a" : "#ffffff",
+            color: isSelected ? "#2B2B2B" : "#ffffff",
             width: "22px",
             height: "22px",
             borderRadius: "50%",
@@ -208,7 +208,7 @@ const SinglePin: React.FC<SinglePinProps> = ({
             boxShadow: `0 0 10px ${color}, 0 2px 8px rgba(0,0,0,0.6)`,
             transform: isSelected ? "scale(1.2)" : "scale(1.0)",
             transition: "all 0.15s ease",
-            outline: isSelected ? "2px solid #38bdf8" : "none",
+            outline: isSelected ? "2px solid #277C99" : "none",
             outlineOffset: "2px",
           }}
         >
@@ -224,7 +224,7 @@ const SinglePin: React.FC<SinglePinProps> = ({
               left: "50%",
               transform: "translateX(-50%)",
               background: "rgba(15, 23, 42, 0.95)",
-              color: "#f8fafc",
+              color:"#2B2B2B",
               padding: "6px 10px",
               borderRadius: "6px",
               border: `1px solid ${color}`,

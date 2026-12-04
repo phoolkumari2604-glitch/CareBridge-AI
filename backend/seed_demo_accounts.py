@@ -92,6 +92,8 @@ def seed_demo_accounts():
             pat_oid = pat_res.inserted_id
             patient_id = str(pat_oid)
 
+        db.users.update_one({"_id": user_res.inserted_id}, {"$set": {"patient_id": patient_id}})
+
         # Health Profile
         db.health_profiles.delete_many({"patient_id": {"$in": [patient_id, pat_oid]}})
         db.health_profiles.insert_one({

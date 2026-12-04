@@ -152,7 +152,7 @@ function getRowStatus(r) {
 }
 
 /* Micro SVG Sparkline */
-function Sparkline({ data = [], color = "#0284c7" }) {
+function Sparkline({ data = [], color = "#277C99" }) {
   if (!data || data.length < 2) {
     return <div className="sparkline-placeholder">Telemetry stream baseline</div>;
   }
@@ -623,7 +623,7 @@ export default function Vitals() {
         deltaText: sysPrev != null ? `${sysVal - sysPrev > 0 ? "▲ +" : "▼ "}${sysVal - sysPrev} mmHg` : null,
         deltaGood: sysVal != null && sysVal <= 125,
         sparkline: bpSpark,
-        color: "#3b82f6",
+        color: "#277C99",
         time: latestVital?.recorded_at || latestVital?.created_at,
         metricKey: "bp",
       },
@@ -638,7 +638,7 @@ export default function Vitals() {
         deltaText: spo2Delta != null ? `${spo2Delta > 0 ? "▲ +" : "▼ "}${spo2Delta}%` : null,
         deltaGood: spo2Delta != null && spo2Delta >= 0,
         sparkline: spo2Spark,
-        color: "#06b6d4",
+        color: "#277C99",
         time: latestVital?.recorded_at || latestVital?.created_at,
         metricKey: "spo2",
       },

@@ -3,19 +3,19 @@
    PATIENT MODULE DESIGN SYSTEM
 ========================================================= */
 
-.patient-page {
+.patient-page  {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
   padding: 28px;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
 /* =========================================================
    PAGE HEADER
 ========================================================= */
 
-.patient-page-header {
+.patient-page-header  {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -23,33 +23,33 @@
   margin-bottom: 28px;
 }
 
-.patient-kicker {
+.patient-kicker  {
   display: inline-block;
   margin-bottom: 8px;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: #38BDF8;
+  color: #277C99;
 }
 
-.patient-page-header h1 {
+.patient-page-header h1  {
   margin: 0;
   font-size: clamp(28px, 4vw, 40px);
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.patient-page-header p {
+.patient-page-header p  {
   margin: 10px 0 0;
   max-width: 650px;
-  color: #94A3B8;
+  color: #2B2B2B;
   font-size: 15px;
   line-height: 1.7;
 }
 
-.patient-header-icon {
+.patient-header-icon  {
   width: 58px;
   height: 58px;
   display: flex;
@@ -57,28 +57,28 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: 18px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #38BDF8;
+  background: rgba(39, 124, 153, 0.1);
+  border: 1px solid rgba(39, 124, 153, 0.4);
+  color: #277C99;
 }
 
 /* =========================================================
    SEARCH
 ========================================================= */
 
-.patient-search-card {
+.patient-search-card  {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 18px;
   margin-bottom: 18px;
-  border: 1px solid #1F2D4A;
+  border: 1px solid #E5E0D8;
   border-radius: 20px;
-  background: #111D35;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
 }
 
-.patient-search-box {
+.patient-search-box  {
   flex: 1;
   min-width: 0;
   height: 50px;
@@ -86,28 +86,28 @@
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  border: 1px solid #1F2D4A;
+  border: 1px solid #E5E0D8;
   border-radius: 13px;
-  background: #16233F;
-  color: #94A3B8;
+  background: #FAF8F5;
+  color: #2B2B2B;
 }
 
-.patient-search-box:focus-within {
-  border-color: #38BDF8;
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+.patient-search-box:focus-within  {
+  border-color: #277C99;
+  box-shadow: 0 0 0 4px rgba(39, 124, 153, 0.2);
 }
 
-.patient-search-box input {
+.patient-search-box input  {
   width: 100%;
   border: 0;
   outline: 0;
   background: transparent;
-  color: #FFFFFF;
+  color: #2B2B2B;
   font-size: 14px;
 }
 
-.patient-search-box input::placeholder {
-  color: #64748B;
+.patient-search-box input::placeholder  {
+  color: #2B2B2B;
 }
 
 /* =========================================================
@@ -115,7 +115,7 @@
 ========================================================= */
 
 .patient-primary-btn,
-.patient-secondary-btn {
+.patient-secondary-btn  {
   min-height: 46px;
   display: inline-flex;
   align-items: center;
@@ -126,75 +126,74 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    transform 0.2s ease,
+  transition: transform 0.2s ease,
     box-shadow 0.2s ease,
     background 0.2s ease;
 }
 
-.patient-primary-btn {
+.patient-primary-btn  {
   border: 0;
-  background: #0284C7;
+  background: #277C99;
   color: #FFFFFF;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
 }
 
-.patient-primary-btn:hover {
-  background: #0369A1;
+.patient-primary-btn:hover  {
+  background: #1F6880;
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 28px rgba(43, 43, 43, 0.12);
 }
 
-.patient-secondary-btn {
-  border: 1px solid #1F2D4A;
-  background: #16233F;
+.patient-secondary-btn  {
+  border: 1px solid #E5E0D8;
+  background: #277C99;
   color: #FFFFFF;
 }
 
-.patient-secondary-btn:hover {
-  background: #111D35;
-  border-color: #38BDF8;
+.patient-secondary-btn:hover  {
+  background: #1F6880;
+  border-color: #277C99;
 }
 
 /* =========================================================
    FILTERS
 ========================================================= */
 
-.patient-filter-row {
+.patient-filter-row  {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 30px;
 }
 
-.filter-chip {
+.filter-chip  {
   padding: 9px 15px;
-  border: 1px solid #1F2D4A;
+  border: 1px solid #E5E0D8;
   border-radius: 999px;
-  background: #111D35;
-  color: #94A3B8;
+  background: #FFFFFF;
+  color: #2B2B2B;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
 }
 
-.filter-chip:hover {
-  border-color: #38BDF8;
-  color: #38BDF8;
+.filter-chip:hover  {
+  border-color: #277C99;
+  color: #277C99;
 }
 
-.filter-chip.active {
-  border-color: rgba(56, 189, 248, 0.4);
-  background: rgba(56, 189, 248, 0.1);
-  color: #38BDF8;
+.filter-chip.active  {
+  border-color: rgba(39, 124, 153, 0.4);
+  background: #277C99;
+  color: #FFFFFF;
 }
 
 /* =========================================================
    SECTION HEADER
 ========================================================= */
 
-.patient-section-heading {
+.patient-section-heading  {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -202,22 +201,22 @@
   margin-bottom: 18px;
 }
 
-.patient-section-heading h2 {
+.patient-section-heading h2  {
   margin: 0;
   font-size: 20px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.patient-section-heading p {
+.patient-section-heading p  {
   margin: 5px 0 0;
-  color: #94A3B8;
+  color: #2B2B2B;
   font-size: 13px;
 }
 
-.result-count {
+.result-count  {
   white-space: nowrap;
-  color: #94A3B8;
+  color: #2B2B2B;
   font-size: 13px;
   font-weight: 600;
 }
@@ -226,83 +225,81 @@
    HOSPITAL GRID
 ========================================================= */
 
-.hospital-grid {
+.hospital-grid  {
   display: grid;
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
-.hospital-card {
+.hospital-card  {
   padding: 22px;
-  border: 1px solid #1F2D4A;
+  border: 1px solid #E5E0D8;
   border-radius: 20px;
-  background: #111D35;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  transition:
-    transform 0.25s ease,
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
+  transition: transform 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease;
 }
 
-.hospital-card:hover {
+.hospital-card:hover  {
   transform: translateY(-4px);
-  border-color: rgba(56, 189, 248, 0.4);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  border-color: rgba(39, 124, 153, 0.4);
+  box-shadow: 0 12px 28px rgba(43, 43, 43, 0.12);
 }
 
-.hospital-card-top {
+.hospital-card-top  {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 18px;
 }
 
-.hospital-icon {
+.hospital-icon  {
   width: 48px;
   height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 15px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #38BDF8;
+  background: rgba(39, 124, 153, 0.1);
+  border: 1px solid rgba(39, 124, 153, 0.4);
+  color: #277C99;
 }
 
-.hospital-card h3 {
+.hospital-card h3  {
   margin: 0 0 16px;
   font-size: 18px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #2B2B2B;
 }
 
-.hospital-info {
+.hospital-info  {
   display: flex;
   align-items: center;
   gap: 9px;
   margin: 10px 0;
-  color: #94A3B8;
+  color: #2B2B2B;
   font-size: 13px;
 }
 
-.hospital-info svg {
+.hospital-info svg  {
   flex-shrink: 0;
-  color: #64748B;
+  color: #2B2B2B;
 }
 
-.hospital-department {
+.hospital-department  {
   margin-top: 16px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #16233F;
-  border: 1px solid #1F2D4A;
-  color: #94A3B8;
+  background: #FAF8F5;
+  border: 1px solid #E5E0D8;
+  color: #2B2B2B;
   font-size: 12px;
   line-height: 1.5;
 }
 
-.hospital-rating {
+.hospital-rating  {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -310,17 +307,17 @@
   color: #FBBF24;
 }
 
-.hospital-rating strong {
-  color: #FFFFFF;
+.hospital-rating strong  {
+  color: #2B2B2B;
   font-size: 13px;
 }
 
-.hospital-rating span {
-  color: #94A3B8;
+.hospital-rating span  {
+  color: #2B2B2B;
   font-size: 12px;
 }
 
-.hospital-actions {
+.hospital-actions  {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 9px;
@@ -331,14 +328,14 @@
    STATUS
 ========================================================= */
 
-.status-badge {
+.status-badge  {
   padding: 6px 10px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
 }
 
-.status-badge.success {
+.status-badge.success  {
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.4);
   color: #10B981;
@@ -350,9 +347,8 @@
 
 @media (max-width: 1000px) {
 
-  .hospital-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+  .hospital-grid  {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
 }
@@ -363,35 +359,35 @@
 
 @media (max-width: 700px) {
 
-  .patient-page {
+  .patient-page  {
     padding: 18px;
   }
 
-  .patient-page-header {
+  .patient-page-header  {
     align-items: flex-start;
   }
 
-  .patient-header-icon {
+  .patient-header-icon  {
     width: 48px;
     height: 48px;
     border-radius: 14px;
   }
 
-  .patient-search-card {
+  .patient-search-card  {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .patient-primary-btn {
+  .patient-primary-btn  {
     width: 100%;
   }
 
-  .patient-section-heading {
+  .patient-section-heading  {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .hospital-grid {
+  .hospital-grid  {
     grid-template-columns: 1fr;
   }
 
@@ -403,23 +399,23 @@
 
 @media (max-width: 430px) {
 
-  .patient-page {
+  .patient-page  {
     padding: 14px;
   }
 
-  .patient-page-header h1 {
+  .patient-page-header h1  {
     font-size: 26px;
   }
 
-  .patient-page-header p {
+  .patient-page-header p  {
     font-size: 13px;
   }
 
-  .hospital-card {
+  .hospital-card  {
     padding: 18px;
   }
 
-  .hospital-actions {
+  .hospital-actions  {
     grid-template-columns: 1fr;
   }
 

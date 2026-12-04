@@ -90,7 +90,7 @@ const toISODate = (dmyStr) => {
   return "";
 };
 
-function MiniSparkline({ data = [], color = "#0d9488" }) {
+function MiniSparkline({ data = [], color = "#277C99" }) {
   if (!data || data.length < 2) return null;
   const W = 80;
   const H = 26;
@@ -1271,7 +1271,7 @@ export default function HealthRecords() {
           <div className="card-middle">
             <span className="stat-number">{stats.records || totalRecords}</span>
             <div className="sparkline-wrapper">
-              <MiniSparkline data={[12, 14, 18, 15, 22, 26, stats.records || totalRecords || 28]} color="#0d9488" />
+              <MiniSparkline data={[12, 14, 18, 15, 22, 26, stats.records || totalRecords || 28]} color="#277C99" />
             </div>
           </div>
           <div className="card-foot">
@@ -1293,7 +1293,7 @@ export default function HealthRecords() {
           <div className="card-middle">
             <span className="stat-number">{stats.consultations}</span>
             <div className="sparkline-wrapper">
-              <MiniSparkline data={[5, 6, 8, 7, 10, 11, stats.consultations || 14]} color="#0284c7" />
+              <MiniSparkline data={[5, 6, 8, 7, 10, 11, stats.consultations || 14]} color="#277C99" />
             </div>
           </div>
           <div className="card-foot">

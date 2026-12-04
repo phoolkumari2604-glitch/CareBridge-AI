@@ -38,7 +38,17 @@ def token_required(f):
                 user = db.users.find_one({"$or": [{"_id": user_id}, {"id": user_id}, {"email": user_id}]})
             if not user:
                 return jsonify({"error": "User not found", "detail": "User associated with token does not exist"}), 401
-            
+
+            # Invalidate tokens issued prior to a password reset or forced sign-out
+            token_version = int(payload.get("tv", 0))
+            current_version = int(user.get("token_version") or 0)
+            if token_version < current_version:
+                return jsonify({
+                    "error": "Session expired",
+                    "code": "TOKEN_INVALIDATED",
+                    "detail": "Your session has expired. Please sign in again.",
+                }), 401
+
             # Check user account status
             status = (user.get("status") or "active").lower()
             if status in ("inactive", "suspended"):

@@ -2,19 +2,19 @@
    CAREBRIDGE 3D BODY EXPLORER · PHASE 2 (INTERNAL ORGANS)
    ========================================================= */
 
-.body-explorer-section {
-  background: #0f172a;
+.body-explorer-section  {
+  background: #FAF8F5;
   border: 1px solid rgba(148, 163, 184, 0.12);
   border-radius: 16px;
   padding: 24px;
   margin-bottom: 24px;
-  color: #f8fafc;
+  color: #2B2B2B;
   position: relative;
   overflow: hidden;
 }
 
 /* TOP HEADING & STREAM STATUS */
-.body-explorer-header {
+.body-explorer-header  {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -23,38 +23,38 @@
   gap: 16px;
 }
 
-.explorer-title-group .heading-kicker {
+.explorer-title-group .heading-kicker  {
   display: block;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: #06b6d4;
+  color: #277C99;
   text-transform: uppercase;
   margin-bottom: 4px;
 }
 
-.explorer-title-group .heading-title {
+.explorer-title-group .heading-title  {
   font-size: 1.45rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #2B2B2B;
   margin: 0 0 6px 0;
 }
 
-.explorer-sub {
+.explorer-sub  {
   font-size: 0.88rem;
-  color: #94a3b8;
+  color: #2B2B2B;
   margin: 0;
   max-width: 680px;
   line-height: 1.5;
 }
 
-.explorer-header-right {
+.explorer-header-right  {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.live-telemetry-pill {
+.live-telemetry-pill  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -64,34 +64,34 @@
   border-radius: 20px;
   font-size: 0.74rem;
   font-weight: 600;
-  color: #06b6d4;
+  color: #277C99;
   letter-spacing: 0.05em;
   transition: all 0.25s ease;
 }
 
-.live-telemetry-pill.offline {
+.live-telemetry-pill.offline  {
   background: rgba(148, 163, 184, 0.1);
   border-color: rgba(148, 163, 184, 0.25);
-  color: #94a3b8;
+  color: #2B2B2B;
 }
 
-.live-telemetry-pill .pulse-icon {
+.live-telemetry-pill .pulse-icon  {
   animation: pulse-live 1.8s infinite ease-in-out;
 }
 
-.live-telemetry-pill.offline .pulse-icon {
+.live-telemetry-pill.offline .pulse-icon  {
   animation: none;
   opacity: 0.6;
-  color: #94a3b8;
+  color: #2B2B2B;
 }
 
 @keyframes pulse-live {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
+  0%, 100%  { opacity: 1; transform: scale(1); }
+  50%  { opacity: 0.4; transform: scale(0.85); }
 }
 
 /* SYSTEM SELECTOR TABS (Extensible Registry) */
-.system-selector-tabs {
+.system-selector-tabs  {
   display: flex;
   gap: 10px;
   margin-bottom: 18px;
@@ -100,15 +100,15 @@
   overflow-x: auto;
 }
 
-.system-tab-btn {
+.system-tab-btn  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: rgba(30, 41, 59, 0.6);
+  background: #277C99;
   border: 1px solid rgba(148, 163, 184, 0.15);
   border-radius: 10px;
-  color: #94a3b8;
+  color: #FFFFFF;
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
@@ -116,46 +116,46 @@
   white-space: nowrap;
 }
 
-.system-tab-btn:hover {
-  background: rgba(51, 65, 85, 0.8);
-  color: #f1f5f9;
+.system-tab-btn:hover  {
+  background: #1F6880;
+  color: #FFFFFF;
   border-color: rgba(148, 163, 184, 0.3);
 }
 
-.system-tab-btn.active {
-  background: rgba(6, 182, 212, 0.15);
-  border-color: #06b6d4;
-  color: #38bdf8;
+.system-tab-btn.active  {
+  background: #277C99;
+  border-color: #277C99;
+  color: #FFFFFF;
   box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
 }
 
-.system-tab-phase-tag {
+.system-tab-phase-tag  {
   font-size: 0.68rem;
   padding: 2px 6px;
   background: rgba(148, 163, 184, 0.15);
   border-radius: 4px;
-  color: #cbd5e1;
+  color: #2B2B2B;
 }
 
-.system-tab-btn.active .system-tab-phase-tag {
-  background: rgba(6, 182, 212, 0.25);
-  color: #38bdf8;
+.system-tab-btn.active .system-tab-phase-tag  {
+  background: #277C99;
+  color: #FFFFFF;
 }
 
 /* ORGAN SELECTOR CARDS ROW */
-.organ-selector-row {
+.organ-selector-row  {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
   margin-bottom: 22px;
 }
 
-.organ-card-tab {
+.organ-card-tab  {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  background: #1e293b;
+  background: #FFFFFF;
   border: 1px solid rgba(148, 163, 184, 0.14);
   border-radius: 12px;
   cursor: pointer;
@@ -165,22 +165,22 @@
   outline: none;
 }
 
-.organ-card-tab:hover {
-  background: #243248;
+.organ-card-tab:hover  {
+  background: #FFFFFF;
   border-color: rgba(148, 163, 184, 0.3);
   transform: translateY(-2px);
 }
 
-.organ-card-tab:focus-visible {
-  box-shadow: 0 0 0 2px #06b6d4;
+.organ-card-tab:focus-visible  {
+  box-shadow: 0 0 0 2px #277C99;
 }
 
-.organ-card-tab.selected {
-  background: #243248;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), inset 0 0 12px rgba(6, 182, 212, 0.08);
+.organ-card-tab.selected  {
+  background: #277C99;
+  box-shadow: 0 4px 16px rgba(43, 43, 43, 0.07), inset 0 0 12px rgba(6, 182, 212, 0.08);
 }
 
-.organ-tab-icon-wrap {
+.organ-tab-icon-wrap  {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -190,22 +190,22 @@
   flex-shrink: 0;
 }
 
-.organ-tab-text {
+.organ-tab-text  {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.organ-tab-name {
+.organ-tab-name  {
   font-size: 0.92rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #2B2B2B;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.organ-tab-status {
+.organ-tab-status  {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -214,7 +214,7 @@
   margin-top: 2px;
 }
 
-.organ-status-mini-dot {
+.organ-status-mini-dot  {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -222,7 +222,7 @@
 }
 
 /* MAIN CONTENT GRID: 3D CANVAS (LEFT) + SIDE PANEL (RIGHT) */
-.body-explorer-content-grid {
+.body-explorer-content-grid  {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
   gap: 20px;
@@ -230,9 +230,9 @@
 }
 
 /* 3D VIEWPORT */
-.organ-3d-viewport {
+.organ-3d-viewport  {
   position: relative;
-  background: radial-gradient(circle at 50% 45%, #162032 0%, #0b1120 85%);
+  background: radial-gradient(circle at 50% 45%, #FAF8F5 0%, #FAF8F5 85%);
   border: 1px solid rgba(148, 163, 184, 0.15);
   border-radius: 14px;
   min-height: 460px;
@@ -244,22 +244,22 @@
   touch-action: pan-y;
 }
 
-.organ-3d-viewport:focus-visible {
-  box-shadow: 0 0 0 2px #06b6d4;
+.organ-3d-viewport:focus-visible  {
+  box-shadow: 0 0 0 2px #277C99;
 }
 
 /* REALISTIC MEDIA CONTAINER */
-.organ-media-wrapper {
+.organ-media-wrapper  {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, #162032 0%, #0b1120 85%);
+  background: radial-gradient(circle at 50% 50%, #FAF8F5 0%, #FAF8F5 85%);
 }
 
-.organ-media-element {
+.organ-media-element  {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -269,18 +269,18 @@
 
 /* ORGAN GENTLE MOTION FALLBACK (Slow zoom 1 to 1.04 over 8s + soft glow) */
 @keyframes organ-gentle-motion {
-  0%, 100% {
+  0%, 100%  {
     transform: scale(1);
     filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.25));
   }
-  50% {
+  50%  {
     transform: scale(1.04);
     filter: drop-shadow(0 0 24px rgba(220, 38, 38, 0.65)) drop-shadow(0 0 10px rgba(245, 158, 11, 0.4));
   }
 }
 
 .organ-image-gentle-motion,
-.thyroid-image-gentle-motion {
+.thyroid-image-gentle-motion  {
   animation: organ-gentle-motion 8s ease-in-out infinite;
   transform-origin: center center;
 }
@@ -293,28 +293,28 @@
    - Particle canvas behind the brain
    ========================================================================== */
 
-.brain-viewport-container {
-  background-color: #06101f !important;
+.brain-viewport-container  {
+  background-color: #FAF8F5 !important;
   border-radius: 14px;
 }
 
-.brain-moving-bg {
-  background-color: #06101f !important;
-  background-image: radial-gradient(circle 420px at 50% 50%, rgba(30, 64, 120, 0.45) 0%, rgba(6, 16, 31, 0.95) 70%, #06101f 100%) !important;
+.brain-moving-bg  {
+  background-color: #FAF8F5 !important;
+  background-image: radial-gradient(circle 420px at 50% 50%, rgba(30, 64, 120, 0.45) 0%, rgba(6, 16, 31, 0.95) 70%, #FAF8F5 100%) !important;
   background-size: 180% 180% !important;
   animation: brain-bg-drift 12s ease-in-out infinite alternate !important;
 }
 
 @keyframes brain-bg-drift {
-  0% {
+  0%  {
     background-position: 25% 30%;
   }
-  100% {
+  100%  {
     background-position: 75% 70%;
   }
 }
 
-.brain-particles-canvas {
+.brain-particles-canvas  {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -325,34 +325,34 @@
 
 /* BRAIN IMAGE ANIMATION: float up/down 10px, tilt ±1.5deg, scale 1 to 1.04 over 6s */
 @keyframes brain-float-tilt-scale {
-  0% {
+  0%  {
     transform: translateY(0px) rotate(0deg) scale(1);
   }
-  25% {
+  25%  {
     transform: translateY(-5px) rotate(1.5deg) scale(1.02);
   }
-  50% {
+  50%  {
     transform: translateY(-10px) rotate(0deg) scale(1.04);
   }
-  75% {
+  75%  {
     transform: translateY(-5px) rotate(-1.5deg) scale(1.02);
   }
-  100% {
+  100%  {
     transform: translateY(0px) rotate(0deg) scale(1);
   }
 }
 
 /* BRAIN BLUE GLOW PULSE: filter drop-shadow(0 0 30px rgba(56,168,255,.5)) over 3.5s */
 @keyframes brain-blue-glow {
-  0%, 100% {
+  0%, 100%  {
     filter: drop-shadow(0 0 10px rgba(56, 168, 255, 0.25));
   }
-  50% {
+  50%  {
     filter: drop-shadow(0 0 30px rgba(56, 168, 255, 0.5));
   }
 }
 
-.brain-live-image {
+.brain-live-image  {
   user-select: none;
   -webkit-user-drag: none;
   transform-origin: center center;
@@ -361,7 +361,7 @@
 }
 
 /* Subtle Neural Activity Shimmer across Brain Surface every 5s */
-.brain-neural-shimmer-overlay {
+.brain-neural-shimmer-overlay  {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -383,18 +383,18 @@
 }
 
 @keyframes brain-neural-shimmer {
-  0% {
+  0%  {
     background-position: -120% -120%;
     opacity: 0;
   }
-  20% {
+  20%  {
     opacity: 0.8;
   }
-  60% {
+  60%  {
     background-position: 180% 180%;
     opacity: 0;
   }
-  100% {
+  100%  {
     background-position: 180% 180%;
     opacity: 0;
   }
@@ -403,7 +403,7 @@
 /* ==========================================================================
    INTESTINES: SUBTLE PERISTALTIC GUT MOVEMENT WAVE & PORTRAIT STAGE
    ========================================================================== */
-.intestines-peristalsis-wave {
+.intestines-peristalsis-wave  {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -427,25 +427,25 @@
 }
 
 @keyframes intestines-peristalsis {
-  0% {
+  0%  {
     background-position: 0% -100%;
     opacity: 0.15;
   }
-  50% {
+  50%  {
     opacity: 0.4;
   }
-  100% {
+  100%  {
     background-position: 0% 100%;
     opacity: 0.15;
   }
 }
 
-.organ-image-stage.intestines-stage {
+.organ-image-stage.intestines-stage  {
   aspect-ratio: 3 / 4;
   max-height: 100%;
 }
 
-.stomach-churning-wave {
+.stomach-churning-wave  {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -465,28 +465,28 @@
 }
 
 @keyframes stomach-churning {
-  0% {
+  0%  {
     transform: translate(-2.5%, -2%) scale(0.98);
     opacity: 0.2;
   }
-  50% {
+  50%  {
     transform: translate(2.5%, 2%) scale(1.02);
     opacity: 0.45;
   }
-  100% {
+  100%  {
     transform: translate(-2.5%, -2%) scale(0.98);
     opacity: 0.2;
   }
 }
 
-.organ-image-stage.stomach-stage {
+.organ-image-stage.stomach-stage  {
   aspect-ratio: 1 / 1;
   max-height: 100%;
   border-radius: 14px;
 }
 
 /* BRAIN LIVE BADGE: black pill with red dot blinking every 1.2s */
-.brain-live-pill-badge {
+.brain-live-pill-badge  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -496,13 +496,13 @@
   border-radius: 9999px;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #2B2B2B;
   letter-spacing: 0.08em;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
   pointer-events: auto;
 }
 
-.brain-red-dot {
+.brain-red-dot  {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -513,11 +513,11 @@
 }
 
 @keyframes brain-red-blink {
-  0%, 100% {
+  0%, 100%  {
     opacity: 1;
     transform: scale(1);
   }
-  50% {
+  50%  {
     opacity: 0.15;
     transform: scale(0.75);
   }
@@ -541,7 +541,7 @@
   .organ-pin-marker,
   .organ-pin-core,
   .organ-pin-ripple,
-  .organ-callout-panel.is-highlighted {
+  .organ-callout-panel.is-highlighted  {
     animation: none !important;
     transform: none !important;
     filter: none !important;
@@ -560,64 +560,64 @@
    ========================================================================== */
 
 @keyframes organ-float-subtle {
-  0%, 100% {
+  0%, 100%  {
     transform: translateY(0px);
   }
-  50% {
+  50%  {
     transform: translateY(-6px);
   }
 }
 
 @keyframes organ-glow-critical {
-  0%, 100% {
+  0%, 100%  {
     filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.35));
   }
-  50% {
+  50%  {
     filter: drop-shadow(0 0 32px rgba(239, 68, 68, 0.85)) drop-shadow(0 0 15px rgba(239, 68, 68, 0.5));
   }
 }
 
 @keyframes organ-glow-watch {
-  0%, 100% {
+  0%, 100%  {
     filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.3));
   }
-  50% {
+  50%  {
     filter: drop-shadow(0 0 26px rgba(245, 158, 11, 0.75)) drop-shadow(0 0 12px rgba(245, 158, 11, 0.4));
   }
 }
 
 @keyframes organ-glow-normal {
-  0%, 100% {
+  0%, 100%  {
     filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.25));
   }
-  50% {
+  50%  {
     filter: drop-shadow(0 0 22px rgba(16, 185, 129, 0.65)) drop-shadow(0 0 10px rgba(16, 185, 129, 0.35));
   }
 }
 
-.organ-image-status-animated {
+.organ-image-status-animated  {
   user-select: none;
   -webkit-user-drag: none;
   transform-origin: center center;
   will-change: transform, filter;
 }
 
-.organ-image-status-animated.status-critical {
+.organ-image-status-animated.status-critical  {
   animation: organ-float-subtle 5s ease-in-out infinite, organ-glow-critical 1.1s ease-in-out infinite;
 }
 
-.organ-image-status-animated.status-watch {
+.organ-image-status-animated.status-watch  {
   animation: organ-float-subtle 5s ease-in-out infinite, organ-glow-watch 2.0s ease-in-out infinite;
 }
 
-.organ-image-status-animated.status-normal {
+.organ-image-status-animated.status-normal  {
   animation: organ-float-subtle 5s ease-in-out infinite, organ-glow-normal 3.5s ease-in-out infinite;
 }
 
 /* ==========================================================================
    PROBLEM MARKERS: NUMBERED PULSING PINS
    ========================================================================== */
-.organ-pins-layer {
+.organ-pins-layer  {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -626,7 +626,7 @@
   z-index: 15;
 }
 
-.organ-pin-marker {
+.organ-pin-marker  {
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: auto;
@@ -643,7 +643,7 @@
   outline: none;
 }
 
-.organ-pin-ripple {
+.organ-pin-ripple  {
   position: absolute;
   inset: 0;
   border-radius: 50%;
@@ -651,38 +651,38 @@
   animation: pin-pulse 1.8s infinite cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-.organ-pin-marker.pin-critical .organ-pin-ripple {
+.organ-pin-marker.pin-critical .organ-pin-ripple  {
   background: rgba(239, 68, 68, 0.4);
   box-shadow: 0 0 14px rgba(239, 68, 68, 0.8);
 }
 
-.organ-pin-marker.pin-watch .organ-pin-ripple {
+.organ-pin-marker.pin-watch .organ-pin-ripple  {
   background: rgba(245, 158, 11, 0.4);
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.8);
 }
 
-.organ-pin-marker.pin-normal .organ-pin-ripple {
+.organ-pin-marker.pin-normal .organ-pin-ripple  {
   background: rgba(16, 185, 129, 0.4);
   box-shadow: 0 0 14px rgba(16, 185, 129, 0.8);
 }
 
 @keyframes pin-pulse {
-  0% {
+  0%  {
     transform: scale(0.85);
     opacity: 0.9;
   }
-  100% {
+  100%  {
     transform: scale(2.2);
     opacity: 0;
   }
 }
 
-.organ-pin-core {
+.organ-pin-core  {
   position: relative;
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  color: #ffffff;
+  color: #2B2B2B;
   font-size: 0.76rem;
   font-weight: 800;
   display: flex;
@@ -694,27 +694,27 @@
 }
 
 .organ-pin-marker:hover .organ-pin-core,
-.organ-pin-marker.is-active .organ-pin-core {
+.organ-pin-marker.is-active .organ-pin-core  {
   transform: scale(1.22);
   box-shadow: 0 0 18px #ffffff;
 }
 
-.organ-pin-marker.pin-critical .organ-pin-core {
+.organ-pin-marker.pin-critical .organ-pin-core  {
   background: #ef4444;
 }
 
-.organ-pin-marker.pin-watch .organ-pin-core {
+.organ-pin-marker.pin-watch .organ-pin-core  {
   background: #f59e0b;
 }
 
-.organ-pin-marker.pin-normal .organ-pin-core {
+.organ-pin-marker.pin-normal .organ-pin-core  {
   background: #10b981;
 }
 
 /* ==========================================================================
    RED MOVING PAIN POINTS (14px, #ff2d2d, red glow, throbbing 1.1s, 2 ripple rings 1.8s)
    ========================================================================== */
-.pain-point-marker {
+.pain-point-marker  {
   position: absolute;
   transform: translate(-50%, -50%);
   width: 14px;
@@ -731,7 +731,7 @@
   outline: none;
 }
 
-.pain-point-core {
+.pain-point-core  {
   position: relative;
   width: 14px;
   height: 14px;
@@ -746,17 +746,17 @@
 }
 
 @keyframes pain-point-throb {
-  0%, 100% {
+  0%, 100%  {
     transform: scale(1);
     box-shadow: 0 0 8px #ff2d2d, 0 0 16px rgba(255, 45, 45, 0.7);
   }
-  50% {
+  50%  {
     transform: scale(1.25);
     box-shadow: 0 0 14px #ff2d2d, 0 0 28px rgba(255, 45, 45, 0.95);
   }
 }
 
-.pain-point-ripple {
+.pain-point-ripple  {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -772,35 +772,35 @@
   z-index: 1;
 }
 
-.pain-point-ripple.ripple-1 {
+.pain-point-ripple.ripple-1  {
   animation: pain-point-ripple-expand 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
 }
 
-.pain-point-ripple.ripple-2 {
+.pain-point-ripple.ripple-2  {
   animation: pain-point-ripple-expand 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
   animation-delay: 0.9s;
 }
 
 @keyframes pain-point-ripple-expand {
-  0% {
+  0%  {
     transform: scale(1);
     opacity: 0.85;
   }
-  100% {
+  100%  {
     transform: scale(4.5);
     opacity: 0;
   }
 }
 
 .pain-point-marker:hover .pain-point-core,
-.pain-point-marker.is-selected .pain-point-core {
+.pain-point-marker.is-selected .pain-point-core  {
   box-shadow: 0 0 16px #ff2d2d, 0 0 32px #ff2d2d, 0 0 8px #ffffff;
 }
 
 /* ==========================================================================
    ORGAN LIVE LOOK: SLOW PULSING GLOW BEHIND KIDNEY (2.5s) & GENTLE BREATHING (4s)
    ========================================================================== */
-.organ-behind-glow {
+.organ-behind-glow  {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -813,55 +813,55 @@
   filter: blur(48px);
 }
 
-.organ-behind-glow.glow-critical {
+.organ-behind-glow.glow-critical  {
   background: radial-gradient(circle, rgba(255, 45, 45, 0.72) 0%, rgba(220, 38, 38, 0.32) 50%, transparent 75%);
   animation: pulse-glow-behind 2.5s ease-in-out infinite;
 }
 
-.organ-behind-glow.glow-watch {
+.organ-behind-glow.glow-watch  {
   background: radial-gradient(circle, rgba(245, 158, 11, 0.72) 0%, rgba(217, 119, 6, 0.32) 50%, transparent 75%);
   animation: pulse-glow-behind 2.5s ease-in-out infinite;
 }
 
-.organ-behind-glow.glow-normal {
+.organ-behind-glow.glow-normal  {
   background: radial-gradient(circle, rgba(16, 185, 129, 0.68) 0%, rgba(5, 150, 105, 0.28) 50%, transparent 75%);
   animation: pulse-glow-behind 2.5s ease-in-out infinite;
 }
 
-.organ-behind-glow.glow-nodata {
+.organ-behind-glow.glow-nodata  {
   background: radial-gradient(circle, rgba(100, 116, 139, 0.55) 0%, rgba(71, 85, 105, 0.22) 50%, transparent 75%);
   animation: pulse-glow-behind 2.5s ease-in-out infinite;
 }
 
 @keyframes pulse-glow-behind {
-  0%, 100% {
+  0%, 100%  {
     transform: translate(-50%, -50%) scale(0.92);
     opacity: 0.45;
   }
-  50% {
+  50%  {
     transform: translate(-50%, -50%) scale(1.15);
     opacity: 0.85;
   }
 }
 
 /* Gentle breathing animation on image (scale 1.00 -> 1.015, 4s infinite) */
-.organ-image-breathing {
+.organ-image-breathing  {
   animation: organ-breathing 4s ease-in-out infinite;
   transform-origin: center center;
   will-change: transform;
 }
 
 @keyframes organ-breathing {
-  0%, 100% {
+  0%, 100%  {
     transform: scale(1);
   }
-  50% {
+  50%  {
     transform: scale(1.015);
   }
 }
 
 /* LIVE BADGE & BLINKING DOT (opacity 1 -> 0.3, 1.2s infinite) */
-.organ-live-pill-badge {
+.organ-live-pill-badge  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -871,13 +871,13 @@
   border-radius: 9999px;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #2B2B2B;
   letter-spacing: 0.08em;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
   pointer-events: auto;
 }
 
-.live-dot-indicator {
+.live-dot-indicator  {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -888,24 +888,24 @@
 }
 
 @keyframes live-dot-blink {
-  0%, 100% {
+  0%, 100%  {
     opacity: 1;
     transform: scale(1);
   }
-  50% {
+  50%  {
     opacity: 0.3;
     transform: scale(0.85);
   }
 }
 
-.organ-tag-separator {
+.organ-tag-separator  {
   color: rgba(148, 163, 184, 0.4);
   font-weight: 400;
   margin: 0 2px;
 }
 
 /* FLIPPING HOVER TOOLTIP ON RED DOTS (fixes right edge clipping) */
-.dot-hover-tooltip {
+.dot-hover-tooltip  {
   position: absolute;
   pointer-events: none;
   z-index: 35;
@@ -920,22 +920,22 @@
   transition: opacity 0.15s ease;
 }
 
-.dot-hover-tooltip.align-left {
+.dot-hover-tooltip.align-left  {
   transform: translate(14px, -50%);
 }
 
-.dot-hover-tooltip.align-right {
+.dot-hover-tooltip.align-right  {
   transform: translate(calc(-100% - 14px), -50%);
 }
 
-.dot-tooltip-header {
+.dot-tooltip-header  {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-bottom: 4px;
 }
 
-.dot-tooltip-badge {
+.dot-tooltip-badge  {
   font-size: 0.65rem;
   font-weight: 700;
   padding: 1px 5px;
@@ -943,67 +943,67 @@
   letter-spacing: 0.04em;
 }
 
-.dot-tooltip-badge.badge-critical {
+.dot-tooltip-badge.badge-critical  {
   background: rgba(239, 68, 68, 0.25);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
-.dot-tooltip-badge.badge-watch {
+.dot-tooltip-badge.badge-watch  {
   background: rgba(245, 158, 11, 0.25);
   color: #f59e0b;
   border: 1px solid rgba(245, 158, 11, 0.4);
 }
 
-.dot-tooltip-badge.badge-normal {
+.dot-tooltip-badge.badge-normal  {
   background: rgba(16, 185, 129, 0.25);
   color: #10b981;
   border: 1px solid rgba(16, 185, 129, 0.4);
 }
 
-.dot-tooltip-organ {
+.dot-tooltip-organ  {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #2B2B2B;
 }
 
-.dot-tooltip-title {
+.dot-tooltip-title  {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #f8fafc;
+  color: #2B2B2B;
   line-height: 1.35;
 }
 
 /* ==========================================================================
    CALLOUT BOX & CLINICAL ACTION PLAN BOXES (UNDER ORGAN IMAGE)
    ========================================================================== */
-.organ-callout-panel {
+.organ-callout-panel  {
   background: rgba(15, 23, 42, 0.85);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  border: 1px solid rgba(39, 124, 153, 0.25);
   border-radius: 12px;
   padding: 14px 18px;
   margin-top: 14px;
   position: relative;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.08);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.organ-callout-panel.is-highlighted {
+.organ-callout-panel.is-highlighted  {
   border-color: #ff2d2d;
-  box-shadow: 0 0 24px rgba(255, 45, 45, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 24px rgba(255, 45, 45, 0.45), 0 8px 24px rgba(43, 43, 43, 0.08);
   animation: note-card-pulse-highlight 1.8s ease-out;
 }
 
 @keyframes note-card-pulse-highlight {
-  0% {
+  0%  {
     background: rgba(255, 45, 45, 0.2);
   }
-  100% {
+  100%  {
     background: rgba(15, 23, 42, 0.85);
   }
 }
 
-.organ-finding-chip-dot {
+.organ-finding-chip-dot  {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -1012,14 +1012,14 @@
   box-shadow: 0 0 4px #ff2d2d;
 }
 
-.organ-callout-header {
+.organ-callout-header  {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
 }
 
-.organ-callout-badge {
+.organ-callout-badge  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1031,58 +1031,58 @@
   letter-spacing: 0.05em;
 }
 
-.organ-callout-badge.badge-critical {
+.organ-callout-badge.badge-critical  {
   background: rgba(239, 68, 68, 0.2);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
-.organ-callout-badge.badge-watch {
+.organ-callout-badge.badge-watch  {
   background: rgba(245, 158, 11, 0.2);
   color: #f59e0b;
   border: 1px solid rgba(245, 158, 11, 0.4);
 }
 
-.organ-callout-badge.badge-normal {
+.organ-callout-badge.badge-normal  {
   background: rgba(16, 185, 129, 0.2);
   color: #10b981;
   border: 1px solid rgba(16, 185, 129, 0.4);
 }
 
-.organ-callout-title {
+.organ-callout-title  {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #2B2B2B;
   margin: 0 0 4px 0;
 }
 
-.organ-callout-note {
+.organ-callout-note  {
   font-size: 0.86rem;
-  color: #cbd5e1;
+  color: #2B2B2B;
   line-height: 1.5;
   margin: 0;
 }
 
 /* 4 CLINICAL BOXES GRID */
-.organ-four-boxes-grid {
+.organ-four-boxes-grid  {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
   margin-top: 16px;
 }
 
-.organ-clinical-box {
-  background: #1e293b;
+.organ-clinical-box  {
+  background: #FAF8F5;
   border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: 12px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   position: relative;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4px 16px rgba(43, 43, 43, 0.06);
 }
 
-.organ-box-header {
+.organ-box-header  {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1091,55 +1091,55 @@
   padding-bottom: 8px;
 }
 
-.organ-box-title {
+.organ-box-title  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 0.88rem;
   font-weight: 700;
-  color: #38bdf8;
+  color: #277C99;
   letter-spacing: 0.02em;
 }
 
-.organ-box-content {
+.organ-box-content  {
   font-size: 0.85rem;
-  color: #cbd5e1;
+  color: #2B2B2B;
   line-height: 1.5;
   flex: 1;
 }
 
-.organ-medicines-list {
+.organ-medicines-list  {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.organ-med-card {
+.organ-med-card  {
   background: rgba(15, 23, 42, 0.5);
   border: 1px solid rgba(148, 163, 184, 0.12);
   border-radius: 8px;
   padding: 8px 12px;
 }
 
-.organ-med-header {
+.organ-med-header  {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.organ-med-name {
+.organ-med-name  {
   font-size: 0.86rem;
   font-weight: 700;
-  color: #f1f5f9;
+  color: #2B2B2B;
 }
 
-.organ-med-purpose {
+.organ-med-purpose  {
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: #2B2B2B;
   margin-top: 2px;
 }
 
-.organ-med-disclaimer {
+.organ-med-disclaimer  {
   margin-top: 12px;
   padding: 8px 10px;
   background: rgba(245, 158, 11, 0.1);
@@ -1152,22 +1152,22 @@
   letter-spacing: 0.02em;
 }
 
-.organ-findings-chip-list {
+.organ-findings-chip-list  {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
 }
 
-.organ-finding-chip-btn {
+.organ-finding-chip-btn  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  background: rgba(15, 23, 42, 0.6);
+  background: #277C99;
   border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: 20px;
-  color: #cbd5e1;
+  color: #FFFFFF;
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
@@ -1175,23 +1175,23 @@
 }
 
 .organ-finding-chip-btn:hover,
-.organ-finding-chip-btn.is-active {
-  background: rgba(6, 182, 212, 0.2);
-  border-color: #06b6d4;
-  color: #38bdf8;
+.organ-finding-chip-btn.is-active  {
+  background: #1F6880;
+  border-color: #277C99;
+  color: #FFFFFF;
 }
 
 /* DOCTOR EDITING TOOLBAR & MODAL */
-.doctor-organ-actions {
+.doctor-organ-actions  {
   display: inline-flex;
   gap: 6px;
 }
 
-.doctor-edit-btn {
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+.doctor-edit-btn  {
+  background: #277C99;
+  border: 1px solid rgba(39, 124, 153, 0.35);
   border-radius: 6px;
-  color: #38bdf8;
+  color: #FFFFFF;
   padding: 4px 8px;
   font-size: 0.74rem;
   font-weight: 600;
@@ -1202,17 +1202,17 @@
   transition: all 0.18s ease;
 }
 
-.doctor-edit-btn:hover {
-  background: rgba(56, 189, 248, 0.3);
+.doctor-edit-btn:hover  {
+  background: #1F6880;
 }
 
-.doctor-pinning-banner {
+.doctor-pinning-banner  {
   background: rgba(6, 182, 212, 0.15);
-  border: 1px dashed #06b6d4;
+  border: 1px dashed #277C99;
   border-radius: 8px;
   padding: 8px 12px;
   margin-top: 10px;
-  color: #38bdf8;
+  color: #277C99;
   font-size: 0.78rem;
   display: flex;
   align-items: center;
@@ -1221,7 +1221,7 @@
 
 
 /* LIVE BADGE */
-.media-live-badge {
+.media-live-badge  {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1236,7 +1236,7 @@
   margin-left: 4px;
 }
 
-.media-live-badge .live-dot {
+.media-live-badge .live-dot  {
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -1246,12 +1246,12 @@
 }
 
 @keyframes live-blink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.3; transform: scale(0.8); }
+  0%, 100%  { opacity: 1; transform: scale(1); }
+  50%  { opacity: 0.3; transform: scale(0.8); }
 }
 
 /* TOP VIEWPORT OVERLAY */
-.viewport-overlay-top {
+.viewport-overlay-top  {
   position: absolute;
   top: 14px;
   left: 14px;
@@ -1265,7 +1265,7 @@
   gap: 8px;
 }
 
-.viewport-organ-tag {
+.viewport-organ-tag  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1277,65 +1277,65 @@
   pointer-events: auto;
 }
 
-.organ-tag-dot {
+.organ-tag-dot  {
   width: 8px;
   height: 8px;
   border-radius: 50%;
 }
 
-.organ-tag-name {
+.organ-tag-name  {
   font-size: 0.86rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #2B2B2B;
 }
 
-.organ-tag-system {
+.organ-tag-system  {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #2B2B2B;
   border-left: 1px solid rgba(148, 163, 184, 0.3);
   padding-left: 8px;
 }
 
-.viewport-actions-row {
+.viewport-actions-row  {
   display: flex;
   gap: 6px;
   pointer-events: auto;
 }
 
-.viewport-tool-btn {
+.viewport-tool-btn  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background: rgba(15, 23, 42, 0.75);
+  background: #277C99;
   backdrop-filter: blur(8px);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 8px;
-  color: #cbd5e1;
+  color: #FFFFFF;
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
-.viewport-tool-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  color: #38bdf8;
-  border-color: rgba(56, 189, 248, 0.4);
+.viewport-tool-btn:hover  {
+  background: #1F6880;
+  color: #FFFFFF;
+  border-color: rgba(39, 124, 153, 0.4);
 }
 
-.viewport-tool-btn.active {
-  background: rgba(6, 182, 212, 0.25);
-  border-color: #06b6d4;
-  color: #38bdf8;
+.viewport-tool-btn.active  {
+  background: #277C99;
+  border-color: #277C99;
+  color: #FFFFFF;
 }
 
-.viewport-tool-btn.icon-only {
+.viewport-tool-btn.icon-only  {
   padding: 6px;
 }
 
 /* BOTTOM VIEWPORT OVERLAY */
-.viewport-overlay-bottom {
+.viewport-overlay-bottom  {
   position: absolute;
   bottom: 14px;
   left: 14px;
@@ -1349,38 +1349,38 @@
   gap: 8px;
 }
 
-.viewport-gesture-hint {
+.viewport-gesture-hint  {
   font-size: 0.72rem;
-  color: #64748b;
+  color: #2B2B2B;
   background: rgba(15, 23, 42, 0.65);
   padding: 4px 10px;
   border-radius: 6px;
   backdrop-filter: blur(6px);
 }
 
-.viewport-inspect-btn {
+.viewport-inspect-btn  {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: rgba(6, 182, 212, 0.18);
+  background: #277C99;
   border: 1px solid rgba(6, 182, 212, 0.4);
   border-radius: 8px;
-  color: #38bdf8;
+  color: #FFFFFF;
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.viewport-inspect-btn:hover {
-  background: rgba(6, 182, 212, 0.32);
+.viewport-inspect-btn:hover  {
+  background: #1F6880;
   box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
 }
 
 /* FLOATING HOVER TOOLTIP */
-.viewport-hover-tooltip {
+.viewport-hover-tooltip  {
   position: absolute;
   transform: translate(-50%, -100%);
   background: rgba(15, 23, 42, 0.9);
@@ -1389,7 +1389,7 @@
   border-radius: 8px;
   padding: 6px 12px;
   font-size: 0.78rem;
-  color: #f8fafc;
+  color: #2B2B2B;
   pointer-events: none;
   z-index: 30;
   white-space: nowrap;
@@ -1397,7 +1397,7 @@
 }
 
 /* WEBGL FALLBACK CARD */
-.viewer-fallback-card {
+.viewer-fallback-card  {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1405,31 +1405,31 @@
   text-align: center;
   padding: 40px 24px;
   min-height: 420px;
-  background: #1e293b;
+  background: #FFFFFF;
   border-radius: 14px;
   border: 1px dashed rgba(148, 163, 184, 0.3);
 }
 
-.viewer-fallback-card h4 {
+.viewer-fallback-card h4  {
   margin: 12px 0 6px 0;
-  color: #f8fafc;
+  color: #2B2B2B;
 }
 
-.viewer-fallback-card p {
-  color: #94a3b8;
+.viewer-fallback-card p  {
+  color: #2B2B2B;
   font-size: 0.88rem;
   max-width: 440px;
   line-height: 1.5;
   margin-bottom: 20px;
 }
 
-.viewer-view-records-btn {
+.viewer-view-records-btn  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: #0284c7;
-  color: #fff;
+  background: #277C99;
+  color: #FFFFFF;
   border: none;
   border-radius: 8px;
   font-weight: 600;
@@ -1437,8 +1437,8 @@
 }
 
 /* SIDE PANEL CONTAINER */
-.organ-side-panel {
-  background: #1e293b;
+.organ-side-panel  {
+  background: #FAF8F5;
   border: 1px solid rgba(148, 163, 184, 0.14);
   border-left-width: 4px;
   border-radius: 14px;
@@ -1449,28 +1449,28 @@
   box-sizing: border-box;
 }
 
-.organ-side-panel.empty {
+.organ-side-panel.empty  {
   align-items: center;
   justify-content: center;
-  color: #64748b;
+  color: #2B2B2B;
   min-height: 380px;
 }
 
 /* PANEL HEADER */
-.panel-header {
+.panel-header  {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
 }
 
-.panel-header-left {
+.panel-header-left  {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.panel-icon-box {
+.panel-icon-box  {
   width: 42px;
   height: 42px;
   border-radius: 10px;
@@ -1481,22 +1481,22 @@
   flex-shrink: 0;
 }
 
-.panel-organ-title {
+.panel-organ-title  {
   margin: 0;
   font-size: 1.22rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #2B2B2B;
 }
 
-.panel-organ-subtitle {
+.panel-organ-subtitle  {
   font-size: 0.74rem;
-  color: #94a3b8;
+  color: #2B2B2B;
   display: block;
   margin-top: 2px;
 }
 
 /* STATUS BADGE */
-.panel-status-badge {
+.panel-status-badge  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1509,40 +1509,40 @@
   white-space: nowrap;
 }
 
-.status-badge-dot {
+.status-badge-dot  {
   width: 7px;
   height: 7px;
   border-radius: 50%;
 }
 
 /* SECTION BOX */
-.panel-section-box {
+.panel-section-box  {
   background: rgba(15, 23, 42, 0.45);
   border: 1px solid rgba(148, 163, 184, 0.1);
   border-radius: 10px;
   padding: 12px 14px;
 }
 
-.panel-box-kicker {
+.panel-box-kicker  {
   display: block;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #64748b;
+  color: #2B2B2B;
   text-transform: uppercase;
   margin-bottom: 6px;
 }
 
 .panel-description-text,
-.panel-what-it-does-text {
+.panel-what-it-does-text  {
   font-size: 0.85rem;
-  color: #cbd5e1;
+  color: #2B2B2B;
   line-height: 1.5;
   margin: 0;
 }
 
 /* INDICATORS SECTION */
-.panel-indicators-header {
+.panel-indicators-header  {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1551,124 +1551,124 @@
   gap: 6px;
 }
 
-.telemetry-disclaimer-tag {
+.telemetry-disclaimer-tag  {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 0.68rem;
-  color: #94a3b8;
+  color: #2B2B2B;
   background: rgba(148, 163, 184, 0.1);
   padding: 2px 6px;
   border-radius: 4px;
 }
 
-.panel-no-indicators {
+.panel-no-indicators  {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #64748b;
+  color: #2B2B2B;
   font-size: 0.8rem;
   padding: 6px 0;
 }
 
-.panel-indicators-list {
+.panel-indicators-list  {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.panel-indicator-row {
+.panel-indicator-row  {
   background: rgba(30, 41, 59, 0.6);
   border: 1px solid rgba(148, 163, 184, 0.12);
   border-radius: 8px;
   padding: 8px 10px;
 }
 
-.indicator-row-top {
+.indicator-row-top  {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
 }
 
-.ind-label {
+.ind-label  {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: #2B2B2B;
 }
 
-.ind-val-group {
+.ind-val-group  {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
 }
 
-.ind-value {
+.ind-value  {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #38bdf8;
+  color: #277C99;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.ind-unit {
+.ind-unit  {
   font-size: 0.74rem;
-  color: #94a3b8;
+  color: #2B2B2B;
 }
 
-.indicator-row-bottom {
+.indicator-row-bottom  {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 4px;
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #2B2B2B;
 }
 
-.ind-note {
+.ind-note  {
   font-size: 0.72rem;
-  color: #64748b;
+  color: #2B2B2B;
   font-style: italic;
   margin-top: 4px;
 }
 
-.panel-clinical-summary-bubble {
+.panel-clinical-summary-bubble  {
   margin-top: 10px;
   padding: 8px 10px;
   background: rgba(15, 23, 42, 0.6);
-  border-left: 3px solid #38bdf8;
+  border-left: 3px solid #277C99;
   border-radius: 6px;
   font-size: 0.8rem;
-  color: #e2e8f0;
+  color: #2B2B2B;
   line-height: 1.45;
 }
 
-.panel-clinical-summary-bubble .summary-title {
+.panel-clinical-summary-bubble .summary-title  {
   font-weight: 700;
   display: inline-block;
   margin-right: 4px;
-  color: #38bdf8;
+  color: #277C99;
 }
 
-.panel-clinical-summary-bubble p {
+.panel-clinical-summary-bubble p  {
   display: inline;
   margin: 0;
 }
 
 /* LINKED REPORTS */
-.count-chip {
+.count-chip  {
   font-size: 0.7rem;
-  color: #94a3b8;
+  color: #2B2B2B;
   background: rgba(148, 163, 184, 0.12);
   padding: 2px 6px;
   border-radius: 4px;
 }
 
-.panel-linked-records-list {
+.panel-linked-records-list  {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.panel-record-item {
+.panel-record-item  {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1678,111 +1678,111 @@
   border-radius: 6px;
 }
 
-.record-item-icon {
-  color: #38bdf8;
+.record-item-icon  {
+  color: #277C99;
   flex-shrink: 0;
 }
 
-.record-item-info {
+.record-item-info  {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.record-item-title {
+.record-item-title  {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: #2B2B2B;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.record-item-date {
+.record-item-date  {
   font-size: 0.7rem;
-  color: #64748b;
+  color: #2B2B2B;
 }
 
 /* AI INSIGHT BOX */
-.panel-ai-insight-box {
+.panel-ai-insight-box  {
   background: linear-gradient(135deg, rgba(6, 182, 212, 0.12) 0%, rgba(59, 130, 246, 0.06) 100%);
   border: 1px solid rgba(6, 182, 212, 0.25);
   border-radius: 10px;
   padding: 12px 14px;
 }
 
-.ai-insight-header {
+.ai-insight-header  {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: #38bdf8;
+  color: #277C99;
   margin-bottom: 6px;
 }
 
-.ai-insight-content {
+.ai-insight-content  {
   font-size: 0.82rem;
-  color: #cbd5e1;
+  color: #2B2B2B;
   line-height: 1.45;
   margin: 0;
 }
 
 /* ASK CAREBRIDGE AI BUTTON */
-.ask-carebridge-ai-btn {
+.ask-carebridge-ai-btn  {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   width: 100%;
   padding: 12px 16px;
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: #277C99;
+  border: 1px solid rgba(39, 124, 153, 0.4);
   border-radius: 10px;
-  color: #ffffff;
+  color: #FFFFFF;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+  box-shadow: 0 4px 14px rgba(39, 124, 153, 0.25);
 }
 
-.ask-carebridge-ai-btn:hover {
-  background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
-  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.4);
+.ask-carebridge-ai-btn:hover  {
+  background: #1F6880;
+  box-shadow: 0 6px 18px rgba(39, 124, 153, 0.4);
   transform: translateY(-1px);
 }
 
-.ask-carebridge-ai-btn .chevron {
+.ask-carebridge-ai-btn .chevron  {
   transition: transform 0.2s ease;
 }
 
-.ask-carebridge-ai-btn:hover .chevron {
+.ask-carebridge-ai-btn:hover .chevron  {
   transform: translateX(3px);
 }
 
 /* DISCLAIMER FOOTER */
-.panel-disclaimer-footer {
+.panel-disclaimer-footer  {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 0.7rem;
-  color: #64748b;
+  color: #2B2B2B;
   margin-top: 4px;
 }
 
-.disclaimer-shield {
+.disclaimer-shield  {
   flex-shrink: 0;
-  color: #64748b;
+  color: #2B2B2B;
 }
 
 /* RESPONSIVE BREAKPOINTS */
 @media (max-width: 900px) {
-  .body-explorer-content-grid {
+  .body-explorer-content-grid  {
     grid-template-columns: 1fr;
   }
 
-  .organ-3d-viewport {
+  .organ-3d-viewport  {
     min-height: 380px;
   }
 }

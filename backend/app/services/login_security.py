@@ -1,13 +1,9 @@
 import os
-import hmac
-import hashlib
-import secrets
 from datetime import datetime, timedelta, timezone
 from flask import request, has_request_context
 
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_DURATION_MINUTES = 15
-CAPTCHA_THRESHOLD = 3
 
 
 def ensure_utc(dt):
@@ -26,7 +22,7 @@ def ensure_utc(dt):
 
 
 def get_client_ip() -> str:
-    """Extract client IP address safely for rate limiting."""
+    """Extract client IP address safely for rate limiting and audit logging."""
     if not has_request_context():
         return "127.0.0.1"
     forwarded = request.headers.get("X-Forwarded-For", "")
@@ -36,46 +32,10 @@ def get_client_ip() -> str:
 
 
 def log_dev_auth_event(code: str, email: str, detail: str):
-    """Log structured authentication events in development only (never logs passwords)."""
+    """Log structured authentication events in development only (never logs passwords or OTPs)."""
     env = os.getenv("FLASK_ENV", "development").lower()
     if env != "production":
         print(f"[AuthSecurity][{code}] email={email} ip={get_client_ip()} | {detail}")
-
-
-def generate_login_challenge(answer: str = None) -> dict:
-    """Generate a lightweight server-signed 4-digit numeric challenge."""
-    if not answer or not str(answer).isdigit():
-        answer = str(secrets.randbelow(9000) + 1000)
-    else:
-        answer = str(answer).strip()
-    secret = os.getenv("JWT_SECRET_KEY", "carebridge-default-secret")
-    nonce = secrets.token_hex(8)
-    sig = hmac.new(
-        secret.encode("utf-8"),
-        f"{nonce}:{answer}".encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()
-    return {
-        "captcha": answer,
-        "code": answer,
-        "question": answer,
-        "token": f"{nonce}:{sig}",
-        "captcha_token": f"{nonce}:{sig}",
-    }
-
-
-def verify_login_challenge(token: str, user_answer: str) -> bool:
-    """Verify the user's answer against the server-signed challenge token."""
-    if not token or not user_answer or ":" not in token:
-        return False
-    nonce, sig = token.split(":", 1)
-    secret = os.getenv("JWT_SECRET_KEY", "carebridge-default-secret")
-    expected_sig = hmac.new(
-        secret.encode("utf-8"),
-        f"{nonce}:{str(user_answer).strip()}".encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()
-    return hmac.compare_digest(sig, expected_sig)
 
 
 def check_ip_and_account_lockout(db, email: str, user: dict | None, now: datetime):
@@ -177,10 +137,6 @@ def record_failed_login(db, email: str, user: dict | None, now: datetime) -> dic
             f"Invalid email or password. {remaining} attempt(s) remaining before a 15-minute lockout."
         )
 
-    if effective_failures >= CAPTCHA_THRESHOLD:
-        response_payload["requires_captcha"] = True
-        response_payload["captcha"] = generate_login_challenge()
-
     return response_payload
 
 
@@ -199,16 +155,22 @@ def reset_login_counters(db, user: dict, now: datetime):
 
 
 def attach_session_cookie(response, access_token: str, remember_me: bool = False):
-    """Attach a secure httpOnly session cookie alongside the response."""
+    """
+    Attach an httpOnly JWT session cookie.
+    Secure and SameSite flags are controlled via .env (Secure=True automatically when DEV_MODE=false).
+    """
     max_age = 30 * 24 * 3600 if remember_me else 12 * 3600
-    is_prod = os.getenv("FLASK_ENV", "development").lower() == "production"
+    dev_mode = os.getenv("DEV_MODE", "false").strip().lower() == "true"
+    cookie_secure_env = os.getenv("COOKIE_SECURE", "").strip().lower()
+    is_secure = (cookie_secure_env == "true") if cookie_secure_env in ("true", "false") else (not dev_mode)
+    samesite = os.getenv("COOKIE_SAMESITE", "Lax").strip() or "Lax"
     response.set_cookie(
         "cb_access_token",
         value=access_token,
         max_age=max_age,
         httponly=True,
-        secure=is_prod,
-        samesite="Lax",
+        secure=is_secure,
+        samesite=samesite,
         path="/",
     )
     return response

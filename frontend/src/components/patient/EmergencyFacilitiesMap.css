@@ -3,7 +3,7 @@
    CareBridge AI Patient Emergency Locator
    ========================================================================== */
 
-.emergency-map-container {
+.emergency-map-container  {
   background: var(--card, #ffffff);
   border: 1px solid var(--border, #e2e8f0);
   border-radius: 20px;
@@ -18,7 +18,7 @@
    HEADER & CONTROLS
    ========================================================================== */
 
-.emergency-map-header {
+.emergency-map-header  {
   padding: 20px 24px;
   border-bottom: 1px solid var(--border, #f1f5f9);
   display: flex;
@@ -26,15 +26,15 @@
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  background: linear-gradient(180deg, #fafbfd 0%, #ffffff 100%);
+  background: #FAF8F5;
 }
 
-.map-header-left {
+.map-header-left  {
   flex: 1;
   min-width: 280px;
 }
 
-.map-header-badge-row {
+.map-header-badge-row  {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -42,7 +42,7 @@
   flex-wrap: wrap;
 }
 
-.map-kicker {
+.map-kicker  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -56,7 +56,7 @@
   border-radius: 6px;
 }
 
-.live-gps-badge {
+.live-gps-badge  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -68,19 +68,19 @@
   border-radius: 6px;
 }
 
-.fetching-live-badge {
+.fetching-live-badge  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 11px;
   font-weight: 700;
-  color: #2563eb;
-  background: #eff6ff;
+  color: #277C99;
+  background: rgba(39, 124, 153, 0.1);
   padding: 4px 10px;
   border-radius: 6px;
 }
 
-.gps-radar-dot {
+.gps-radar-dot  {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -88,61 +88,61 @@
   animation: pulse-ring 1.6s infinite cubic-bezier(0.66, 0, 0, 1);
 }
 
-.map-header-left h2 {
+.map-header-left h2  {
   margin: 0;
   font-size: 20px;
   font-weight: 800;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2B2B2B);
   letter-spacing: -0.01em;
 }
 
-.map-header-left p {
+.map-header-left p  {
   margin: 4px 0 0;
   font-size: 13.5px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #2B2B2B);
 }
 
-.map-header-actions {
+.map-header-actions  {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.locate-me-btn {
+.locate-me-btn  {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 9px 15px;
   border-radius: 10px;
   border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #277C99;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-.locate-me-btn:hover {
-  background: #dbeafe;
-  border-color: #93c5fd;
+.locate-me-btn:hover  {
+  background: #1F6880;
+  border-color: #277C99;
   transform: translateY(-1px);
 }
 
-.locate-me-btn.locating svg {
+.locate-me-btn.locating svg  {
   animation: spin 1s linear infinite;
 }
 
-.gmaps-search-btn {
+.gmaps-search-btn  {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 9px 15px;
   border-radius: 10px;
   border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #0f172a;
+  background: #277C99;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -150,13 +150,13 @@
   transition: all 0.15s ease;
 }
 
-.gmaps-search-btn:hover {
-  background: #f8fafc;
-  border-color: #94a3b8;
+.gmaps-search-btn:hover  {
+  background: #1F6880;
+  border-color: #2B2B2B;
   transform: translateY(-1px);
 }
 
-.radius-select-box {
+.radius-select-box  {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -166,16 +166,16 @@
   border-radius: 10px;
   font-size: 12.5px;
   font-weight: 600;
-  color: #334155;
+  color: #2B2B2B;
 }
 
-.radius-select-box select {
+.radius-select-box select  {
   border: none;
   background: transparent;
   outline: none;
   font-size: 12.5px;
   font-weight: 700;
-  color: #0f172a;
+  color: #2B2B2B;
   cursor: pointer;
 }
 
@@ -183,7 +183,7 @@
    TOOLBAR: CATEGORY FILTERS & SEARCH
    ========================================================================== */
 
-.emergency-map-toolbar {
+.emergency-map-toolbar  {
   padding: 12px 24px;
   background: #f8fafc;
   border-bottom: 1px solid var(--border, #e2e8f0);
@@ -194,14 +194,14 @@
   flex-wrap: wrap;
 }
 
-.category-filter-pills {
+.category-filter-pills  {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.category-pill {
+.category-pill  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -216,47 +216,47 @@
   transition: all 0.15s ease;
 }
 
-.category-pill:hover {
+.category-pill:hover  {
   border-color: #cbd5e1;
   background: #f1f5f9;
 }
 
-.category-pill.active {
-  background: #0f172a;
-  color: #ffffff;
-  border-color: #0f172a;
+.category-pill.active  {
+  background: #277C99;
+  color: #FFFFFF;
+  border-color: #E5E0D8;
 }
 
-.category-pill.hospital.active {
+.category-pill.hospital.active  {
   background: #dc2626;
   border-color: #dc2626;
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
-.category-pill.police.active {
-  background: #1e40af;
-  border-color: #1e40af;
-  color: #ffffff;
+.category-pill.police.active  {
+  background: #277C99;
+  border-color: #277C99;
+  color: #FFFFFF;
 }
 
-.category-pill.ambulance.active {
+.category-pill.ambulance.active  {
   background: #d97706;
   border-color: #d97706;
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
-.pill-count {
+.pill-count  {
   background: rgba(0, 0, 0, 0.08);
   padding: 1px 6px;
   border-radius: 10px;
   font-size: 11px;
 }
 
-.category-pill.active .pill-count {
-  background: rgba(255, 255, 255, 0.25);
+.category-pill.active .pill-count  {
+  background: #277C99;
 }
 
-.map-search-box {
+.map-search-box  {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -267,34 +267,34 @@
   width: 240px;
 }
 
-.map-search-box input {
+.map-search-box input  {
   border: none;
   background: transparent;
   outline: none;
   font-size: 12.5px;
   width: 100%;
-  color: #1e293b;
+  color: #2B2B2B;
 }
 
 /* ==========================================================================
    LEAFLET MAP CANVAS & WRAPPER
    ========================================================================== */
 
-.map-main-wrapper {
+.map-main-wrapper  {
   position: relative;
   width: 100%;
   height: 460px;
   background: #e2e8f0;
 }
 
-.leaflet-map-root {
+.leaflet-map-root  {
   width: 100%;
   height: 100%;
   z-index: 1;
 }
 
 /* OVERLAY EMERGENCY DISPATCH CTA */
-.emergency-quick-banner {
+.emergency-quick-banner  {
   position: absolute;
   top: 14px;
   right: 14px;
@@ -310,7 +310,7 @@
   box-shadow: 0 10px 25px rgba(225, 29, 72, 0.15);
 }
 
-.sos-icon-pulse {
+.sos-icon-pulse  {
   width: 34px;
   height: 34px;
   border-radius: 10px;
@@ -322,20 +322,20 @@
   animation: pulse-alert 1.5s infinite;
 }
 
-.sos-text strong {
+.sos-text strong  {
   display: block;
   font-size: 13px;
   color: #9f1239;
 }
 
-.sos-text span {
+.sos-text span  {
   font-size: 11px;
-  color: #64748b;
+  color: #2B2B2B;
 }
 
-.sos-call-btn {
+.sos-call-btn  {
   background: #e11d48;
-  color: #ffffff;
+  color: #FFFFFF;
   border: none;
   border-radius: 8px;
   padding: 7px 14px;
@@ -348,7 +348,7 @@
   gap: 5px;
 }
 
-.sos-call-btn:hover {
+.sos-call-btn:hover  {
   background: #be123c;
   transform: scale(1.03);
 }
@@ -357,7 +357,7 @@
    CUSTOM LEAFLET MARKER ICONS (HTML)
    ========================================================================== */
 
-.custom-leaflet-marker {
+.custom-leaflet-marker  {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -365,44 +365,44 @@
 }
 
 /* User Live Marker */
-.user-marker-pin {
+.user-marker-pin  {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #277C99;
   border: 3px solid #ffffff;
-  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.5);
+  box-shadow: 0 2px 10px rgba(39, 124, 153, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: #2B2B2B;
   position: relative;
 }
 
-.user-marker-radar {
+.user-marker-radar  {
   position: absolute;
   top: -10px;
   left: -10px;
   right: -10px;
   bottom: -10px;
   border-radius: 50%;
-  background: rgba(37, 99, 235, 0.2);
+  background: rgba(39, 124, 153, 0.2);
   animation: radar-glow 2s infinite ease-out;
 }
 
 @keyframes radar-glow {
-  0% {
+  0%  {
     transform: scale(0.6);
     opacity: 1;
   }
-  100% {
+  100%  {
     transform: scale(1.6);
     opacity: 0;
   }
 }
 
 /* Hospital Marker */
-.hospital-marker-pin {
+.hospital-marker-pin  {
   width: 34px;
   height: 34px;
   border-radius: 10px;
@@ -412,37 +412,37 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: #2B2B2B;
   cursor: pointer;
   transition: transform 0.15s ease;
 }
 
-.hospital-marker-pin:hover {
+.hospital-marker-pin:hover  {
   transform: scale(1.15);
 }
 
 /* Police Marker */
-.police-marker-pin {
+.police-marker-pin  {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #1e40af;
+  background: #277C99;
   border: 2px solid #ffffff;
   box-shadow: 0 4px 14px rgba(30, 64, 175, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: #2B2B2B;
   cursor: pointer;
   transition: transform 0.15s ease;
 }
 
-.police-marker-pin:hover {
+.police-marker-pin:hover  {
   transform: scale(1.15);
 }
 
 /* Ambulance Marker */
-.ambulance-marker-pin {
+.ambulance-marker-pin  {
   width: 34px;
   height: 34px;
   border-radius: 10px;
@@ -452,16 +452,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: #2B2B2B;
   cursor: pointer;
   transition: transform 0.15s ease;
 }
 
-.ambulance-marker-pin:hover {
+.ambulance-marker-pin:hover  {
   transform: scale(1.15);
 }
 
-.ambulance-beacon {
+.ambulance-beacon  {
   position: absolute;
   top: -4px;
   right: -4px;
@@ -477,25 +477,25 @@
    LEAFLET POPUP CUSTOMIZATION WITH GOOGLE MAPS
    ========================================================================== */
 
-.leaflet-popup-content-wrapper {
+.leaflet-popup-content-wrapper  {
   border-radius: 14px !important;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15) !important;
   padding: 0 !important;
   overflow: hidden;
 }
 
-.leaflet-popup-content {
+.leaflet-popup-content  {
   margin: 0 !important;
   line-height: 1.4 !important;
 }
 
-.map-popup-card {
+.map-popup-card  {
   padding: 16px;
   min-width: 240px;
   max-width: 300px;
 }
 
-.popup-category-tag {
+.popup-category-tag  {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -507,54 +507,54 @@
   margin-bottom: 6px;
 }
 
-.popup-category-tag.hospital {
+.popup-category-tag.hospital  {
   background: #fee2e2;
   color: #b91c1c;
 }
 
-.popup-category-tag.police {
-  background: #dbeafe;
-  color: #1e40af;
+.popup-category-tag.police  {
+  background: rgba(39, 124, 153, 0.1);
+  color: #277C99;
 }
 
-.popup-category-tag.ambulance {
+.popup-category-tag.ambulance  {
   background: #fef3c7;
   color: #b45309;
 }
 
-.map-popup-card h4 {
+.map-popup-card h4  {
   margin: 0 0 4px;
   font-size: 15px;
   font-weight: 800;
-  color: #0f172a;
+  color: #2B2B2B;
 }
 
-.popup-distance {
+.popup-distance  {
   font-size: 12px;
   font-weight: 700;
-  color: #2563eb;
+  color: #277C99;
   margin-bottom: 8px;
 }
 
-.popup-details {
+.popup-details  {
   font-size: 12px;
-  color: #64748b;
+  color: #2B2B2B;
   margin-bottom: 12px;
   line-height: 1.4;
 }
 
-.popup-button-group {
+.popup-button-group  {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.popup-gmaps-btn {
+.popup-gmaps-btn  {
   display: block;
   width: 100%;
   text-align: center;
-  background: #2563eb;
-  color: #ffffff;
+  background: #277C99;
+  color: #FFFFFF;
   text-decoration: none;
   padding: 6px 0;
   border-radius: 7px;
@@ -563,16 +563,16 @@
   transition: background 0.15s ease;
 }
 
-.popup-gmaps-btn:hover {
-  background: #1d4ed8;
+.popup-gmaps-btn:hover  {
+  background: #1F6880;
 }
 
-.popup-directions-btn {
+.popup-directions-btn  {
   display: block;
   width: 100%;
   text-align: center;
-  background: #f1f5f9;
-  color: #1e293b;
+  background: #277C99;
+  color: #FFFFFF;
   border: 1px solid #cbd5e1;
   text-decoration: none;
   padding: 6px 0;
@@ -582,16 +582,16 @@
   transition: all 0.15s ease;
 }
 
-.popup-directions-btn:hover {
-  background: #e2e8f0;
+.popup-directions-btn:hover  {
+  background: #1F6880;
 }
 
-.popup-action-btn {
+.popup-action-btn  {
   display: block;
   width: 100%;
   text-align: center;
-  background: #0f172a;
-  color: #ffffff;
+  background: #277C99;
+  color: #FFFFFF;
   text-decoration: none;
   padding: 6px 0;
   border-radius: 7px;
@@ -602,21 +602,21 @@
   transition: background 0.15s ease;
 }
 
-.popup-action-btn:hover {
-  background: #334155;
+.popup-action-btn:hover  {
+  background: #1F6880;
 }
 
 /* ==========================================================================
    FACILITY CARDS LIST / FOOTER DRAWER
    ========================================================================== */
 
-.map-facilities-drawer {
+.map-facilities-drawer  {
   padding: 18px 24px;
   background: #ffffff;
   border-top: 1px solid var(--border, #f1f5f9);
 }
 
-.drawer-header {
+.drawer-header  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -625,20 +625,20 @@
   gap: 10px;
 }
 
-.drawer-header h3 {
+.drawer-header h3  {
   margin: 0;
   font-size: 15px;
   font-weight: 800;
-  color: var(--text-h, #0f172a);
+  color: var(--text-h, #2B2B2B);
 }
 
-.facilities-cards-scroll {
+.facilities-cards-scroll  {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
 }
 
-.facility-card-item {
+.facility-card-item  {
   background: #f8fafc;
   border: 1px solid var(--border, #e2e8f0);
   border-radius: 12px;
@@ -650,14 +650,14 @@
   transition: all 0.15s ease;
 }
 
-.facility-card-item:hover {
+.facility-card-item:hover  {
   border-color: #cbd5e1;
   background: #ffffff;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
   transform: translateY(-1px);
 }
 
-.facility-item-icon {
+.facility-item-icon  {
   width: 36px;
   height: 36px;
   border-radius: 10px;
@@ -667,38 +667,38 @@
   flex-shrink: 0;
 }
 
-.facility-item-icon.hospital {
+.facility-item-icon.hospital  {
   background: #fee2e2;
   color: #dc2626;
 }
 
-.facility-item-icon.police {
-  background: #dbeafe;
-  color: #1e40af;
+.facility-item-icon.police  {
+  background: rgba(39, 124, 153, 0.1);
+  color: #277C99;
 }
 
-.facility-item-icon.ambulance {
+.facility-item-icon.ambulance  {
   background: #fef3c7;
   color: #d97706;
 }
 
-.facility-item-info {
+.facility-item-info  {
   flex: 1;
 }
 
-.facility-item-info strong {
+.facility-item-info strong  {
   display: block;
   font-size: 13.5px;
-  color: #0f172a;
+  color: #2B2B2B;
 }
 
-.facility-item-info p {
+.facility-item-info p  {
   margin: 2px 0 6px;
   font-size: 11.5px;
-  color: #64748b;
+  color: #2B2B2B;
 }
 
-.facility-item-meta {
+.facility-item-meta  {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -707,22 +707,22 @@
   margin-bottom: 8px;
 }
 
-.facility-item-meta .dist {
-  color: #2563eb;
+.facility-item-meta .dist  {
+  color: #277C99;
 }
 
-.facility-item-meta .extra {
+.facility-item-meta .extra  {
   color: #059669;
 }
 
-.facility-card-links {
+.facility-card-links  {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-.card-gmaps-link {
+.card-gmaps-link  {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -732,18 +732,18 @@
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
-  color: #1e293b;
+  color: #2B2B2B;
   text-decoration: none;
   transition: all 0.15s ease;
 }
 
-.card-gmaps-link:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #2563eb;
+.card-gmaps-link:hover  {
+  background: rgba(39, 124, 153, 0.1);
+  border-color: #277C99;
+  color: #277C99;
 }
 
-.facility-call-link {
+.facility-call-link  {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -752,22 +752,22 @@
   border-radius: 8px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  color: #334155;
+  color: #2B2B2B;
   text-decoration: none;
   transition: 0.15s ease;
 }
 
-.facility-call-link:hover {
-  background: #0f172a;
-  color: #ffffff;
-  border-color: #0f172a;
+.facility-call-link:hover  {
+  background: #FAF8F5;
+  color: #2B2B2B;
+  border-color: #E5E0D8;
 }
 
 /* ==========================================================================
    DISPATCH MODAL
    ========================================================================== */
 
-.dispatch-modal-overlay {
+.dispatch-modal-overlay  {
   position: fixed;
   top: 0;
   left: 0;
@@ -782,28 +782,28 @@
   padding: 20px;
 }
 
-.dispatch-modal-box {
+.dispatch-modal-box  {
   background: #ffffff;
   border-radius: 20px;
   max-width: 460px;
   width: 100%;
   padding: 28px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 20px 50px rgba(43, 43, 43, 0.06);
   animation: modal-enter 0.2s ease-out;
 }
 
 @keyframes modal-enter {
-  from {
+  from  {
     opacity: 0;
     transform: scale(0.95);
   }
-  to {
+  to  {
     opacity: 1;
     transform: scale(1);
   }
 }
 
-.dispatch-modal-icon {
+.dispatch-modal-icon  {
   width: 56px;
   height: 56px;
   border-radius: 16px;
@@ -815,89 +815,89 @@
   margin-bottom: 16px;
 }
 
-.dispatch-modal-box h3 {
+.dispatch-modal-box h3  {
   margin: 0 0 6px;
   font-size: 20px;
   font-weight: 800;
-  color: #0f172a;
+  color: #2B2B2B;
 }
 
-.dispatch-modal-box p {
+.dispatch-modal-box p  {
   margin: 0 0 20px;
   font-size: 13.5px;
-  color: #64748b;
+  color: #2B2B2B;
   line-height: 1.5;
 }
 
-.dispatch-details-card {
+.dispatch-details-card  {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 14px;
   margin-bottom: 20px;
   font-size: 13px;
-  color: #334155;
+  color: #2B2B2B;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.dispatch-details-card span {
+.dispatch-details-card span  {
   display: flex;
   justify-content: space-between;
 }
 
-.dispatch-details-card strong {
-  color: #0f172a;
+.dispatch-details-card strong  {
+  color: #2B2B2B;
 }
 
-.dispatch-modal-actions {
+.dispatch-modal-actions  {
   display: flex;
   gap: 10px;
 }
 
-.dispatch-cancel-btn {
+.dispatch-cancel-btn  {
   flex: 1;
   padding: 11px;
   border-radius: 10px;
   border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #475569;
+  background: #277C99;
+  color: #FFFFFF;
   font-weight: 700;
   cursor: pointer;
 }
 
-.dispatch-confirm-btn {
+.dispatch-confirm-btn  {
   flex: 1.5;
   padding: 11px;
   border-radius: 10px;
   border: none;
   background: #e11d48;
-  color: #ffffff;
+  color: #FFFFFF;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);
 }
 
-.dispatch-confirm-btn:hover {
+.dispatch-confirm-btn:hover  {
   background: #be123c;
 }
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
-  .emergency-map-header {
+  .emergency-map-header  {
     padding: 16px;
   }
   
-  .emergency-map-toolbar {
+  .emergency-map-toolbar  {
     padding: 10px 16px;
   }
   
-  .map-main-wrapper {
+  .map-main-wrapper  {
     height: 370px;
   }
   
-  .emergency-quick-banner {
+  .emergency-quick-banner  {
     display: none;
   }
 }

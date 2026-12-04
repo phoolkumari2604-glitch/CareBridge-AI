@@ -81,3 +81,9 @@
 {"query_id": "3ed01507d263", "timestamp": "2026-10-19T13:16:51.094749+00:00", "symptoms_evaluated": ["heartburn"], "status": "evaluated", "red_flag": false, "suggestions_count": 2}
 {"query_id": "092cf3618d5e", "timestamp": "2026-10-19T13:16:51.109152+00:00", "symptoms_evaluated": ["runny_nose", "sneezing"], "status": "evaluated", "red_flag": false, "suggestions_count": 5}
 {"query_id": "1430599b0b0b", "timestamp": "2026-10-19T15:51:39.573027+00:00", "symptoms_evaluated": ["fever / pyrexia"], "status": "evaluated", "red_flag": false, "suggestions_count": 2}
+{"query_id": "4b041dac94b8", "timestamp": "2026-10-22T12:03:09.869513+00:00", "symptoms_evaluated": ["fever", "headache"], "status": "evaluated", "red_flag": false, "suggestions_count": 4}
+{"query_id": "5ca3098ff1e1", "timestamp": "2026-10-22T12:03:09.875454+00:00", "symptoms_evaluated": ["chest pain", "sweating"], "status": "emergency_triaged", "red_flag": true, "suggestions_count": 0}
+{"query_id": "b8e31e6bd7ac", "timestamp": "2026-10-22T12:03:09.885830+00:00", "symptoms_evaluated": ["headache", "fever"], "status": "evaluated", "red_flag": false, "suggestions_count": 3}
+{"query_id": "79e02daf0880", "timestamp": "2026-10-22T12:03:09.895881+00:00", "symptoms_evaluated": ["body pain", "headache"], "status": "evaluated", "red_flag": false, "suggestions_count": 3}
+{"query_id": "a1d4701e28ee", "timestamp": "2026-10-22T12:03:09.906025+00:00", "symptoms_evaluated": ["fever"], "status": "evaluated", "red_flag": false, "suggestions_count": 3}
+{"query_id": "aa84342d6ae8", "timestamp": "2026-10-22T12:03:09.916147+00:00", "symptoms_evaluated": ["joint pain", "headache"], "status": "evaluated", "red_flag": false, "suggestions_count": 1}

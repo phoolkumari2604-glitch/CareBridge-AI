@@ -12,7 +12,7 @@ function BodyExplorerSkeleton() {
   return (
     <div
       style={{
-        background: "#0f172a",
+        background: "#FAF8F5",
         border: "1px solid rgba(148, 163, 184, 0.12)",
         borderRadius: "16px",
         padding: "24px",
@@ -22,7 +22,7 @@ function BodyExplorerSkeleton() {
         flexDirection: "column",
         justifyContent: "center",
         alignItems: "center",
-        color: "#94a3b8",
+        color:"#2B2B2B",
         gap: "12px",
       }}
     >
@@ -32,7 +32,7 @@ function BodyExplorerSkeleton() {
           height: "42px",
           borderRadius: "50%",
           border: "3px solid rgba(6, 182, 212, 0.2)",
-          borderTopColor: "#06b6d4",
+          borderTopColor: "#277C99",
           animation: "spin 1s linear infinite",
         }}
       />

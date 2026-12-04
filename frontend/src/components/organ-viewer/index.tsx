@@ -17,7 +17,7 @@ export const OrganViewerSkeleton: React.FC = () => (
       width: "100%",
       minHeight: "480px",
       height: "520px",
-      backgroundColor: "#030712",
+      backgroundColor: "#FFFFFF",
       borderRadius: "16px",
       border: "1px solid rgba(148, 163, 184, 0.14)",
       display: "flex",
@@ -25,7 +25,7 @@ export const OrganViewerSkeleton: React.FC = () => (
       alignItems: "center",
       justifyContent: "center",
       gap: "14px",
-      color: "#94a3b8",
+      color:"#2B2B2B",
     }}
   >
     <div
@@ -34,7 +34,7 @@ export const OrganViewerSkeleton: React.FC = () => (
         height: "36px",
         borderRadius: "50%",
         border: "3px solid rgba(56, 189, 248, 0.2)",
-        borderTopColor: "#38bdf8",
+        borderTopColor: "#277C99",
         animation: "organViewerSpin 1s linear infinite",
       }}
     />

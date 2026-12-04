@@ -999,7 +999,7 @@ function AIAssistant() {
               </div>
               <div>
                 <h3>Clinical AI Safety & Patient Consent</h3>
-                <span style={{ fontSize: "12px", color: "#64748b" }}>CareBridge AI Health Assistant</span>
+                <span style={{ fontSize: "12px", color:"#2B2B2B" }}>CareBridge AI Health Assistant</span>
               </div>
             </div>
 
@@ -1018,7 +1018,7 @@ function AIAssistant() {
                   <strong>Emergency Situations:</strong> If you or someone around you experiences severe chest pain, inability to breathe, slurred speech, active seizure, or heavy bleeding, dial <strong>112 / 108</strong> immediately.
                 </li>
               </ul>
-              <p style={{ fontSize: "12px", color: "#94a3b8" }}>
+              <p style={{ fontSize: "12px", color:"#2B2B2B" }}>
                 By clicking below, you acknowledge and agree to these health safety guidelines.
               </p>
             </div>

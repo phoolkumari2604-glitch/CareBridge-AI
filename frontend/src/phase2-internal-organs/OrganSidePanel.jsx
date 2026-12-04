@@ -211,7 +211,7 @@ export function OrganSidePanel({
                     style={{
                       marginLeft: "auto",
                       fontSize: "0.75rem",
-                      color: "#06b6d4",
+                      color: "#277C99",
                       textDecoration: "none",
                       padding: "4px 8px",
                       borderRadius: "6px",

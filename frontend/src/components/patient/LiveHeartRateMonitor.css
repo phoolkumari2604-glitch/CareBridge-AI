@@ -3,7 +3,7 @@
    Realistic Animated Heart • Glassmorphism Overlay • Live Canvas ECG
    ============================================================ */
 
-.live-heart-monitor-card {
+.live-heart-monitor-card  {
   position: relative;
   background: var(--surface, #ffffff);
   border: 1px solid var(--border, #e2e8f0);
@@ -19,7 +19,7 @@
    CARD TOP BAR
    ============================================================ */
 
-.monitor-top-bar {
+.monitor-top-bar  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -28,13 +28,13 @@
   flex-wrap: wrap;
 }
 
-.monitor-title-group {
+.monitor-title-group  {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.telemetry-live-dot-wrap {
+.telemetry-live-dot-wrap  {
   position: relative;
   width: 14px;
   height: 14px;
@@ -44,48 +44,48 @@
   flex-shrink: 0;
 }
 
-.telemetry-ping-circle {
+.telemetry-ping-circle  {
   position: absolute;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: #38bdf8;
+  background: #277C99;
   opacity: 0.75;
   animation: telemetryPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-.telemetry-solid-dot {
+.telemetry-solid-dot  {
   position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #0284c7;
+  background: #277C99;
 }
 
 @keyframes telemetryPing {
   75%,
-  100% {
+  100%  {
     transform: scale(2.4);
     opacity: 0;
   }
 }
 
-.monitor-main-heading {
+.monitor-main-heading  {
   margin: 0;
   font-size: 17px;
   font-weight: 800;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2B2B2B);
   letter-spacing: -0.2px;
 }
 
-.monitor-sub-heading {
+.monitor-sub-heading  {
   display: block;
   font-size: 12px;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #2B2B2B);
   margin-top: 2px;
 }
 
-.telemetry-status-pill {
+.telemetry-status-pill  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -97,23 +97,23 @@
   font-weight: 700;
 }
 
-.telemetry-radio-icon {
+.telemetry-radio-icon  {
   animation: pulseRadio 1.5s ease-in-out infinite;
 }
 
 @keyframes pulseRadio {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.9); }
+  0%, 100%  { opacity: 1; transform: scale(1); }
+  50%  { opacity: 0.4; transform: scale(0.9); }
 }
 
-.telemetry-mode-text {
-  color: var(--text-secondary, #64748b);
+.telemetry-mode-text  {
+  color: var(--text-secondary, #2B2B2B);
   font-size: 11px;
   letter-spacing: 0.6px;
 }
 
-.telemetry-rate-badge {
-  color: var(--text-primary, #0f172a);
+.telemetry-rate-badge  {
+  color: var(--text-primary, #2B2B2B);
   font-weight: 800;
 }
 
@@ -121,7 +121,7 @@
    HEART VISUALIZER CONTAINER
    ============================================================ */
 
-.heart-visualizer-container {
+.heart-visualizer-container  {
   position: relative;
   width: 100%;
   height: 380px;
@@ -135,7 +135,7 @@
 }
 
 /* HEART IMAGE VIEWPORT */
-.heart-image-viewport {
+.heart-image-viewport  {
   position: relative;
   width: 100%;
   height: 100%;
@@ -144,42 +144,42 @@
   justify-content: center;
 }
 
-.heart-ambient-glow {
+.heart-ambient-glow  {
   position: absolute;
   width: 260px;
   height: 260px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.18) 0%, rgba(56, 189, 248, 0.12) 50%, transparent 75%);
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.18) 0%, rgba(39, 124, 153, 0.12) 50%, transparent 75%);
   filter: blur(28px);
   pointer-events: none;
   animation: ambientGlowPulse ease-in-out infinite;
 }
 
 @keyframes ambientGlowPulse {
-  0%, 100% {
+  0%, 100%  {
     transform: scale(0.92);
     opacity: 0.5;
   }
-  14% {
+  14%  {
     transform: scale(1.12);
     opacity: 0.9;
   }
-  28% {
+  28%  {
     transform: scale(1.0);
     opacity: 0.6;
   }
-  42% {
+  42%  {
     transform: scale(1.08);
     opacity: 0.8;
   }
-  56% {
+  56%  {
     transform: scale(0.92);
     opacity: 0.5;
   }
 }
 
 /* REALISTIC ANATOMICAL HEART IMAGE */
-.realistic-heart-img {
+.realistic-heart-img  {
   max-width: 280px;
   max-height: 280px;
   width: auto;
@@ -195,26 +195,26 @@
 
 /* TWO CONTRACTIONS PER CARDIAC CYCLE (LUB-DUB) */
 @keyframes lubDubHeartbeat {
-  0% {
+  0%  {
     transform: scale(1);
   }
-  14% {
+  14%  {
     /* Lub: quick, subtle scale-up */
     transform: scale(1.065);
   }
-  28% {
+  28%  {
     /* Release */
     transform: scale(1.01);
   }
-  42% {
+  42%  {
     /* Dub: smaller, faster contraction */
     transform: scale(1.042);
   }
-  56% {
+  56%  {
     /* Return to resting state */
     transform: scale(1);
   }
-  100% {
+  100%  {
     /* Diastole pause until next cycle */
     transform: scale(1);
   }
@@ -224,7 +224,7 @@
    GLASSMORPHISM "HEART BEAT" OVERLAY CARD (BOTTOM-LEFT)
    ============================================================ */
 
-.heartbeat-glass-overlay {
+.heartbeat-glass-overlay  {
   position: absolute;
   bottom: 16px;
   left: 16px;
@@ -235,26 +235,26 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
   padding: 14px 16px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
-  color: #ffffff;
+  box-shadow: 0 16px 36px rgba(43, 43, 43, 0.07);
+  color: #2B2B2B;
   z-index: 10;
   pointer-events: auto;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.heartbeat-glass-overlay:hover {
+.heartbeat-glass-overlay:hover  {
   transform: translateY(-2px);
   box-shadow: 0 20px 42px rgba(0, 0, 0, 0.38);
 }
 
-.glass-header-row {
+.glass-header-row  {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.glass-icon-badge {
+.glass-icon-badge  {
   width: 26px;
   height: 26px;
   border-radius: 8px;
@@ -266,43 +266,43 @@
   color: #f87171;
 }
 
-.overlay-heart-pulse {
+.overlay-heart-pulse  {
   animation: pulseHeartIcon 1s ease-in-out infinite;
 }
 
 @keyframes pulseHeartIcon {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.18); }
+  0%, 100%  { transform: scale(1); }
+  50%  { transform: scale(1.18); }
 }
 
-.glass-title-col {
+.glass-title-col  {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
 }
 
-.glass-title {
+.glass-title  {
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: -0.2px;
-  color: #ffffff;
+  color: #2B2B2B;
   line-height: 1.2;
 }
 
-.glass-caption {
+.glass-caption  {
   font-size: 10.5px;
-  color: #94a3b8;
+  color: #2B2B2B;
   font-weight: 500;
   letter-spacing: 0.2px;
 }
 
-.glass-live-indicator {
+.glass-live-indicator  {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
 
-.live-pulse-dot {
+.live-pulse-dot  {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -312,11 +312,11 @@
 }
 
 @keyframes pulseDot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.8); }
+  0%, 100%  { opacity: 1; transform: scale(1); }
+  50%  { opacity: 0.4; transform: scale(0.8); }
 }
 
-.glass-sync-badge {
+.glass-sync-badge  {
   font-size: 9.5px;
   font-weight: 700;
   padding: 2px 6px;
@@ -328,42 +328,42 @@
   letter-spacing: 0.5px;
 }
 
-.glass-bpm-row {
+.glass-bpm-row  {
   display: flex;
   align-items: baseline;
   gap: 6px;
   margin-bottom: 8px;
 }
 
-.glass-bpm-value {
+.glass-bpm-value  {
   font-size: 28px;
   font-weight: 800;
   line-height: 1;
-  color: #ffffff;
+  color: #2B2B2B;
   font-family: var(--font-family, Inter, sans-serif);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.5px;
 }
 
-.glass-bpm-unit {
+.glass-bpm-unit  {
   font-size: 13px;
   font-weight: 700;
-  color: #38bdf8;
+  color: #277C99;
   text-transform: uppercase;
 }
 
 /* CANVAS ECG WRAPPER */
-.glass-ecg-wrap {
+.glass-ecg-wrap  {
   width: 100%;
   height: 54px;
   background: rgba(3, 7, 18, 0.45);
-  border: 1px solid rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(39, 124, 153, 0.2);
   border-radius: 10px;
   overflow: hidden;
   position: relative;
 }
 
-.glass-ecg-canvas {
+.glass-ecg-canvas  {
   width: 100%;
   height: 100%;
   display: block;
@@ -373,7 +373,7 @@
    HEART RATE STATUS INDICATOR (BENEATH HEART & OVERLAY)
    ============================================================ */
 
-.heart-rate-status-bar {
+.heart-rate-status-bar  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -386,13 +386,13 @@
   flex-wrap: wrap;
 }
 
-.status-indicator-lead {
+.status-indicator-lead  {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.status-color-dot {
+.status-color-dot  {
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -400,40 +400,40 @@
   flex-shrink: 0;
 }
 
-.status-label-text {
+.status-label-text  {
   font-size: 14px;
   font-weight: 700;
 }
 
-.status-bpm-tag {
+.status-bpm-tag  {
   font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--surface, #ffffff);
   border: 1px solid var(--border, #cbd5e1);
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #2B2B2B);
 }
 
-.status-clinical-note {
+.status-clinical-note  {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #2B2B2B);
   font-weight: 500;
 }
 
-.status-shield-icon {
-  color: #0ea5a8;
+.status-shield-icon  {
+  color: #277C99;
   flex-shrink: 0;
 }
 
 /* FOOTER CLINICAL NOTICE */
-.monitor-clinical-notice {
+.monitor-clinical-notice  {
   margin-top: 10px;
   text-align: right;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted, #2B2B2B);
   font-size: 11px;
 }
 
@@ -446,12 +446,12 @@
   .heart-ambient-glow,
   .overlay-heart-pulse,
   .telemetry-ping-circle,
-  .telemetry-radio-icon {
+  .telemetry-radio-icon  {
     animation: none !important;
     transform: none !important;
   }
 
-  .realistic-heart-img.no-animation {
+  .realistic-heart-img.no-animation  {
     animation: none !important;
   }
 }
@@ -461,43 +461,43 @@
    ============================================================ */
 
 [data-theme="dark"] .live-heart-monitor-card,
-.dark-theme .live-heart-monitor-card {
-  background: #111a2e;
-  border-color: #1f2a44;
+.dark-theme .live-heart-monitor-card  {
+  background: #FFFFFF;
+  border-color: #E5E0D8;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 
 [data-theme="dark"] .monitor-main-heading,
-.dark-theme .monitor-main-heading {
-  color: #f1f5f9;
+.dark-theme .monitor-main-heading  {
+  color: #2B2B2B;
 }
 
 [data-theme="dark"] .heart-visualizer-container,
-.dark-theme .heart-visualizer-container {
+.dark-theme .heart-visualizer-container  {
   background: radial-gradient(circle at center, rgba(14, 165, 168, 0.14) 0%, rgba(11, 18, 32, 0.4) 70%, transparent 100%);
-  border-color: #1f2a44;
+  border-color: #E5E0D8;
 }
 
 [data-theme="dark"] .heartbeat-glass-overlay,
-.dark-theme .heartbeat-glass-overlay {
+.dark-theme .heartbeat-glass-overlay  {
   background: rgba(11, 18, 32, 0.82);
-  border-color: rgba(56, 189, 248, 0.25);
+  border-color: rgba(39, 124, 153, 0.25);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
 }
 
 [data-theme="dark"] .telemetry-status-pill,
 .dark-theme .telemetry-status-pill,
 [data-theme="dark"] .heart-rate-status-bar,
-.dark-theme .heart-rate-status-bar {
-  background: #0b1220;
-  border-color: #1f2a44;
+.dark-theme .heart-rate-status-bar  {
+  background: #FAF8F5;
+  border-color: #E5E0D8;
 }
 
 [data-theme="dark"] .status-bpm-tag,
-.dark-theme .status-bpm-tag {
-  background: #111a2e;
-  border-color: #1f2a44;
-  color: #f1f5f9;
+.dark-theme .status-bpm-tag  {
+  background: #FAF8F5;
+  border-color: #E5E0D8;
+  color: #2B2B2B;
 }
 
 /* ============================================================
@@ -505,65 +505,65 @@
    ============================================================ */
 
 @media (max-width: 768px) {
-  .live-heart-monitor-card {
+  .live-heart-monitor-card  {
     padding: 18px 16px;
   }
 
-  .heart-visualizer-container {
+  .heart-visualizer-container  {
     height: 320px;
   }
 
-  .realistic-heart-img {
+  .realistic-heart-img  {
     max-width: 210px;
     max-height: 210px;
   }
 
-  .heartbeat-glass-overlay {
+  .heartbeat-glass-overlay  {
     bottom: 12px;
     left: 12px;
     width: 200px;
     padding: 10px 12px;
   }
 
-  .glass-bpm-value {
+  .glass-bpm-value  {
     font-size: 22px;
   }
 
-  .glass-ecg-wrap {
+  .glass-ecg-wrap  {
     height: 44px;
   }
 
-  .heart-rate-status-bar {
+  .heart-rate-status-bar  {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
 
-  .monitor-clinical-notice {
+  .monitor-clinical-notice  {
     text-align: left;
   }
 }
 
 @media (max-width: 480px) {
-  .heart-visualizer-container {
+  .heart-visualizer-container  {
     height: 290px;
   }
 
-  .realistic-heart-img {
+  .realistic-heart-img  {
     max-width: 170px;
     max-height: 170px;
   }
 
-  .heartbeat-glass-overlay {
+  .heartbeat-glass-overlay  {
     width: 180px;
     padding: 8px 10px;
   }
 
-  .glass-bpm-value {
+  .glass-bpm-value  {
     font-size: 20px;
   }
 
-  .glass-ecg-wrap {
+  .glass-ecg-wrap  {
     height: 38px;
   }
 }

@@ -20,7 +20,7 @@ export const ORGANS_CONFIG = {
     name: "Lungs",
     subtitle: "Respiratory Vitality & Gas Exchange",
     system: "internal-organs",
-    color: "#38bdf8",
+    color: "#277C99",
     imageSrc: "/assets/organs/lungs-realistic.png",
     status: "watch",
     breathingRate: 16,
@@ -222,7 +222,7 @@ export const ORGANS_CONFIG = {
     name: "Stomach",
     subtitle: "Upper Gastrointestinal Reservoir & Acid Digestion",
     system: "internal-organs",
-    color: "#64748b",
+    color:"#2B2B2B",
     status: "no_data",
     imageSrc: "/assets/organs/stomach-realistic.png",
     painPoints: [

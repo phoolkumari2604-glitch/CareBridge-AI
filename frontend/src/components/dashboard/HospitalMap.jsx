@@ -256,10 +256,10 @@ export default function HospitalMap() {
     const radiusMeters = filters.radius * 1000;
     const circle = L.circle([userLocation.lat, userLocation.lng], {
       radius: radiusMeters,
-      color: "#0d9488",
+      color: "#277C99",
       weight: 1.5,
       opacity: 0.6,
-      fillColor: "#14b8a6",
+      fillColor: "#277C99",
       fillOpacity: 0.08,
       dashArray: "4, 6",
     }).addTo(map);

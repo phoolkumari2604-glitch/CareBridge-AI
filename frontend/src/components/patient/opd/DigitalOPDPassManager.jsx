@@ -78,7 +78,7 @@ function DigitalOPDPassManager() {
       doctor: selectedPass.doctor_name || getDoctor(selectedPass.doctor_id).name,
       status: selectedPass.status,
     });
-    QRCode.toDataURL(payload, { width: 220, margin: 1, color: { dark: "#0f172a", light: "#ffffff" } })
+    QRCode.toDataURL(payload, { width: 220, margin: 1, color: { dark: "#2B2B2B", light: "#ffffff" } })
       .then((url) => setQrDataUrl(url))
       .catch((err) => console.error("QR Code generation error:", err));
   }, [selectedPass, user, doctors, hospitals]);
@@ -1077,7 +1077,7 @@ function DigitalOPDPassManager() {
                     </div>
                     <div>
                       <span>Live Queue Token:</span>
-                      <strong style={{ color: "var(--teal-primary, #0d9488)" }}>
+                      <strong style={{ color: "var(--teal-primary, #277C99)" }}>
                         {validationResult.queue_number || "Q-101"}
                       </strong>
                     </div>

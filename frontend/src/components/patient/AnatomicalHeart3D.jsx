@@ -112,7 +112,7 @@ function AnatomicalHeart3D({ heartRate = 74, isAbnormal = false, status = "NORMA
     }
     if (rate < 60) {
       return {
-        hex: "#38bdf8",
+        hex: "#277C99",
         label: "Low Resting Rhythm",
         cardiacState: "Bradycardic",
         badgeClass: "badge-low",
@@ -228,7 +228,7 @@ function AnatomicalHeart3D({ heartRate = 74, isAbnormal = false, status = "NORMA
     ctx.lineWidth = 2.2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#38bdf8";
+    ctx.strokeStyle = "#277C99";
     ctx.shadowColor = "rgba(56, 189, 248, 0.85)";
     ctx.shadowBlur = 7;
 
@@ -257,7 +257,7 @@ function AnatomicalHeart3D({ heartRate = 74, isAbnormal = false, status = "NORMA
     ctx.beginPath();
     ctx.arc(displayWidth - 2, leadY, 3.2, 0, Math.PI * 2);
     ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "#38bdf8";
+    ctx.shadowColor = "#277C99";
     ctx.shadowBlur = 10;
     ctx.fill();
 

@@ -54,9 +54,26 @@ client.interceptors.response.use(
     const status = error.response ? error.response.status : null;
 
     if (status === 401 && !originalRequest?._retry) {
-      // Clear credentials if token expired/invalid
+      // Clear credentials if an authenticated session token expired/invalidated
+      // Do NOT redirect away from public auth pages (or auth endpoints) so inline login errors remain visible
       const currentPath = window.location.pathname;
-      if (currentPath !== "/login" && currentPath !== "/register" && currentPath !== "/") {
+      const reqUrl = String(originalRequest?.url || "");
+      const isAuthRoute =
+        currentPath === "/" ||
+        currentPath === "/login" ||
+        currentPath === "/patient-login" ||
+        currentPath === "/doctor-login" ||
+        currentPath === "/staff-login" ||
+        currentPath === "/register" ||
+        currentPath === "/forgot-password" ||
+        currentPath === "/reset-password" ||
+        currentPath === "/verify-email";
+      const isAuthApiCall =
+        reqUrl.includes("/auth/login") ||
+        reqUrl.includes("/auth/verify-otp") ||
+        reqUrl.includes("/auth/register");
+
+      if (!isAuthRoute && !isAuthApiCall) {
         localStorage.removeItem("access_token");
         localStorage.removeItem("user");
         window.location.href = "/login";

@@ -28,11 +28,11 @@ export class ErrorBoundary extends React.Component {
       return (
         <div
           style={{
-            background: "#0f172a",
+            background: "#FAF8F5",
             border: "1px solid rgba(239, 68, 68, 0.3)",
             borderRadius: "16px",
             padding: "24px",
-            color: "#f8fafc",
+            color:"#2B2B2B",
             marginBottom: "24px",
             textAlign: "center",
           }}
@@ -61,7 +61,7 @@ export class ErrorBoundary extends React.Component {
               margin: "0 auto 16px auto",
               maxWidth: "520px",
               fontSize: "0.86rem",
-              color: "#94a3b8",
+              color:"#2B2B2B",
               lineHeight: 1.5,
             }}
           >
@@ -76,10 +76,10 @@ export class ErrorBoundary extends React.Component {
               alignItems: "center",
               gap: "8px",
               padding: "8px 18px",
-              background: "#1e293b",
+              background: "#FAF8F5",
               border: "1px solid rgba(148, 163, 184, 0.25)",
               borderRadius: "8px",
-              color: "#f8fafc",
+              color:"#2B2B2B",
               fontSize: "0.82rem",
               fontWeight: 600,
               cursor: "pointer",

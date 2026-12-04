@@ -214,8 +214,8 @@ function DetailHistoryChart({ history, cfg, height = 160 }) {
     <svg viewBox={`0 0 ${width} ${height}`} className="detail-chart-svg" preserveAspectRatio="none">
       <defs>
         <linearGradient id="detailChartGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.32" />
-          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.0" />
+          <stop offset="0%" stopColor="#277C99" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#277C99" stopOpacity="0.0" />
         </linearGradient>
       </defs>
       <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} stroke="rgba(148,163,184,0.15)" strokeDasharray="3 3" />
@@ -223,11 +223,11 @@ function DetailHistoryChart({ history, cfg, height = 160 }) {
       <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} stroke="rgba(148,163,184,0.15)" />
 
       {points.length > 1 && <path d={areaD} fill="url(#detailChartGrad)" />}
-      {points.length > 1 && <path d={pathD} fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
+      {points.length > 1 && <path d={pathD} fill="none" stroke="#277C99" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
 
       {points.map((p, i) => (
         <g key={i} className="chart-point-group">
-          <circle cx={p.x} cy={p.y} r={points.length < 15 ? 4 : 2.5} fill="#38bdf8" stroke="#0f172a" strokeWidth="2" />
+          <circle cx={p.x} cy={p.y} r={points.length < 15 ? 4 : 2.5} fill="#277C99" stroke="#277C99" strokeWidth="2" />
           {points.length <= 10 && (
             <text x={p.x} y={p.y - 8} fill="#94a3b8" fontSize="10" textAnchor="middle" fontWeight="600">
               {p.val}
@@ -306,10 +306,32 @@ function Health() {
     diagnosis: "",
     description: "",
     medications: "",
+    doctorId: "",
     doctor_name: "",
-    hospital_name: "CareBridge Medical Center",
+    hospitalId: "",
+    hospital_name: "",
     record_date: new Date().toISOString().split("T")[0],
   });
+
+  // Clinical master entities from database
+  const [clinicalEntities, setClinicalEntities] = useState({ doctors: [], hospitals: [] });
+
+  useEffect(() => {
+    patientService.getDoctorsAndHospitals().then((res) => {
+      if (res && res.doctors && res.hospitals) {
+        setClinicalEntities(res);
+        if (res.doctors.length > 0) {
+          setNewRecord((prev) => ({
+            ...prev,
+            doctorId: prev.doctorId || res.doctors[0].id,
+            doctor_name: prev.doctor_name || res.doctors[0].name,
+            hospitalId: prev.hospitalId || res.hospitals[0]?.id || "",
+            hospital_name: prev.hospital_name || res.hospitals[0]?.name || "CareBridge Central Hospital",
+          }));
+        }
+      }
+    }).catch((err) => console.warn("Could not load clinical doctors/hospitals:", err));
+  }, []);
 
   const fetchHealthData = useCallback(async () => {
     if (!patientId) {
@@ -355,7 +377,9 @@ function Health() {
         setHealthProfile(profileRes.value);
       }
       if (recordsRes.status === "fulfilled") {
-        setHealthRecords(Array.isArray(recordsRes.value) ? recordsRes.value : []);
+        const rawRecs = Array.isArray(recordsRes.value) ? recordsRes.value : [];
+        rawRecs.sort((a, b) => new Date(b.recordDate || b.record_date || b.createdAt || b.created_at) - new Date(a.recordDate || a.record_date || a.createdAt || a.created_at));
+        setHealthRecords(rawRecs);
       }
       if (alertsRes.status === "fulfilled") {
         setAlerts(Array.isArray(alertsRes.value) ? alertsRes.value : []);
@@ -374,6 +398,146 @@ function Health() {
   useEffect(() => {
     fetchHealthData();
   }, [fetchHealthData]);
+
+  // Real-time SSE listener with 15s polling fallback & auto-reconnect
+  useEffect(() => {
+    if (!patientId) return;
+
+    let eventSource = null;
+    let pollInterval = null;
+    let isMounted = true;
+
+    const setupSSE = () => {
+      try {
+        const streamUrl = patientService.getPatientLiveStreamUrl(patientId);
+        eventSource = new EventSource(streamUrl);
+
+        eventSource.addEventListener("initial_snapshot", (e) => {
+          if (!isMounted) return;
+          try {
+            const data = JSON.parse(e.data);
+            if (data.records && Array.isArray(data.records)) {
+              setHealthRecords(data.records);
+            }
+            if (data.alerts && Array.isArray(data.alerts)) {
+              setAlerts(data.alerts);
+            }
+          } catch (err) {
+            console.error("SSE initial snapshot error:", err);
+          }
+        });
+
+        eventSource.addEventListener("record_created", (e) => {
+          if (!isMounted) return;
+          try {
+            const data = JSON.parse(e.data);
+            if (data.record) {
+              setHealthRecords((prev) => {
+                const rId = data.record.id || data.record._id;
+                if (prev.some((r) => (r.id || r._id) === rId)) return prev;
+                return [data.record, ...prev];
+              });
+            }
+          } catch (err) {
+            console.error("SSE record_created error:", err);
+          }
+        });
+
+        eventSource.addEventListener("record_deleted", (e) => {
+          if (!isMounted) return;
+          try {
+            const data = JSON.parse(e.data);
+            const delId = data.recordId;
+            if (delId) {
+              setHealthRecords((prev) => prev.filter((r) => (r._id || r.id) !== delId));
+              setSelectedRecordIds((prev) => prev.filter((id) => id !== delId));
+            }
+          } catch (err) {
+            console.error("SSE record_deleted error:", err);
+          }
+        });
+
+        eventSource.addEventListener("records_batch_deleted", (e) => {
+          if (!isMounted) return;
+          try {
+            const data = JSON.parse(e.data);
+            const delIds = data.deletedRecordIds || [];
+            if (delIds.length > 0) {
+              setHealthRecords((prev) => prev.filter((r) => !delIds.includes(r._id || r.id)));
+              setSelectedRecordIds((prev) => prev.filter((id) => !delIds.includes(id)));
+            }
+          } catch (err) {
+            console.error("SSE batch delete error:", err);
+          }
+        });
+
+        eventSource.addEventListener("alerts_update", (e) => {
+          if (!isMounted) return;
+          try {
+            const data = JSON.parse(e.data);
+            if (data.alerts && Array.isArray(data.alerts)) {
+              setAlerts(data.alerts);
+            }
+          } catch (err) {
+            console.error("SSE alerts_update error:", err);
+          }
+        });
+
+        eventSource.addEventListener("critical_alert", (e) => {
+          if (!isMounted) return;
+          try {
+            const data = JSON.parse(e.data);
+            window.dispatchEvent(new CustomEvent("carebridge:critical_alert", { detail: data }));
+          } catch (err) {
+            console.error("SSE critical_alert error:", err);
+          }
+        });
+
+        eventSource.addEventListener("telemetry_update", (e) => {
+          if (!isMounted) return;
+          patientService.getLatestVital(patientId).then((v) => {
+            if (v && Object.keys(v).length > 0) setVitals(v);
+          }).catch(() => {});
+        });
+
+        eventSource.onerror = () => {
+          if (eventSource) {
+            eventSource.close();
+            eventSource = null;
+          }
+          setTimeout(() => {
+            if (isMounted) setupSSE();
+          }, 5000);
+        };
+      } catch (err) {
+        console.warn("SSE initialization error:", err);
+      }
+    };
+
+    setupSSE();
+
+    pollInterval = setInterval(() => {
+      if (!isMounted) return;
+      Promise.allSettled([
+        patientService.getHealthRecords(patientId),
+        patientService.getHealthAlerts(patientId),
+      ]).then(([recsRes, alertsRes]) => {
+        if (!isMounted) return;
+        if (recsRes.status === "fulfilled" && Array.isArray(recsRes.value)) {
+          setHealthRecords(recsRes.value);
+        }
+        if (alertsRes.status === "fulfilled" && Array.isArray(alertsRes.value)) {
+          setAlerts(alertsRes.value);
+        }
+      });
+    }, 15000);
+
+    return () => {
+      isMounted = false;
+      if (eventSource) eventSource.close();
+      if (pollInterval) clearInterval(pollInterval);
+    };
+  }, [patientId]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -541,13 +705,18 @@ function Health() {
 
       const formData = new FormData();
       formData.append("patient_id", patientId);
+      formData.append("patientId", patientId);
       formData.append("title", newRecord.title.trim());
+      formData.append("type", newRecord.record_type);
       formData.append("record_type", newRecord.record_type);
       formData.append("diagnosis", newRecord.diagnosis.trim());
       formData.append("description", newRecord.description.trim());
       formData.append("notes", newRecord.description.trim());
-      formData.append("doctor_name", newRecord.doctor_name.trim() || "Consulting Specialist");
-      formData.append("hospital_name", newRecord.hospital_name.trim());
+      if (newRecord.doctorId) formData.append("doctorId", newRecord.doctorId);
+      if (newRecord.hospitalId) formData.append("hospitalId", newRecord.hospitalId);
+      formData.append("doctor_name", newRecord.doctor_name || "Consulting Specialist");
+      formData.append("hospital_name", newRecord.hospital_name || "CareBridge Central Hospital");
+      formData.append("recordDate", newRecord.record_date);
       formData.append("record_date", newRecord.record_date);
 
       const meds = newRecord.medications
@@ -561,22 +730,13 @@ function Health() {
       });
 
       setUploadProgress(60);
-      const res = await patientService.createHealthRecord(formData);
+      const res = await patientService.createHealthRecord(patientId, formData);
       setUploadProgress(100);
 
-      const created = res.record || res.item || {
-        _id: res.record_id,
-        ...newRecord,
-        medications: meds,
-        attachments: recordFiles.map((rf) => ({
-          file_name: rf.name,
-          file_url: rf.previewUrl,
-          size_bytes: rf.size,
-        })),
-        created_at: new Date().toISOString(),
-      };
-
-      setHealthRecords((prev) => [created, ...prev]);
+      const created = res.record || res.item;
+      if (created) {
+        setHealthRecords((prev) => [created, ...prev.filter((r) => (r._id || r.id) !== (created._id || created.id))]);
+      }
       showToast("Health record and attached documents saved successfully.");
 
       // Reset
@@ -612,7 +772,7 @@ function Health() {
       await patientService.deleteHealthRecord(rId);
       setHealthRecords((prev) => prev.filter((r) => (r._id || r.id) !== rId));
       setSelectedRecordIds((prev) => prev.filter((id) => id !== rId));
-      showToast("Health record and attached files permanently deleted.");
+      showToast("Health record soft-deleted successfully.");
       setRecordToDelete(null);
     } catch (err) {
       console.error("Delete failed:", err);
@@ -626,7 +786,7 @@ function Health() {
     try {
       await patientService.deleteHealthRecordsBatch(selectedRecordIds);
       setHealthRecords((prev) => prev.filter((r) => !selectedRecordIds.includes(r._id || r.id)));
-      showToast(`Successfully deleted ${selectedRecordIds.length} health record(s).`);
+      showToast(`Successfully soft-deleted ${selectedRecordIds.length} health record(s).`);
       setSelectedRecordIds([]);
       setBatchDeleteConfirm(false);
     } catch (err) {
@@ -1404,11 +1564,14 @@ function Health() {
                   <span>Attached Medical Scans & Documents:</span>
                   <div className="record-att-grid">
                     {selectedRecord.attachments?.map((att, idx) => {
-                      const isImg = att.file_url?.match(/\.(jpg|jpeg|png|webp)/i);
+                      const fileUrl = att.fileUrl || att.file_url;
+                      const fileName = att.fileName || att.file_name || "medical_scan.pdf";
+                      const mime = att.mimeType || att.mime_type || "";
+                      const isImg = mime.startsWith("image/") || fileUrl?.match(/\.(jpg|jpeg|png|webp)/i);
                       return (
                         <div key={idx} className="att-viewer-card">
                           {isImg ? (
-                            <img src={att.file_url} alt={att.file_name} className="att-preview-img" />
+                            <img src={fileUrl} alt={fileName} className="att-preview-img" />
                           ) : (
                             <div className="att-pdf-placeholder">
                               <FileText size={28} />
@@ -1416,10 +1579,10 @@ function Health() {
                             </div>
                           )}
                           <div className="att-info-strip">
-                            <span className="att-name">{att.file_name}</span>
+                            <span className="att-name">{fileName}</span>
                             <a
-                              href={att.file_url}
-                              download={att.file_name}
+                              href={fileUrl}
+                              download={fileName}
                               target="_blank"
                               rel="noreferrer"
                               className="att-dl-btn"
@@ -1567,21 +1730,53 @@ function Health() {
               <div className="form-row">
                 <div className="form-group">
                   <label>Consulting Doctor</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Dr. Priya Sharma"
-                    value={newRecord.doctor_name}
-                    onChange={(e) => setNewRecord({ ...newRecord, doctor_name: e.target.value })}
-                  />
+                  <select
+                    value={newRecord.doctorId || ""}
+                    onChange={(e) => {
+                      const docId = e.target.value;
+                      const selectedDoc = clinicalEntities.doctors.find((d) => d.id === docId);
+                      setNewRecord({
+                        ...newRecord,
+                        doctorId: docId,
+                        doctor_name: selectedDoc ? selectedDoc.name : newRecord.doctor_name,
+                      });
+                    }}
+                  >
+                    {clinicalEntities.doctors.length > 0 ? (
+                      clinicalEntities.doctors.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name} ({d.specialty || "Specialist"})
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">Dr. Sarah Patel (Cardiologist)</option>
+                    )}
+                  </select>
                 </div>
                 <div className="form-group">
                   <label>Hospital / Clinic Facility</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. CareBridge Medical Center"
-                    value={newRecord.hospital_name}
-                    onChange={(e) => setNewRecord({ ...newRecord, hospital_name: e.target.value })}
-                  />
+                  <select
+                    value={newRecord.hospitalId || ""}
+                    onChange={(e) => {
+                      const hospId = e.target.value;
+                      const selectedHosp = clinicalEntities.hospitals.find((h) => h.id === hospId);
+                      setNewRecord({
+                        ...newRecord,
+                        hospitalId: hospId,
+                        hospital_name: selectedHosp ? selectedHosp.name : newRecord.hospital_name,
+                      });
+                    }}
+                  >
+                    {clinicalEntities.hospitals.length > 0 ? (
+                      clinicalEntities.hospitals.map((h) => (
+                        <option key={h.id} value={h.id}>
+                          {h.name}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">CareBridge Central Hospital</option>
+                    )}
+                  </select>
                 </div>
               </div>
 
@@ -2006,19 +2201,19 @@ function Health() {
           ) : (
             <div className="alerts-list">
               {alerts.map((alert) => (
-                <div key={alert.id || alert._id} className="alert-item">
+                <div key={alert.id || alert._id} className={`alert-item ${(alert.severity || "critical").toLowerCase()}`}>
                   <div className="alert-item-icon">
                     <AlertTriangle size={18} />
                   </div>
                   <div className="alert-item-body">
                     <div className="alert-item-top">
-                      <span className="alert-type-badge">{alert.alert_type}</span>
-                      <span className="alert-severity-badge">{alert.severity}</span>
+                      <span className="alert-type-badge">{alert.alert_type || alert.indicatorKey || "SAFETY ALERT"}</span>
+                      <span className="alert-severity-badge">{(alert.severity || "CRITICAL").toUpperCase()}</span>
                     </div>
                     <p>{alert.message}</p>
                     <span className="alert-time">
-                      {alert.created_at
-                        ? new Date(alert.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                      {alert.triggeredAt || alert.created_at || alert.triggered_at
+                        ? new Date(alert.triggeredAt || alert.created_at || alert.triggered_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                         : "Active"}
                     </span>
                   </div>

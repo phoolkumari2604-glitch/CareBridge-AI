@@ -257,16 +257,39 @@ const patientService = {
   // ==========================================
   async getHealthRecords(patientId) {
     const pId = patientId || this.getCurrentPatientId();
-    const res = await api.get(`/health-records/${pId}`);
-    if (Array.isArray(res.data)) return res.data;
-    if (res.data && Array.isArray(res.data.records)) return res.data.records;
-    if (res.data && Array.isArray(res.data.data)) return res.data.data;
+    try {
+      const res = await api.get(`/patients/${pId}/records`);
+      if (res.data && Array.isArray(res.data.records)) return res.data.records;
+      if (Array.isArray(res.data)) return res.data;
+      if (res.data && Array.isArray(res.data.data)) return res.data.data;
+    } catch {
+      // Fallback
+      const res = await api.get(`/health-records/${pId}`);
+      if (Array.isArray(res.data)) return res.data;
+      if (res.data && Array.isArray(res.data.records)) return res.data.records;
+      if (res.data && Array.isArray(res.data.data)) return res.data.data;
+    }
     return [];
   },
 
-  async createHealthRecord(data) {
-    const res = await api.post("/health-records/", data);
-    return res.data;
+  async createHealthRecord(patientIdOrData, maybeData) {
+    let pId;
+    let data;
+    if (maybeData !== undefined) {
+      pId = patientIdOrData;
+      data = maybeData;
+    } else {
+      data = patientIdOrData;
+      pId = data instanceof FormData ? data.get("patient_id") || data.get("patientId") : (data?.patientId || data?.patient_id);
+    }
+    const effectivePid = pId || this.getCurrentPatientId();
+    try {
+      const res = await api.post(`/patients/${effectivePid}/records`, data);
+      return res.data;
+    } catch {
+      const res = await api.post("/health-records/", data);
+      return res.data;
+    }
   },
 
   async uploadHealthRecordFile(file) {
@@ -281,12 +304,50 @@ const patientService = {
   },
 
   async deleteHealthRecord(recordId) {
-    const res = await api.delete(`/health-records/${recordId}`);
-    return res.data;
+    try {
+      const res = await api.delete(`/records/${recordId}`);
+      return res.data;
+    } catch {
+      const res = await api.delete(`/health-records/${recordId}`);
+      return res.data;
+    }
   },
 
   async deleteHealthRecordsBatch(recordIds) {
-    const res = await api.post("/health-records/batch-delete", { record_ids: recordIds });
+    try {
+      const res = await api.post("/records/batch-delete", { record_ids: recordIds });
+      return res.data;
+    } catch {
+      const res = await api.post("/health-records/batch-delete", { record_ids: recordIds });
+      return res.data;
+    }
+  },
+
+  async getAttachmentSignedUrl(attachmentId) {
+    const res = await api.get(`/attachments/${attachmentId}`);
+    return res.data;
+  },
+
+  getPatientLiveStreamUrl(patientId) {
+    const pId = patientId || this.getCurrentPatientId();
+    const token = localStorage.getItem("access_token");
+    const cleanBase = api.defaults?.baseURL || "/api";
+    return `${cleanBase}/patients/${pId}/stream${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+  },
+
+  async getDoctorsAndHospitals() {
+    try {
+      const res = await api.get("/clinical/doctors-and-hospitals");
+      return res.data;
+    } catch (err) {
+      console.warn("Could not fetch master clinical doctors and hospitals:", err);
+      return { doctors: [], hospitals: [] };
+    }
+  },
+
+  async recordTelemetry(patientId, telemetryData) {
+    const pId = patientId || this.getCurrentPatientId();
+    const res = await api.post(`/patients/${pId}/telemetry`, telemetryData);
     return res.data;
   },
 
@@ -335,16 +396,27 @@ const patientService = {
 
   async getHealthAlerts(patientId) {
     const pId = patientId || this.getCurrentPatientId();
-    const res = await api.get(`/health-alerts/${pId}`);
-    if (Array.isArray(res.data)) return res.data;
-    if (res.data && Array.isArray(res.data.alerts)) return res.data.alerts;
-    if (res.data && Array.isArray(res.data.data)) return res.data.data;
+    try {
+      const res = await api.get(`/patients/${pId}/alerts`);
+      if (res.data && Array.isArray(res.data.alerts)) return res.data.alerts;
+      if (Array.isArray(res.data)) return res.data;
+    } catch {
+      const res = await api.get(`/health-alerts/${pId}`);
+      if (Array.isArray(res.data)) return res.data;
+      if (res.data && Array.isArray(res.data.alerts)) return res.data.alerts;
+      if (res.data && Array.isArray(res.data.data)) return res.data.data;
+    }
     return [];
   },
 
   async acknowledgeAlert(alertId) {
-    const res = await api.put(`/health-alerts/${alertId}`, { acknowledged: true });
-    return res.data;
+    try {
+      const res = await api.patch(`/alerts/${alertId}/acknowledge`);
+      return res.data;
+    } catch {
+      const res = await api.put(`/health-alerts/${alertId}`, { acknowledged: true });
+      return res.data;
+    }
   },
 
   async getAlertSummary(patientId) {

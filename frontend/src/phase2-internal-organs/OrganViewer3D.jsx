@@ -274,7 +274,7 @@ export function OrganViewer3D({
     statusColor = "#f59e0b";
   } else if (normStatus === "grey" || normStatus === "no_data") {
     statusGlowClass = "glow-nodata";
-    statusColor = "#64748b";
+    statusColor="#2B2B2B";
   }
 
   // Toolbar Actions
@@ -621,7 +621,7 @@ export function OrganViewer3D({
                 ? "grabbing"
                 : "grab"
               : "default",
-            backgroundColor: "#030712",
+            backgroundColor: "#FFFFFF",
           }}
         >
         {/* Background & Particles */}
@@ -771,7 +771,7 @@ export function OrganViewer3D({
               <span className="organ-tag-dot" style={{ backgroundColor: statusColor }} />
               <span className="organ-tag-name">{config?.name || "Organ"}</span>
               <span className="organ-tag-separator">|</span>
-              <span className="organ-tag-realistic" style={{ color: "#94a3b8", fontSize: "0.74rem" }}>
+              <span className="organ-tag-realistic" style={{ color:"#2B2B2B", fontSize: "0.74rem" }}>
                 {isBrain ? "Neural & Hemodynamic Feed" : "Realistic Organ Viewer"}
               </span>
               <span className="organ-tag-separator">|</span>
@@ -812,7 +812,7 @@ export function OrganViewer3D({
               style={{
                 fontSize: "0.74rem",
                 fontWeight: 700,
-                color: "#38bdf8",
+                color: "#277C99",
                 display: "inline-flex",
                 alignItems: "center",
                 padding: "0 4px",
@@ -912,7 +912,7 @@ export function OrganViewer3D({
         <div className="modal-backdrop-custom" style={{ zIndex: 9999 }}>
           <div className="modal-card-custom" style={{ maxWidth: "480px" }}>
             <div className="modal-card-header">
-              <h4 style={{ margin: 0, color: "#f8fafc", fontSize: "1.05rem" }}>
+              <h4 style={{ margin: 0, color:"#2B2B2B", fontSize: "1.05rem" }}>
                 {pinModal.mode === "add" ? "Place New Clinical Problem Pin" : "Edit Problem Pin"}
               </h4>
               <button
@@ -926,12 +926,12 @@ export function OrganViewer3D({
             </div>
 
             <form onSubmit={handleSavePin} style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "14px" }}>
-              <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>
+              <div style={{ fontSize: "0.78rem", color:"#2B2B2B" }}>
                 Coordinates: <strong>X: {pinModal.x}%, Y: {pinModal.y}%</strong>
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "#cbd5e1", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", color:"#2B2B2B", marginBottom: "4px" }}>
                   Finding Label *
                 </label>
                 <input
@@ -943,17 +943,17 @@ export function OrganViewer3D({
                   style={{
                     width: "100%",
                     padding: "8px 12px",
-                    background: "#0f172a",
+                    background: "#FAF8F5",
                     border: "1px solid rgba(148, 163, 184, 0.25)",
                     borderRadius: "6px",
-                    color: "#f8fafc",
+                    color:"#2B2B2B",
                     fontSize: "0.88rem",
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "#cbd5e1", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", color:"#2B2B2B", marginBottom: "4px" }}>
                   Clinical Severity *
                 </label>
                 <select
@@ -962,10 +962,10 @@ export function OrganViewer3D({
                   style={{
                     width: "100%",
                     padding: "8px 12px",
-                    background: "#0f172a",
+                    background: "#FAF8F5",
                     border: "1px solid rgba(148, 163, 184, 0.25)",
                     borderRadius: "6px",
-                    color: "#f8fafc",
+                    color:"#2B2B2B",
                     fontSize: "0.88rem",
                   }}
                 >
@@ -976,7 +976,7 @@ export function OrganViewer3D({
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "#cbd5e1", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", color:"#2B2B2B", marginBottom: "4px" }}>
                   Clinical Note & Observations
                 </label>
                 <textarea
@@ -987,10 +987,10 @@ export function OrganViewer3D({
                   style={{
                     width: "100%",
                     padding: "8px 12px",
-                    background: "#0f172a",
+                    background: "#FAF8F5",
                     border: "1px solid rgba(148, 163, 184, 0.25)",
                     borderRadius: "6px",
-                    color: "#f8fafc",
+                    color:"#2B2B2B",
                     fontSize: "0.85rem",
                     resize: "vertical",
                   }}
@@ -1093,7 +1093,7 @@ export function OrganViewer3D({
 
       {!activeFinding && (
         <div className="organ-callout-panel empty-findings" style={{ opacity: 0.85 }}>
-          <p className="organ-callout-note" style={{ fontStyle: "italic", color: "#94a3b8" }}>
+          <p className="organ-callout-note" style={{ fontStyle: "italic", color:"#2B2B2B" }}>
             No immediate clinical findings recorded for {config?.name || "this organ"}.
           </p>
         </div>
@@ -1129,10 +1129,10 @@ export function OrganViewer3D({
               style={{
                 width: "100%",
                 padding: "8px 10px",
-                background: "#0f172a",
+                background: "#FAF8F5",
                 border: "1px solid rgba(148, 163, 184, 0.25)",
                 borderRadius: "6px",
-                color: "#f8fafc",
+                color:"#2B2B2B",
                 fontSize: "0.84rem",
               }}
             />
@@ -1161,10 +1161,10 @@ export function OrganViewer3D({
               style={{
                 width: "100%",
                 padding: "8px 10px",
-                background: "#0f172a",
+                background: "#FAF8F5",
                 border: "1px solid rgba(148, 163, 184, 0.25)",
                 borderRadius: "6px",
-                color: "#f8fafc",
+                color:"#2B2B2B",
                 fontSize: "0.84rem",
               }}
             />
@@ -1195,10 +1195,10 @@ export function OrganViewer3D({
                   style={{
                     flex: 1,
                     padding: "6px 8px",
-                    background: "#0f172a",
+                    background: "#FAF8F5",
                     border: "1px solid rgba(148, 163, 184, 0.25)",
                     borderRadius: "6px",
-                    color: "#f8fafc",
+                    color:"#2B2B2B",
                     fontSize: "0.8rem",
                   }}
                 />
@@ -1210,10 +1210,10 @@ export function OrganViewer3D({
                   style={{
                     flex: 1.5,
                     padding: "6px 8px",
-                    background: "#0f172a",
+                    background: "#FAF8F5",
                     border: "1px solid rgba(148, 163, 184, 0.25)",
                     borderRadius: "6px",
-                    color: "#f8fafc",
+                    color:"#2B2B2B",
                     fontSize: "0.8rem",
                   }}
                 />
@@ -1248,7 +1248,7 @@ export function OrganViewer3D({
           ) : (
             <div className="organ-box-content">
               {medicines.length === 0 ? (
-                <p style={{ color: "#94a3b8", fontStyle: "italic", margin: 0 }}>
+                <p style={{ color:"#2B2B2B", fontStyle: "italic", margin: 0 }}>
                   No pharmacological therapies currently designated for this organ.
                 </p>
               ) : (
@@ -1299,7 +1299,7 @@ export function OrganViewer3D({
                   }}
                   onClick={() => handleSelectPoint(f)}
                 >
-                  <span style={{ fontWeight: 600, color: "#f8fafc" }}>
+                  <span style={{ fontWeight: 600, color:"#2B2B2B" }}>
                     {f.title || f.label}
                   </span>
                   <span className={`organ-callout-badge badge-${f.severity}`} style={{ fontSize: "0.68rem" }}>

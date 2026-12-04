@@ -44,7 +44,7 @@ export const STATUS_THEME = {
   grey: {
     key: "grey",
     label: "No data yet",
-    color: "#64748b",
+    color:"#2B2B2B",
     tintHex: 0x475569,
     bg: "rgba(100, 116, 139, 0.15)",
     border: "rgba(100, 116, 139, 0.3)",

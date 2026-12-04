@@ -3,13 +3,13 @@
    Dark Navy / Neon Cyan / Realistic Biomechanical Pulse
 ========================================================= */
 
-.heart-3d-card {
-  background: #0b1324;
-  border: 1px solid rgba(56, 189, 248, 0.22);
+.heart-3d-card  {
+  background: #FFFFFF;
+  border: 1px solid rgba(39, 124, 153, 0.22);
   border-radius: 18px;
   overflow: hidden;
   margin-bottom: 24px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 14px 40px rgba(43, 43, 43, 0.12);
   position: relative;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
@@ -17,24 +17,24 @@
 /* =========================================================
    1. CARD HEADER
 ========================================================= */
-.heart-3d-header {
+.heart-3d-header  {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 22px;
-  background: #111d33;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+  background: #FAF8F5;
+  border-bottom: 1px solid rgba(39, 124, 153, 0.15);
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.heart-header-title {
+.heart-header-title  {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.heart-pulse-icon {
+.heart-pulse-icon  {
   width: 40px;
   height: 40px;
   border-radius: 10px;
@@ -46,22 +46,22 @@
   transition: color 0.3s ease;
 }
 
-.heart-header-title h3 {
+.heart-header-title h3  {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: #ffffff;
+  color: #2B2B2B;
   letter-spacing: -0.01em;
 }
 
-.heart-header-title span {
+.heart-header-title span  {
   display: block;
   font-size: 11.5px;
-  color: #94a3b8;
+  color: #2B2B2B;
   margin-top: 2px;
 }
 
-.heart-status-pill {
+.heart-status-pill  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -71,11 +71,11 @@
   font-size: 12px;
   font-weight: 700;
   background: rgba(11, 19, 36, 0.85);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 8px rgba(43, 43, 43, 0.06);
   transition: all 0.3s ease;
 }
 
-.pulsing-led {
+.pulsing-led  {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -84,18 +84,18 @@
 }
 
 @keyframes ledBlink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(0.85); }
+  0%, 100%  { opacity: 1; transform: scale(1); }
+  50%  { opacity: 0.35; transform: scale(0.85); }
 }
 
 /* =========================================================
    2. VIEWPORT & REALISTIC HEART IMAGE STAGE
 ========================================================= */
-.heart-3d-viewport {
+.heart-3d-viewport  {
   position: relative;
   width: 100%;
   height: 380px;
-  background: radial-gradient(circle at center, rgba(225, 29, 72, 0.15) 0%, #060912 65%, #000000 100%);
+  background: radial-gradient(circle at center, rgba(225, 29, 72, 0.15) 0%, #FAF8F5 65%, #000000 100%);
   border-bottom: 1px solid rgba(244, 63, 94, 0.2);
   overflow: hidden;
   display: flex;
@@ -103,7 +103,7 @@
   justify-content: center;
 }
 
-.heart-threejs-container {
+.heart-threejs-container  {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -114,22 +114,22 @@
   overflow: hidden;
 }
 
-.heart-threejs-container:active {
+.heart-threejs-container:active  {
   cursor: grabbing;
 }
 
 
-.heart-drag-hint {
+.heart-drag-hint  {
   position: absolute;
   top: 14px;
   left: 18px;
   font-size: 11px;
-  color: #94a3b8;
+  color: #2B2B2B;
   letter-spacing: 0.02em;
   background: rgba(11, 20, 38, 0.7);
   padding: 4px 10px;
   border-radius: 20px;
-  border: 1px solid rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(39, 124, 153, 0.15);
   pointer-events: none;
   z-index: 5;
 }
@@ -138,7 +138,7 @@
 /* =========================================================
    3. GLASSMORPHISM "HEART BEAT" OVERLAY CARD (BOTTOM-LEFT)
 ========================================================= */
-.heartbeat-glass-overlay {
+.heartbeat-glass-overlay  {
   position: absolute;
   bottom: 16px;
   left: 18px;
@@ -146,7 +146,7 @@
   background: rgba(11, 20, 38, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  border: 1px solid rgba(39, 124, 153, 0.28);
   border-radius: 14px;
   padding: 12px 14px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -156,115 +156,115 @@
   gap: 6px;
 }
 
-.glass-header-row {
+.glass-header-row  {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.glass-icon-badge {
+.glass-icon-badge  {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(39, 124, 153, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #38bdf8;
+  color: #277C99;
 }
 
-.overlay-heart-pulse {
+.overlay-heart-pulse  {
   animation: pulseScale 1s infinite ease-in-out;
 }
 
 @keyframes pulseScale {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.2); }
+  0%, 100%  { transform: scale(1); }
+  50%  { transform: scale(1.2); }
 }
 
-.glass-title-col {
+.glass-title-col  {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.glass-title {
+.glass-title  {
   font-size: 12px;
   font-weight: 700;
-  color: #f1f5f9;
+  color: #2B2B2B;
   line-height: 1.1;
 }
 
-.glass-caption {
+.glass-caption  {
   font-size: 9.5px;
-  color: #94a3b8;
+  color: #2B2B2B;
   line-height: 1.1;
 }
 
-.glass-live-indicator {
+.glass-live-indicator  {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(39, 124, 153, 0.12);
   padding: 2px 7px;
   border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(39, 124, 153, 0.2);
 }
 
-.live-pulse-dot {
+.live-pulse-dot  {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #38bdf8;
+  background: #277C99;
   animation: ledBlink 1.2s infinite;
 }
 
-.live-pulse-dot.paused {
+.live-pulse-dot.paused  {
   background: #94a3b8;
   animation: none;
 }
 
-.glass-sync-badge {
+.glass-sync-badge  {
   font-size: 9px;
   font-weight: 700;
-  color: #38bdf8;
+  color: #277C99;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-.glass-bpm-row {
+.glass-bpm-row  {
   display: flex;
   align-items: baseline;
   gap: 4px;
   margin: 2px 0 0 0;
 }
 
-.glass-bpm-value {
+.glass-bpm-value  {
   font-size: 26px;
   font-weight: 800;
-  color: #ffffff;
+  color: #2B2B2B;
   line-height: 1;
   letter-spacing: -0.02em;
 }
 
-.glass-bpm-unit {
+.glass-bpm-unit  {
   font-size: 11px;
   font-weight: 700;
-  color: #38bdf8;
+  color: #277C99;
   text-transform: uppercase;
 }
 
-.glass-ecg-wrap {
+.glass-ecg-wrap  {
   width: 100%;
   height: 48px;
   background: rgba(3, 7, 18, 0.65);
-  border: 1px solid rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(39, 124, 153, 0.15);
   border-radius: 8px;
   overflow: hidden;
   position: relative;
 }
 
-.glass-ecg-canvas {
+.glass-ecg-canvas  {
   width: 100%;
   height: 100%;
   display: block;
@@ -273,12 +273,12 @@
 /* =========================================================
    4. TOP-RIGHT FLOATING TELEMETRY BADGE
 ========================================================= */
-.viewport-telemetry-badge {
+.viewport-telemetry-badge  {
   position: absolute;
   top: 16px;
   right: 18px;
   background: rgba(11, 20, 38, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  border: 1px solid rgba(39, 124, 153, 0.28);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 12px;
@@ -287,39 +287,39 @@
   align-items: center;
   gap: 12px;
   z-index: 10;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 20px rgba(43, 43, 43, 0.08);
 }
 
-.bpm-counter {
+.bpm-counter  {
   display: flex;
   align-items: baseline;
   gap: 4px;
 }
 
-.bpm-counter strong {
+.bpm-counter strong  {
   font-size: 26px;
   font-weight: 800;
-  color: #ffffff;
+  color: #2B2B2B;
   line-height: 1;
 }
 
-.bpm-counter small {
+.bpm-counter small  {
   font-size: 11px;
-  color: #38bdf8;
+  color: #277C99;
   font-weight: 800;
 }
 
-.cycle-indicator {
+.cycle-indicator  {
   display: flex;
   flex-direction: column;
   font-size: 10px;
-  color: #94a3b8;
+  color: #2B2B2B;
   border-left: 1px solid rgba(255, 255, 255, 0.12);
   padding-left: 10px;
   gap: 2px;
 }
 
-.cardiac-state {
+.cardiac-state  {
   font-weight: 700;
   font-size: 10.5px;
 }
@@ -327,7 +327,7 @@
 /* =========================================================
    5. VIEWPORT CONTROLS (PAUSE & RESET)
 ========================================================= */
-.viewport-controls {
+.viewport-controls  {
   position: absolute;
   bottom: 16px;
   right: 18px;
@@ -336,13 +336,13 @@
   z-index: 10;
 }
 
-.ctrl-btn {
+.ctrl-btn  {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: rgba(11, 20, 38, 0.85);
+  background: #277C99;
   border: 1px solid rgba(148, 163, 184, 0.25);
-  color: #cbd5e1;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -351,15 +351,15 @@
   backdrop-filter: blur(8px);
 }
 
-.ctrl-btn:hover {
-  background: #0284c7;
-  color: #ffffff;
-  border-color: #0284c7;
+.ctrl-btn:hover  {
+  background: #1F6880;
+  color: #FFFFFF;
+  border-color: #277C99;
   transform: translateY(-1px);
 }
 
-.ctrl-btn.active {
-  background: rgba(239, 68, 68, 0.2);
+.ctrl-btn.active  {
+  background: #277C99;
   border-color: #ef4444;
   color: #ef4444;
 }
@@ -367,76 +367,76 @@
 /* =========================================================
    6. SIMULATION TRAY (SLIDER & PRESETS)
 ========================================================= */
-.heart-simulation-tray {
+.heart-simulation-tray  {
   padding: 18px 22px;
-  background: #0b1324;
+  background: #FAF8F5;
   border-top: 1px solid rgba(148, 163, 184, 0.1);
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.sim-slider-row {
+.sim-slider-row  {
   display: flex;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
 }
 
-.sim-label {
+.sim-label  {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
-  color: #cbd5e1;
+  color: #2B2B2B;
   min-width: 210px;
 }
 
-.sim-label strong {
-  color: #38bdf8;
+.sim-label strong  {
+  color: #277C99;
   margin-left: 4px;
 }
 
-.heart-slider {
+.heart-slider  {
   flex: 1;
   min-width: 200px;
-  accent-color: #38bdf8;
+  accent-color: #277C99;
   cursor: pointer;
   height: 6px;
 }
 
-.sim-quick-presets {
+.sim-quick-presets  {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.preset-chip {
+.preset-chip  {
   padding: 7px 14px;
   border-radius: 8px;
-  background: #152238;
+  background: #FAF8F5;
   border: 1px solid rgba(148, 163, 184, 0.2);
-  color: #cbd5e1;
+  color: #2B2B2B;
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-.preset-chip:hover {
-  background: #1e3252;
-  border-color: #38bdf8;
-  color: #ffffff;
+.preset-chip:hover  {
+  background: #FAF8F5;
+  border-color: #277C99;
+  color: #2B2B2B;
 }
 
-.preset-chip.active {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: #38bdf8;
-  color: #38bdf8;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+.preset-chip.active  {
+  background: #277C99;
+  border-color: #277C99;
+  color: #FFFFFF;
+  box-shadow: 0 0 10px rgba(39, 124, 153, 0.2);
 }
 
-.accessibility-row {
+.accessibility-row  {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -446,37 +446,37 @@
   gap: 10px;
 }
 
-.reduced-motion-toggle {
+.reduced-motion-toggle  {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 11.5px;
-  color: #94a3b8;
+  color: #2B2B2B;
   cursor: pointer;
   user-select: none;
 }
 
-.reduced-motion-toggle input {
-  accent-color: #0284c7;
+.reduced-motion-toggle input  {
+  accent-color: #277C99;
   cursor: pointer;
 }
 
-.heart-disclaimer {
+.heart-disclaimer  {
   font-size: 10.5px;
-  color: #64748b;
+  color: #2B2B2B;
 }
 
 /* =========================================================
    7. REDUCED MOTION & ACCESSIBILITY
 ========================================================= */
-.no-animation {
+.no-animation  {
   animation: none !important;
   transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .overlay-heart-pulse,
-  .pulsing-led {
+  .pulsing-led  {
     animation: none !important;
   }
 }
@@ -485,48 +485,48 @@
    8. RESPONSIVE BREAKPOINTS
 ========================================================= */
 @media (max-width: 768px) {
-  .heart-3d-viewport {
+  .heart-3d-viewport  {
     height: 340px;
   }
-  .realistic-heart-img {
+  .realistic-heart-img  {
     max-height: 240px;
   }
-  .heartbeat-glass-overlay {
+  .heartbeat-glass-overlay  {
     width: 200px;
     padding: 10px 12px;
   }
-  .glass-bpm-value {
+  .glass-bpm-value  {
     font-size: 22px;
   }
-  .viewport-telemetry-badge {
+  .viewport-telemetry-badge  {
     padding: 8px 10px;
   }
-  .bpm-counter strong {
+  .bpm-counter strong  {
     font-size: 20px;
   }
 }
 
 @media (max-width: 540px) {
-  .heart-3d-header {
+  .heart-3d-header  {
     flex-direction: column;
     align-items: flex-start;
   }
-  .heart-3d-viewport {
+  .heart-3d-viewport  {
     height: 380px;
   }
-  .heartbeat-glass-overlay {
+  .heartbeat-glass-overlay  {
     left: 12px;
     bottom: 12px;
     width: 170px;
   }
-  .glass-caption {
+  .glass-caption  {
     display: none;
   }
-  .viewport-telemetry-badge {
+  .viewport-telemetry-badge  {
     top: 12px;
     right: 12px;
   }
-  .viewport-controls {
+  .viewport-controls  {
     bottom: 12px;
     right: 12px;
   }

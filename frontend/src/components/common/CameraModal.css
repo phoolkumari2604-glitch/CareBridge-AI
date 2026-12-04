@@ -1,5 +1,5 @@
 /* CameraModal.css - Dedicated styling for CameraModal component */
-.camera-modal-backdrop {
+.camera-modal-backdrop  {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.82);
@@ -14,13 +14,13 @@
 }
 
 @keyframes cameraFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from  { opacity: 0; }
+  to  { opacity: 1; }
 }
 
-.camera-modal-container {
-  background: #0f172a;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+.camera-modal-container  {
+  background: #FAF8F5;
+  border: 1px solid rgba(39, 124, 153, 0.3);
   border-radius: 18px;
   width: 100%;
   max-width: 580px;
@@ -32,38 +32,38 @@
 }
 
 @keyframes cameraSlideUp {
-  from {
+  from  {
     opacity: 0;
     transform: translateY(20px) scale(0.98);
   }
-  to {
+  to  {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
 
-.camera-modal-header {
+.camera-modal-header  {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  background: #1e293b;
+  background: #FAF8F5;
   border-bottom: 1px solid rgba(148, 163, 184, 0.15);
 }
 
-.camera-title {
+.camera-title  {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
   font-weight: 700;
-  color: #38bdf8;
+  color: #277C99;
 }
 
-.camera-close-btn {
+.camera-close-btn  {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: #4B5563;
   cursor: pointer;
   padding: 4px;
   border-radius: 6px;
@@ -73,12 +73,12 @@
   transition: all 0.2s;
 }
 
-.camera-close-btn:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+.camera-close-btn:hover  {
+  color: #FFFFFF;
+  background: #1F6880;
 }
 
-.camera-body {
+.camera-body  {
   position: relative;
   background: #000000;
   min-height: 340px;
@@ -89,14 +89,14 @@
 }
 
 .camera-video-feed,
-.camera-captured-img {
+.camera-captured-img  {
   width: 100%;
   max-height: 380px;
   object-fit: cover;
   display: block;
 }
 
-.camera-error-box {
+.camera-error-box  {
   padding: 30px;
   text-align: center;
   color: #f87171;
@@ -107,22 +107,22 @@
   gap: 12px;
 }
 
-.camera-error-box p {
+.camera-error-box p  {
   margin: 0;
   font-size: 13px;
   max-width: 360px;
-  color: #cbd5e1;
+  color: #2B2B2B;
   line-height: 1.5;
 }
 
-.camera-error-actions {
+.camera-error-actions  {
   display: flex;
   gap: 10px;
   margin-top: 10px;
 }
 
 .cam-fallback-btn,
-.cam-retry-btn {
+.cam-retry-btn  {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -134,30 +134,30 @@
   transition: all 0.2s;
 }
 
-.cam-fallback-btn {
-  background: #0284c7;
-  color: #ffffff;
+.cam-fallback-btn  {
+  background: #277C99;
+  color: #FFFFFF;
   border: none;
 }
 
-.cam-fallback-btn:hover {
-  background: #0369a1;
+.cam-fallback-btn:hover  {
+  background: #1F6880;
 }
 
-.cam-retry-btn {
+.cam-retry-btn  {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #cbd5e1;
+  color: #FFFFFF;
 }
 
-.cam-retry-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+.cam-retry-btn:hover  {
+  background: #1F6880;
+  color: #FFFFFF;
 }
 
-.camera-modal-footer {
+.camera-modal-footer  {
   padding: 16px;
-  background: #0f172a;
+  background: #FAF8F5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -165,29 +165,29 @@
   border-top: 1px solid rgba(148, 163, 184, 0.1);
 }
 
-.cam-tool-btn {
+.cam-tool-btn  {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
   background: transparent;
   border: none;
-  color: #cbd5e1;
+  color: #4B5563;
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
   transition: color 0.15s;
 }
 
-.cam-tool-btn:hover {
-  color: #38bdf8;
+.cam-tool-btn:hover  {
+  color: #FFFFFF;
 }
 
-.cam-capture-btn {
+.cam-capture-btn  {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  background: #277C99;
   border: 3px solid #ffffff;
   display: flex;
   align-items: center;
@@ -197,12 +197,12 @@
   padding: 0;
 }
 
-.cam-capture-btn:hover {
+.cam-capture-btn:hover  {
   transform: scale(1.06);
-  background: rgba(255, 255, 255, 0.3);
+  background: #1F6880;
 }
 
-.capture-inner {
+.capture-inner  {
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -210,12 +210,12 @@
   transition: transform 0.1s ease;
 }
 
-.cam-capture-btn:active .capture-inner {
+.cam-capture-btn:active .capture-inner  {
   transform: scale(0.92);
 }
 
 .cam-retake-btn,
-.cam-use-btn {
+.cam-use-btn  {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -227,23 +227,23 @@
   transition: all 0.2s;
 }
 
-.cam-retake-btn {
-  background: rgba(255, 255, 255, 0.1);
+.cam-retake-btn  {
+  background: #277C99;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
-.cam-retake-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
+.cam-retake-btn:hover  {
+  background: #1F6880;
 }
 
-.cam-use-btn {
+.cam-use-btn  {
   background: #10b981;
   border: none;
-  color: #ffffff;
+  color: #FFFFFF;
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
-.cam-use-btn:hover {
+.cam-use-btn:hover  {
   background: #059669;
 }
